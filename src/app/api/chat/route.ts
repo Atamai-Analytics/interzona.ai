@@ -25,6 +25,12 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: European Commission, Joint Research Centre, Raw Materials Information System (RMIS), CC BY 4.0." },
   { key: "eiti", sql: /\bmarkets\.eiti_/i, mention: /\bEITI\b|Extractive Industries Transparency/i,
     line: "Source: Extractive Industries Transparency Initiative (EITI), EITI database; data disclosed by EITI implementing countries." },
+  { key: "jasansky", sql: /\bcore\.mine_production/i, mention: /\bJasansky\b/i,
+    line: "Source: Jasansky et al. (2023), An open database on global coal and metal mine production, Scientific Data 10:52 (CC BY 4.0), compiled from company reports; figures to 2020." },
+  { key: "xu_fp", sql: /XU_SURFACE_MINING|\bcore\.(mine_footprints|occurrence_footprints)\b/i, mention: /\bXu et al\b|\bTang (&|and) Werner\b/i,
+    line: "Source: mine footprints from Xu et al. (2026), Earth System Science Data 18:6293, and Tang & Werner (2023), Communications Earth & Environment 4:134 (both CC BY 4.0); status is a satellite trend to 2022." },
+  { key: "chile_tgr", sql: /\bcore\.chile_(mining_concessions|concession_holders)\b/i, mention: /Tesorer[ií]a/i,
+    line: "Source: Tesorería General de la República (Chile), Nómina de patentes de minas, datos.gob.cl (CC0)." },
 ];
 import { priceOutlook } from "@/lib/outlook";
 import { futureOrVerdictNote } from "@/lib/intent";

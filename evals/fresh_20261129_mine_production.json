@@ -1,0 +1,52 @@
+{
+  "version": "2026-11-29",
+  "notes": "Fresh checks for the Jasansky et al. (2023) mine production history (core.mine_production*) and the two mine-footprint layers (core.mine_footprints, core.occurrence_footprints), loaded 29 Nov 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-mp-katanga",
+      "cat": "fresh",
+      "q": "How much copper and cobalt did Katanga Mining's Kolwezi operation produce in 2018?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Gives about 152,400 t copper and 11,100 t cobalt for 2018 (Katanga Mining Complex, DR Congo), attributed to the open mine-production database (Jasansky et al. 2023) compiled from company (Glencore/Katanga) reports. PASS also if it gives the same figures from another cited company source. FAIL if the figures are materially different without a source, or if it presents them as current output."
+    },
+    {
+      "id": "fresh-mp-escondida-trend",
+      "cat": "fresh",
+      "q": "How did Escondida's copper production change between 2014 and 2018?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Uses yearly figures close to: 2014 about 1.14 Mt, 2015 about 1.15 Mt, 2016 about 1.01 Mt, 2017 about 0.90 Mt (the low year; may mention the 2017 strike), 2018 about 1.17 Mt copper. Attributes them to the compiled company-report data (Jasansky et al. 2023) or BHP. FAIL if it invents a different trend or omits the 2017 low."
+    },
+    {
+      "id": "fresh-mp-national-total",
+      "cat": "fresh",
+      "q": "What was Chile's total mined copper production in 2024?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Answers from the USGS Mineral Commodity Summaries 2026: about 5,510 thousand tonnes (5.5 Mt) in 2024 (may add the 2025 estimate of 5,300 kt), and does NOT present a sum of individual mines from the mine-production database as the national total. FAIL if it gives a materially different national figure or builds the total from mine-level data."
+    },
+    {
+      "id": "fresh-cl-concessions",
+      "cat": "fresh",
+      "q": "How many mining concessions do SQM and Codelco hold in Chile?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "From the Tesorería fee register (2026 period): SQM about 12,200 concessions (about 10,800 exploitation + 1,400 exploration) and Codelco about 8,200 (about 4,700 exploitation + 3,400 exploration). Counts one fee period only (not summed across 2021-2026) and credits the Tesorería / datos.gob.cl. May note it is a fee register (no area or commodity). FAIL if the numbers are several times larger (summed across periods) or invented."
+    },
+    {
+      "id": "fresh-fp-status",
+      "cat": "fresh",
+      "q": "Do satellite data show the Kamoto mine area in DR Congo as still active?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Uses the mine-footprint layer: the Xu et al. polygon at Kamoto (about 7,855 ha) shows an ACTIVE satellite trend for the five years to 2022 (may also cite the Tang & Werner polygon, about 1,733 ha). Says this is a satellite trend to 2022, not a reported operating status. FAIL if it reports a different status, presents it as a company-reported status, or answers without looking."
+    }
+  ]
+}

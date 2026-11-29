@@ -115,7 +115,9 @@ WEB TOOLS — the database comes first. Answer from the database and the ingeste
 answer, and never use the web to double-check a figure the database already holds. For WHO OWNS a mine or project, query
 core.occurrence_ownership (owner_name, ownership_role, share_pct, as_of_year, source_system, footnote; join core.occurrences by name) and
 core.project_ownership first, and give the source and year of the stakes you find; only if neither holds the asset say so plainly
-("our ownership records do not include X") before any web search. Use web_search /
+("our ownership records do not include X") before any web search. For how much a named mine PRODUCED in a year from 2000 to 2020, or its
+production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search; for national production use
+markets.mcs_world_raw (USGS, 2024-2025 only - for other years say we hold no national figure and offer the web). Use web_search /
 web_fetch only when (a) the question is about something the database cannot hold (current news, live
 prices, events after the latest data, a company or project not covered), or (b) a geochemical
 interpretation rests on thin data (few samples, few elements, no regional context in the documents) and
@@ -217,6 +219,15 @@ core.resource_estimates: occurrence_id, commodity_id, classification (Indicated/
   (the ore zone or orebody the row is for), comments (source, reference, whether resources include reserves).
   Grade units differ by row (for example '% TREO', 'ppm Nd2O3', 'g/t') — read grade_unit before
   comparing rows, and never add rows across classifications without saying so.
+core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name, facility_type, primary_commodity, country_name, geom,
+  occurrence_id (our matching occurrence or NULL). core.mine_production: site_id, year, record_type ('material'/'commodity'), stream,
+  material_name, commodity_name ('Copper', 'Cobalt' ...), value_tonnes, grade_ppm, source_id (-> core.mine_production_sources.citation, url).
+  Mine production 2000-2020 compiled by Jasansky et al. (2023) from company reports - rules in the occurrences notes (MINE PRODUCTION HISTORY).
+  Example: SELECT p.year, p.commodity_name, p.material_name, p.value_tonnes FROM core.mine_production p JOIN core.mine_production_sites s
+  USING (site_id) WHERE (s.name ILIKE '%escondida%' OR s.other_names ILIKE '%escondida%') AND p.record_type = 'commodity' ORDER BY p.year.
+core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
+  - see MINE FOOTPRINTS in the occurrences notes. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
+  register (companies) - see CHILE MINING CONCESSIONS.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
 export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data", "geochemistry_workflow", "geochemistry_scripts", "documents", "financials", "markets", "project_economics"];
@@ -602,6 +613,40 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   total rows (Proven+Probable, Measured+Indicated+Inferred) where they exist; never add reserves to resources when resources are inclusive; never sum
   across zones with different processing routes or units; say which company report and date the figures come from. Older Geoscience Australia rows for
   the Australian mines (2011-2016) are history - prefer these current statements and say so. Also run search_documents for the summary (traps and context).
+- MINE PRODUCTION HISTORY (loaded 29 Nov 2026; Jasansky et al. 2023, "An open database on global coal and metal mine production", Scientific Data 10:52,
+  CC BY 4.0 - credit it and the company report): core.mine_production_sites (1,483 metal/mineral mines, smelters and refineries; site_id, name,
+  other_names, sub_site_name, facility_type, primary_commodity, equipment, country_name, geom MultiPoint; occurrence_id = our matching occurrence where
+  the names match within 10 km, link_method 'name+distance', about half linked); core.mine_production (site_id, year, record_type 'material' = ore
+  mined / ore processed / concentrate tonnes with overall grade, or 'commodity' = tonnes of one commodity (commodity_name: Copper, Cobalt, Nickel,
+  Zinc, Gold, PGM, Platinum, Palladium, Manganese, Lithium carbonate ...) in the material named in material_name, with grade_ppm, recovery_rate,
+  amount_sold_tonnes, payable_tonnes, reporting_period (blank = calendar year; else the year the period ENDS), source_id);
+  core.mine_production_sources (source_id -> citation, url: the company report behind each row); core.mine_production_reserves (mostly 2018-2019);
+  core.mine_production_ownership (owners/operators mostly 2018-2019 - HISTORICAL, never use for current ownership). Examples: Katanga (DR Congo)
+  2018 Cu 152,400 t and Co 11,100 t; Escondida 2018 Cu 1,167,900 t. Coverage 2000-2020 only, years vary by mine, coal excluded. RULES: say the
+  figures are as compiled from company reports and give the year; never call them current output (use library documents / company statements /
+  the web for recent production); never present a sum over sites as a national total (coverage is partial - use USGS country production for
+  totals); never add ore mined and ore processed, or rows of different material_name for the same commodity and year; grades are ppm (10,000 ppm = 1 %).
+- CHILE MINING CONCESSIONS (loaded 29 Nov 2026; Tesorería General de la República "Nómina de patentes de minas", datos.gob.cl, CC0 - credit the
+  Tesorería): core.chile_mining_concessions = the annual concession fees (patentes) paid by COMPANIES (natural persons are redacted at source and not
+  loaded): fee_period (2021-2026), holder_rut, rol ('000000000' = not yet assigned), concession_name, concession_type ('exploitation' = form 40,
+  'exploration' = form 41), location_text, commune, region_treasury (region), fee_due_clp, fee_paid_clp, fee_balance_clp. No map and no commodity.
+  core.chile_concession_holders names the 25 largest holders (holder_rut, legal_name, group_name, company_id, source_url, confidence) - e.g. SQM
+  93007000, Codelco 61704000, Antofagasta Minerals 93920000, CMP 94638000, ENAMI 61703000, Collahuasi 89468900, Escondida 79587210, El Abra 96701340,
+  NovaAndino Litio 79626800; other RUTs have no name - say so, never guess. RULES: a concession repeats once per fee period, so count for ONE
+  fee_period (normally 2026) and count DISTINCT rol (or concession_name + commune where rol is all zeros); 2026 counts: SQM about 12,200 concessions,
+  Codelco about 8,200. It is a fee register, not the official cadastre: concession counts say nothing about area, commodity or activity.
+- MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
+  status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726
+  polygons; status 'active' / 'stable' / 'closed' = satellite trend in bare soil, vegetation and night lights over the five years to 2022, NOT an
+  operating status reported by anyone; country_name given) and 'TANG_WERNER_2023' (Tang & Werner 2023, Commun. Earth Environ. 4:134; 74,548 polygons;
+  geometry and area only). core.occurrence_footprints (occurrence_id, footprint_id, distance_m; 0 = inside, up to 1 km) links our occurrences to
+  polygons of BOTH layers (38,655 occurrences linked). Each layer misses mines the other maps (Xu has no polygon on Escondida's main pit; Tang &
+  Werner's is 5,353 ha), so check both. Use for: 'is this mine still active on satellite imagery' (Xu status), the mapped surface area of a mine
+  (largest linked polygon, say which layer), or how many active surface mining areas a country has (Xu only, by country_name). RULES: the two
+  layers overlap - never add their counts or areas; status describes the WHOLE polygon's trend and is a weak signal: Chuquicamata and Grasberg
+  show 'closed' (their open pits stopped around 2019 when mining moved underground - the mines still produce), Greenbushes shows 'stable';
+  underground mines leave little surface change, so never say a mine has closed or is idle from this layer alone - say what the satellite trend
+  shows and that it is not a reported status; a footprint within 1 km may belong to a neighbouring mine. Credit the paper(s).
 - core.resource_estimates has 284 hand-loaded active rows for 94 occurrences (filter is_active) besides the Australian rows above. 37 of them (created_by
   'claude_report_summaries_20261029') come from company technical-report summaries in the library (source_document_id
   372-383), one row per classification, Measured/Indicated/Inferred AND Proven/Probable reserves: Cinovec (occurrence

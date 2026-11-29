@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getInvite, inviteStatus } from "@/lib/invites";
 import { inviteQuestionsToday } from "@/lib/guard";
+import { partnerFor } from "@/lib/partners";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +22,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ role: "guest", name: s.n ?? "" });
   }
   if (!invite) return NextResponse.json({ role: "guest", name: s.n ?? "", ended: "revoked" });
+  const partner = partnerFor(invite.createdBy);
+  const introducedBy = partner ? { name: partner.name, logo: partner.logo, width: partner.logoWidth, height: partner.logoHeight } : undefined;
   const status = inviteStatus(invite);
-  if (status !== "active") return NextResponse.json({ role: "guest", name: invite.name, ended: status });
+  if (status !== "active") return NextResponse.json({ role: "guest", name: invite.name, ended: status, introducedBy });
   const used = await inviteQuestionsToday(invite.id).catch(() => 0);
-  return NextResponse.json({ role: "guest", name: invite.name, limit: invite.dailyLimit, left: Math.max(0, invite.dailyLimit - used), expires: invite.expires });
+  return NextResponse.json({ role: "guest", name: invite.name, limit: invite.dailyLimit, left: Math.max(0, invite.dailyLimit - used), expires: invite.expires, introducedBy });
 }

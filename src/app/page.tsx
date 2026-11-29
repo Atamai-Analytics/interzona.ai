@@ -467,7 +467,8 @@ export default function Home() {
   const [snapCompanies, setSnapCompanies] = useState<{ name: string; ticker: string | null; years: number }[]>([]);
   const [snapPick, setSnapPick] = useState("");
   // Who is signed in: the owner, or a guest on a personal invitation (with today's remaining questions).
-  type Who = { role: "owner" | "guest"; name?: string; left?: number; limit?: number; expires?: number; ended?: string };
+  type Who = { role: "owner" | "guest"; name?: string; left?: number; limit?: number; expires?: number; ended?: string;
+    introducedBy?: { name: string; logo: string; width: number; height: number } };
   const [who, setWho] = useState<Who | null>(null);
   const refreshWho = () =>
     fetch("/api/session")
@@ -825,6 +826,16 @@ export default function Home() {
           <p className="hidden md:block text-xs text-gray-400">
             Ask about mineral deposits, geochemistry and exploration targets, company financials, commodity prices and exchange rates, and the research, policy and industry literature — with analyses, charts and sources.
           </p>
+          {/* Partner co-branding, shown only to guests invited through that partner (src/lib/partners.ts); sits under the title so it takes no header width */}
+          {who?.introducedBy && (
+            <div className="mt-1 hidden md:flex items-center gap-2" title={`You were invited by ${who.introducedBy.name}`}>
+              <span className="text-[11px] text-gray-400 whitespace-nowrap">Introduced by</span>
+              <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-5 w-auto max-w-none select-none" />
+              </span>
+            </div>
+          )}
         </div>
         {who && !(who.role === "guest" && who.ended) && (
           <Link
@@ -900,6 +911,16 @@ export default function Home() {
                     </p>
                   )}
                   <p className="text-[11px] text-gray-500 w-full md:w-auto order-last md:order-none">Questions you ask are logged for the host.</p>
+                  {/* Partner badge on phones (on wider screens it sits under the title) */}
+                  {who.introducedBy && (
+                    <div className="md:hidden w-full order-last flex items-center gap-2 mt-1">
+                      <span className="text-[11px] text-gray-400 whitespace-nowrap">Introduced by</span>
+                      <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-4 w-auto max-w-none select-none" />
+                      </span>
+                    </div>
+                  )}
                 </>
               )
             ) : (

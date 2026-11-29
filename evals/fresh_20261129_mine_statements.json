@@ -1,0 +1,35 @@
+{
+  "version": "2026-11-29",
+  "notes": "Fresh checks for the 16 major-mine reserve/resource statements (resource_estimates tag claude_mine_statements_20261129, docs 573-588). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ms-escondida",
+      "cat": "fresh",
+      "q": "What are Escondida's current copper reserves?",
+      "expect": {"max_turns": 8},
+      "judge": "From BHP's Annual Report 2026 (as at 30 June 2026, JORC): reserves by material type - Sulphide Proved 3,090 Mt at 0.60% Cu and Probable 1,400 Mt at 0.54%; Sulphide Leach Proved 1,170 Mt at 0.38% and Probable 237 Mt at 0.37%; Full SaL Proved 146 Mt at 0.83% and Probable 34 Mt at 0.61%. Says tonnages are for the whole deposit (BHP 57.5%). Must not add the material types into one total as if BHP published it without saying it is a sum, and must not add resources to reserves. Cites BHP's report."
+    },
+    {
+      "id": "fresh-ms-mogalakwena",
+      "cat": "fresh",
+      "q": "How large is Mogalakwena's PGM reserve?",
+      "expect": {"max_turns": 8},
+      "judge": "Valterra Platinum's 2025 report (31 Dec 2025, SAMREC): total Ore Reserve 1,177.6 Mt at 3.00 g/t 4E = 113.5 Moz 4E (Proved 780.7 Mt, Probable 396.9 Mt); says the figures are 4E (Pt+Pd+Rh+Au), and may mention an 85-year reserve life and resources exclusive of reserves (1,965.4 Mt, 164.6 Moz 4E). FAIL if it calls the ounces 6E or adds reserves and exclusive resources without saying so."
+    },
+    {
+      "id": "fresh-ms-cigar",
+      "cat": "fresh",
+      "q": "What grade is the Cigar Lake uranium reserve and how much U3O8 does it contain?",
+      "expect": {"max_turns": 8},
+      "judge": "Cameco's 2025 statement: total reserves 479.0 thousand tonnes at 16.33% U3O8 = 172.4 million lb U3O8 (Proven 263.7 kt at 17.06%, Probable 215.3 kt at 15.43%); Cameco's share 94.1 Mlb. FAIL if it states the tonnage as million tonnes."
+    },
+    {
+      "id": "fresh-ms-mountain-pass",
+      "cat": "fresh",
+      "q": "What are the rare earth reserves at Mountain Pass?",
+      "expect": {"max_turns": 8},
+      "judge": "MP Materials 2025 Form 10-K (31 Dec 2025): reserves 28.96 million SHORT tons at 5.89% TREO (Proven stockpiles 1.03, Probable 27.93 at 5.95%); says short tons, not metric tonnes. FAIL if it calls them metric tonnes."
+    }
+  ]
+}

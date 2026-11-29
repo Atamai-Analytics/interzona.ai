@@ -591,6 +591,17 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   unless the comment says exclusive, and never add rows of different commodities that share a tonnage (Cu, Au, Ag rows of one zone are the
   SAME ore). Tonnage units vary (t, kt, Mt, also m3/bcm for some placers); contained_metal (t or koz) is OUR calculation. Zones GA marks as
   zeroed (mined out or withdrawn) are not loaded. 19 deposits could not be placed on an occurrence and were not loaded.
+- MAJOR MINES' CURRENT STATEMENTS (29 Nov 2026, created_by 'claude_mine_statements_20261129', source_system 'COMPANY_STATEMENT', 122 rows, summary
+  documents 573-588 in the library - cite them by the company report named in the title): the latest official reserve and resource statements for
+  Escondida (occurrence 446688, BHP AR 2026, 30 Jun 2026, by material type), Grasberg (1225404, by mine) and Cerro Verde (366591) (Freeport 10-K 2025),
+  Kamoa-Kakula (1199605), Oyu Tolgoi (575674), Collahuasi (356322, by domain), Mogalakwena (1197812, 4E g/t and Moz 4E - NOT 6E), Cigar Lake (606688,
+  tonnage in THOUSAND tonnes, Mlb U3O8), Greenbushes (812400), Pilgangoora (813028, reserve after crushing and sorting), Mt Holland (815654), Salar de
+  Atacama (1227901, brine in Mm3 and Li METAL, LCE = 5.323 x Li, reserves only to 2030), Thacker Pass (578715, ppm Li, Mt LCE), Mountain Pass (3800,
+  MILLION SHORT TONS), Mt Weld (3798) and Balama (1198683, % TGC). zone_name splits mines or material types; comments say the basis (100% of the
+  deposit with the owner's interest), whether resources are INCLUSIVE or EXCLUSIVE of reserves, and by-product grades. Rules: quote the published
+  total rows (Proven+Probable, Measured+Indicated+Inferred) where they exist; never add reserves to resources when resources are inclusive; never sum
+  across zones with different processing routes or units; say which company report and date the figures come from. Older Geoscience Australia rows for
+  the Australian mines (2011-2016) are history - prefer these current statements and say so. Also run search_documents for the summary (traps and context).
 - core.resource_estimates has 284 hand-loaded active rows for 94 occurrences (filter is_active) besides the Australian rows above. 37 of them (created_by
   'claude_report_summaries_20261029') come from company technical-report summaries in the library (source_document_id
   372-383), one row per classification, Measured/Indicated/Inferred AND Proven/Probable reserves: Cinovec (occurrence

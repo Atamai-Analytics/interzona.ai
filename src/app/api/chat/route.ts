@@ -31,6 +31,8 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: mine footprints from Xu et al. (2026), Earth System Science Data 18:6293, and Tang & Werner (2023), Communications Earth & Environment 4:134 (both CC BY 4.0); status is a satellite trend to 2022." },
   { key: "chile_tgr", sql: /\bcore\.chile_(mining_concessions|concession_holders)\b/i, mention: /Tesorer[ií]a/i,
     line: "Source: Tesorería General de la República (Chile), Nómina de patentes de minas, datos.gob.cl (CC0)." },
+  { key: "aqueduct", sql: /\bcore\.(water_risk_units|water_risk_future|occurrence_water_risk)\b/i, mention: /\bAqueduct\b/i,
+    line: "Source: WRI Aqueduct 4.0 (Kuzma et al. 2023), CC BY 4.0; modelled basin-level indicators (baseline 1979-2019), not site measurements." },
 ];
 import { priceOutlook } from "@/lib/outlook";
 import { futureOrVerdictNote } from "@/lib/intent";

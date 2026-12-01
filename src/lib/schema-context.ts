@@ -228,6 +228,12 @@ core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name,
 core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
   - see MINE FOOTPRINTS in the occurrences notes. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
   register (companies) - see CHILE MINING CONCESSIONS.
+core.occurrence_water_risk (occurrence_id, string_id, pfaf_id) -> core.water_risk_units (string_id, name_0, name_1, bws_* water stress,
+  bwd_* depletion, iav_*, sev_*, gtd_* groundwater decline, rfr_* river flood, cfr_* coastal flood, drr_* drought, each _raw/_score/_cat/_label;
+  w_awr_min_tot_score/_label = overall water risk, MINING weighting) and core.water_risk_future (pfaf_id, scenario bau/opt/pes, year
+  2030/2050/2080, indicator ws/wd/iv/sv/ba/ww, raw, score, label): WRI Aqueduct 4.0 water risk - see WATER RISK in the occurrences notes.
+  Example: SELECT o.name, u.bws_label, u.drr_label, u.w_awr_min_tot_label FROM core.occurrences o JOIN core.occurrence_water_risk w
+  USING (occurrence_id) JOIN core.water_risk_units u USING (string_id) WHERE o.name ILIKE 'thacker pass%'.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
 export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data", "geochemistry_workflow", "geochemistry_scripts", "documents", "financials", "markets", "project_economics"];
@@ -635,6 +641,22 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   NovaAndino Litio 79626800; other RUTs have no name - say so, never guess. RULES: a concession repeats once per fee period, so count for ONE
   fee_period (normally 2026) and count DISTINCT rol (or concession_name + commune where rol is all zeros); 2026 counts: SQM about 12,200 concessions,
   Codelco about 8,200. It is a fee register, not the official cadastre: concession counts say nothing about area, commodity or activity.
+- WATER RISK (loaded 1 Dec 2026; WRI Aqueduct 4.0, Kuzma et al. 2023, CC BY 4.0 - credit "WRI Aqueduct 4.0"): core.water_risk_units = 68,506
+  polygons (river basin x province x aquifer; name_0 country, name_1 province) with 13 baseline indicators for 1979-2019 conditions: bws baseline
+  water stress (demand / available supply), bwd depletion, iav interannual and sev seasonal variability, gtd groundwater table decline, rfr riverine
+  and cfr coastal flood risk, drr drought risk, ucw untreated wastewater, cep coastal eutrophication, udw/usa no drinking water/sanitation, rri
+  country ESG risk; each as _raw, _score (0-5), _cat (-1..4) and _label (e.g. 'Extremely High (>80%)', 'Arid and Low Water Use'), plus grouped
+  scores w_awr_{def|min}_{qan|qal|rrr|tot}_{score|cat|label} - use the MINING weighting (w_awr_min_tot_*) for overall water risk at mines.
+  core.occurrence_water_risk links each active occurrence to the polygon it falls in (points offshore or on coasts may have no row).
+  core.water_risk_future: per basin pfaf_id, scenario 'bau' (business as usual, SSP3-RCP7.0), 'opt' (optimistic, SSP1-RCP2.6), 'pes'
+  (pessimistic, SSP5-RCP8.5) for 2030 (2015-2045), 2050 (2035-2065), 2080 (2065-2095): ws water stress, wd depletion, iv/sv variability,
+  ba available blue water and ww gross demand (cm/yr); join on core.water_risk_units.pfaf_id. RULES: these are modelled BASIN-LEVEL conditions,
+  not the mine's own water use, licence or source - a mine on desalinated seawater (e.g. Escondida, Spence) or with its own water supply faces
+  less than the basin value suggests, so say the value describes the basin and mention known desalination when relevant; WRI notes the
+  indicators are not validated; give the label and the score; raw values of 9999 or -9999 are placeholders (about 8,000 units) - never quote
+  them; bws_raw is the ratio of water withdrawals to available renewable supply (2.2 = 220%); 'Arid and Low Water Use' (cat -1) is its own
+  class, not low risk (Escondida and Salar de Atacama are in it; Thacker Pass and Mountain Pass are 'Extremely High (>80%)'); when counting
+  projects by risk class, count distinct occurrences or projects, and use the baseline unless the user asks about the future.
 - MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
   status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726
   polygons; status 'active' / 'stable' / 'closed' = satellite trend in bare soil, vegetation and night lights over the five years to 2022, NOT an

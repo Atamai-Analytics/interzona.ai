@@ -1,0 +1,35 @@
+{
+  "version": "2026-12-01",
+  "notes": "Fresh checks for WRI Aqueduct 4.0 water risk (core.water_risk_units, core.water_risk_future, core.occurrence_water_risk), loaded 1 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-wr-thacker",
+      "cat": "fresh",
+      "q": "What is the water stress at Thacker Pass?",
+      "expect": {"max_turns": 8},
+      "judge": "From WRI Aqueduct 4.0: baseline water stress 'Extremely High (>80%)' for the basin containing Thacker Pass (Nevada); may add drought risk Low-Medium and overall mining-weighted water risk Low-Medium. Credits Aqueduct / WRI and says it is a basin-level modelled indicator, not the mine's own water use. FAIL if it reports a different stress class or gives no source."
+    },
+    {
+      "id": "fresh-wr-atacama",
+      "cat": "fresh",
+      "q": "Is Salar de Atacama in a high water-stress area according to WRI Aqueduct?",
+      "expect": {"max_turns": 8},
+      "judge": "Says Aqueduct classes the Salar de Atacama basin as 'Arid and Low Water Use' for baseline water stress - a separate class, NOT low risk - and may give the overall mining-weighted water risk 'Medium - High (2-3)'. Should note that arid basins can still face water conflicts (brine/freshwater use is contested) or that this is a basin-level model. FAIL if it says the area has low water stress or low water risk without qualification."
+    },
+    {
+      "id": "fresh-wr-compare",
+      "cat": "fresh",
+      "q": "Which faces higher baseline water stress: Greenbushes or Thacker Pass?",
+      "expect": {"max_turns": 8},
+      "judge": "Thacker Pass: 'Extremely High (>80%)'; Greenbushes: 'Low (<10%)' (WRI Aqueduct 4.0 baseline water stress). Says Thacker Pass is higher. FAIL if reversed or if the classes are wrong."
+    },
+    {
+      "id": "fresh-wr-future",
+      "cat": "fresh",
+      "q": "How is water stress at Thacker Pass projected to change by 2050?",
+      "expect": {"max_turns": 8},
+      "judge": "Uses Aqueduct 4.0 projections for the basin: water stress stays 'Extremely high (>80%)' in 2030 and 2050 under business as usual (SSP3-RCP7.0) and the other scenarios (raw ratios roughly 1.6-2.2). Says these are modelled projections (wording such as modelled, projected or climate-model based is enough). FAIL if it claims stress falls out of the extremely-high class by 2050 or gives no source."
+    }
+  ]
+}

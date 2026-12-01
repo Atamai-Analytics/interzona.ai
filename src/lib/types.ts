@@ -54,4 +54,6 @@ export type ConversationMeta = {
 
 /** A set of places to show on a map. Groups colour the markers; size (optional) scales the marker radius. */
 export type MapPoint = { lat: number; lon: number; label: string; group: string; detail?: string; size?: number };
-export type MapData = { id: string; title: string; note?: string; points: MapPoint[] };
+/** A satellite-mapped mine outline near the map's places (core.mine_footprints): GeoJSON MultiPolygon coordinates, simplified for display. */
+export type MapOutline = { source: "xu" | "tw"; status?: "active" | "stable" | "closed"; areaHa: number; coords: number[][][][] };
+export type MapData = { id: string; title: string; note?: string; points: MapPoint[]; outlines?: MapOutline[]; outlinesNote?: string };

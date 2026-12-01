@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MapData } from "@/lib/types";
 import { addBaseLayer } from "@/lib/leafletBase";
-import { mapGroups } from "@/lib/mapColors";
+import { mapGroups, outlineLegend } from "@/lib/mapColors";
+import { drawOutlines, outlineBounds as outlineExtent } from "@/lib/drawOutlines";
 import "leaflet/dist/leaflet.css";
 
 // A fixed-size, non-interactive copy of an answer's map for the PDF export. It reports onReady once the basemap tiles have loaded (or the
@@ -34,14 +35,17 @@ export default function PrintMap({ map, onReady }: { map: MapData; onReady: () =
         layer.on("load", finish);
         const color = new Map(groups.map((g) => [g.name, g.color]));
         const bounds = L.latLngBounds([]);
+        const outlineBounds = outlineExtent(L, map);
         for (const p of map.points) {
           const radius = p.size !== undefined ? 5 + Math.round(p.size * 6) : 4;
           L.circleMarker([p.lat, p.lon], { radius: radius + 2, stroke: false, fillColor: "#111827", fillOpacity: 0.7, interactive: false }).addTo(instance);
           L.circleMarker([p.lat, p.lon], { radius, color: "#ffffff", weight: 1.2, fillColor: color.get(p.group) ?? "#60a5fa", fillOpacity: 0.95, interactive: false }).addTo(instance);
           bounds.extend([p.lat, p.lon]);
         }
-        if (bounds.isValid()) instance.fitBounds(bounds, { padding: [24, 24], maxZoom: map.points.length === 1 ? 8 : 10, animate: false });
+        if (map.points.length === 1 && outlineBounds.isValid()) bounds.extend(outlineBounds);
+        if (bounds.isValid()) instance.fitBounds(bounds, { padding: [24, 24], maxZoom: map.points.length === 1 ? (outlineBounds.isValid() ? 13 : 8) : 10, animate: false });
         else instance.setView([20, 0], 2, { animate: false });
+        drawOutlines(L, instance, map, false);
       } catch (err) {
         console.error("The map could not be drawn for the PDF:", err);
         if (!cancelled) setFailed(true);
@@ -70,8 +74,14 @@ export default function PrintMap({ map, onReady }: { map: MapData; onReady: () =
             <span style={{ color: g.color }}>●</span> {g.name} ({g.n})
           </span>
         ))}
+        {outlineLegend(map).map((o) => (
+          <span key={o.key}>
+            <span style={{ color: o.color }}>{o.key === "tw" ? "▭" : "■"}</span> {o.label} ({o.n})
+          </span>
+        ))}
       </div>
       {map.note && <p className="mt-1 max-w-[640px] text-[11px] text-gray-500">{map.note}</p>}
+      {map.outlinesNote && <p className="mt-1 max-w-[640px] text-[11px] text-gray-500">{map.outlinesNote}</p>}
     </div>
   );
 }

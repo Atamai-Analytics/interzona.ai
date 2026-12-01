@@ -50,6 +50,7 @@ import { CORE_PROMPT, REFERENCE_NOTES, TOPIC_IDS, notesBlock, selectTopics, type
 import { runAnalyticsScript, listRegisteredScripts } from "@/lib/sandbox";
 import { findGeochemicalAnomalies, type AnomalyParams } from "@/lib/anomalies";
 import { mapFromAnomalies, mapFromRows } from "@/lib/map";
+import { withOutlines } from "@/lib/outlines";
 import { companyAssets } from "@/lib/assets";
 import type { MapData } from "@/lib/types";
 import { makeSanitizer, wantsTechnicalDetail } from "@/lib/sanitize";
@@ -1462,7 +1463,7 @@ export async function POST(req: NextRequest) {
             const finalText = response.content.map((b) => (b.type === "text" ? b.text : "")).join("");
             const missing = DATA_CREDITS.filter((dc) => creditsNeeded.has(dc.key) && !dc.mention.test(finalText));
             if (missing.length && finalText.trim()) emit({ type: "text", delta: "\n\n" + missing.map((dc) => dc.line).join("\n\n") });
-            if (pendingSingleMap && !largerMapShown) emit({ type: "map", map: pendingSingleMap });
+            if (pendingSingleMap && !largerMapShown) emit({ type: "map", map: await withOutlines(pendingSingleMap) });
             pendingSingleMap = null;
             emit({ type: "turn_end", final: true });
             if (response.stop_reason === "max_tokens") {
@@ -1511,7 +1512,7 @@ export async function POST(req: NextRequest) {
                 for (const ds of extras.datasets) emit({ type: "dataset", dataset: ds });
                 for (const mp of extras.maps) {
                   if (mp.points.length < 2) pendingSingleMap = mp;
-                  else { largerMapShown = true; emit({ type: "map", map: mp }); }
+                  else { largerMapShown = true; emit({ type: "map", map: await withOutlines(mp) }); }
                 }
                 console.log(`[chat] turn ${turn} ${block.name} ok ${Date.now() - startedAt}ms`);
                 for (const img of localImages) {

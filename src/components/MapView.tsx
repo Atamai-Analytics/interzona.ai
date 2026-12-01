@@ -6,7 +6,8 @@ import { addBaseLayer } from "@/lib/leafletBase";
 import "leaflet/dist/leaflet.css";
 import { MAX_EXPORT_ROWS, csvWithCredits } from "@/lib/csv";
 
-import { mapGroups } from "@/lib/mapColors";
+import { mapGroups, outlineLegend } from "@/lib/mapColors";
+import { drawOutlines, outlineBounds as outlineExtent } from "@/lib/drawOutlines";
 
 function csvText(m: MapData, credits: string[]) {
   return csvWithCredits(
@@ -33,6 +34,7 @@ export default function MapView({ map, credits = [], light = false }: { map: Map
         addBaseLayer(L, instance);
         const color = new Map(groups.map((g) => [g.name, g.color]));
         const bounds = L.latLngBounds([]);
+        const outlineBounds = outlineExtent(L, map);
         for (const p of map.points) {
           const c = color.get(p.group) ?? "#60a5fa";
           const radius = p.size !== undefined ? 6 + Math.round(p.size * 8) : 5;
@@ -53,8 +55,11 @@ export default function MapView({ map, credits = [], light = false }: { map: Map
           m.bindPopup(box);
           bounds.extend([p.lat, p.lon]);
         }
-        if (bounds.isValid()) instance.fitBounds(bounds, { padding: [30, 30], maxZoom: map.points.length === 1 ? 8 : 10 });
+        // A single place with outlines zooms to show its mine outlines rather than a fixed zoom level.
+        if (map.points.length === 1 && outlineBounds.isValid()) bounds.extend(outlineBounds);
+        if (bounds.isValid()) instance.fitBounds(bounds, { padding: [30, 30], maxZoom: map.points.length === 1 ? (outlineBounds.isValid() ? 13 : 8) : 10 });
         else instance.setView([20, 0], 2);
+        drawOutlines(L, instance, map, true);
       } catch (err) {
         console.error("The map could not be drawn:", err);
         if (!cancelled) setFailed(true);
@@ -97,8 +102,14 @@ export default function MapView({ map, credits = [], light = false }: { map: Map
             <span style={{ color: g.color }}>●</span> {g.name} <span className={t.n}>({g.n})</span>
           </span>
         ))}
+        {outlineLegend(map).map((o) => (
+          <span key={o.key}>
+            <span style={{ color: o.color }}>{o.key === "tw" ? "▭" : "■"}</span> {o.label} <span className={t.n}>({o.n})</span>
+          </span>
+        ))}
       </div>
       {map.note && <p className={`mt-1 max-w-[640px] text-[11px] ${t.note}`}>{map.note}</p>}
+      {map.outlinesNote && <p className={`mt-1 max-w-[640px] text-[11px] ${t.note}`}>{map.outlinesNote}</p>}
       <button onClick={download} className={`mt-2 rounded border px-2 py-1 text-xs ${t.btn}`}>
         ⬇ Download places (CSV, {map.points.length > MAX_EXPORT_ROWS ? `first ${MAX_EXPORT_ROWS} of ${map.points.length}` : map.points.length} rows)
       </button>

@@ -37,7 +37,7 @@ export function InviteAdmin() {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [days, setDays] = useState(14);
-  const [limit, setLimit] = useState(30);
+  const [limit, setLimit] = useState(15);
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState<{ name: string; link: string } | null>(null);
   const [copied, setCopied] = useState(false);

@@ -10,7 +10,12 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const s = await getSession(req);
   if (!s) return NextResponse.json({ role: "none" }, { status: 401 });
-  if (s.r === "owner") return NextResponse.json({ role: "owner" });
+  if (s.r === "owner") {
+    // Local development only: the owner can preview a partner badge by setting the cookie dev_partner_preview=<inviter name>.
+    const preview = process.env.NODE_ENV === "development" ? partnerFor(req.cookies.get("dev_partner_preview")?.value) : null;
+    const introducedBy = preview ? { name: preview.name, logo: preview.logo, width: preview.logoWidth, height: preview.logoHeight } : undefined;
+    return NextResponse.json({ role: "owner", introducedBy });
+  }
   if (s.r === "inviter") return NextResponse.json({ role: "inviter", name: s.n ?? "" });
   // A Redis timeout is not a revoked invitation: report the guest as signed in with an unknown allowance (the chat itself checks the
   // invitation again and asks them to retry if it still cannot be read), instead of telling them their invitation has ended.

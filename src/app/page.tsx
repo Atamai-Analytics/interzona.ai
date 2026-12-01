@@ -817,19 +817,19 @@ export default function Home() {
   return (
     <>
     <div className="flex flex-col h-dvh bg-gray-950 text-gray-100 print:hidden">
-      <header className="border-b border-gray-800 px-3 py-2 md:px-4 md:py-3 shrink-0 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-1">
+      <header className="border-b border-gray-800 px-3 py-2 md:px-4 md:py-3 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1">
         {/* Interzona mark: transparent, light ink so the brushwork reads on the dark theme */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/interzona-mark.png" alt="Interzona" width={56} height={56} className="h-9 w-9 md:h-14 md:w-14 shrink-0 select-none" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 md:min-w-[22rem]">
           <h1 className="text-base md:text-xl font-semibold leading-tight">Critical Minerals AI Platform</h1>
           <p className="hidden md:block text-xs text-gray-400">
             Ask about mineral deposits, geochemistry and exploration targets, company financials, commodity prices and exchange rates, and the research, policy and industry literature — with analyses, charts and sources.
           </p>
           {/* Partner co-branding, shown only to guests invited through that partner (src/lib/partners.ts); sits under the title so it takes no header width */}
           {who?.introducedBy && (
-            <div className="mt-1 hidden md:flex items-center gap-2" title={`You were invited by ${who.introducedBy.name}`}>
-              <span className="text-[11px] text-gray-400 whitespace-nowrap">Introduced by</span>
+            <div className="mt-1 hidden md:flex items-center gap-2" title={`In collaboration with ${who.introducedBy.name}`}>
+              <span className="text-[11px] text-gray-400 whitespace-nowrap">In collaboration with</span>
               <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-5 w-auto max-w-none select-none" />
@@ -914,7 +914,7 @@ export default function Home() {
                   {/* Partner badge on phones (on wider screens it sits under the title) */}
                   {who.introducedBy && (
                     <div className="md:hidden w-full order-last flex items-center gap-2 mt-1">
-                      <span className="text-[11px] text-gray-400 whitespace-nowrap">Introduced by</span>
+                      <span className="text-[11px] text-gray-400 whitespace-nowrap">In collaboration with</span>
                       <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-4 w-auto max-w-none select-none" />

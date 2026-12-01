@@ -1,4 +1,4 @@
-// Partner co-branding: a guest whose invitation was created by a partner's inviter sign-in sees "Introduced by <partner>" with the
+// Partner co-branding: a guest whose invitation was created by a partner's inviter sign-in sees "In collaboration with <partner>" with the
 // partner's logo in the app header. Only that partner's invitees see it; the platform stays Interzona's (decided 29 Nov 2026: no
 // site-wide partner logo). Keyed by the invitation's createdBy (the inviter name, INVITER_NAME in the environment).
 

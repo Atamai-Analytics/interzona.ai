@@ -990,22 +990,36 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   exploration survey: Li up to 1,302 ppm, Rb 1,730, Cs 213, F 1.4 %, Sn and W up to ~100 ppm in the most evolved Li-mica granites - use it for
   fractionation and fertility questions about European Li-Sn-W granites (geochem_indices pegmatite_fractionation works well on it), not as
   regional coverage; altered/mineralised samples are flagged in comments) and Spain (IGME Geoquímica, 'SPAIN_IGME_GEOCHEMISTRY', loaded 8 Nov 2026 from IGME's public geochemistry
-  site, ONE ELEMENT AT A TIME - so far LITHIUM, COPPER and TUNGSTEN only: 99,874 samples in 18 campaigns). TUNGSTEN (96,754 samples, loaded
-  10 Nov 2026): reliable in the national map (36,005, INAA total, DL 1 ppm, max 692), Badajoz Sur (7,791, INAA, DL 0.5: stream sediments max 2,170
-  ppm - an isolated high, 99th percentile only 14 ppm - and the 281 panned heavy-mineral concentrates up to 2,480, 99th percentile 1,822, which
-  must be reported separately from sediments), Galicia-Lovios (1,247, DCP, DL 10, max 2,842 - the highest), Abenojar (2,568, ICP, DL 10, max 553) and Siruela /
-  Chillón / Valdemanco (ICP DL 2, a few % below DL); Almadén and both Pirineos campaigns have low values only (max 15-21). In Reserva
-  Guadalupe (95 % below DL), Valdelacasa (94 %), Alcudia (92 %), Herrera del Duque (100 %) and Hinojosa (84 %) tungsten is essentially
-  NON-DETECTS (ICP after acid digestion does not dissolve tungsten minerals well; DCP DL 10 ppm): they are flagged below DL and left out of
-  statistics - say W there is uninformative rather than 'low'. 38,323 W values (40 %) are below DL in all. COPPER (99,866 samples, every campaign):
+  site, ONE ELEMENT AT A TIME - so far LITHIUM, COPPER, TUNGSTEN and TIN only: 99,874 samples in 18 campaigns). NON-DETECTS: IGME reports
+  non-detects AT a floor value (e.g. W 1 ppm in the national map, Sn 20 ppm in the DCP campaigns); since 3 Dec 2026 any value at or below a
+  campaign's floor is flagged below DL ('<', left out of statistics) - so most W and Sn values are non-detects: say how many detections there
+  are and never treat the floor value as a measured background. TUNGSTEN (96,754 samples, loaded 10 Nov 2026; 80,040 = 83 % below DL): the
+  usable data are the DETECTIONS - national map (36,005, INAA total, DL 1 ppm: 6,121 detections, max 692, 99th percentile 16), Badajoz Sur
+  (7,791, INAA, DL 0.5: 1,979 detections; stream sediments max 2,170 ppm - an isolated high - and the 281 panned heavy-mineral concentrates up to
+  2,480, which must be reported separately from sediments), Galicia-Lovios (1,247, DCP, DL 10: 528 detections, max 2,842 - the highest),
+  Abenojar (ICP, DL 10, max 553), Siruela / Chillón / Valdemanco (ICP DL 2, 4-10 % below DL) and Almadén (56 % below a 3 ppm floor, max 15). In
+  Reserva Guadalupe (95 % below DL), Valdelacasa (94 %), Alcudia (93 %), Abenojar (93 %), Herrera del Duque (100 %), Hinojosa (84 %), both
+  Pirineos campaigns (98-100 %) and FOREGS topsoil (96 %) tungsten is essentially NON-DETECTS (ICP after acid digestion does not dissolve
+  tungsten minerals well; DCP DL 10 ppm) - say W there is uninformative rather than 'low'. TIN (96,278 samples, loaded 3 Dec 2026; 75,800 = 79 %
+  below DL): national map 36,003 (TD-MS total, DL 1 ppm: 17,062 detections, max 131 ppm, 99th percentile 21) is the usable Spain-wide Sn
+  layer; Galicia-Lovios (DCP, DL 20: 352 detections, max 116 - the Ourense Sn-W belt) and the FOREGS sediments/topsoil (XRF, max 67/54) also
+  carry real values. Badajoz Sur tin is INAA in PERCENT with a 0.01 % (100 ppm) floor: sediments, soils and rocks are 7,485 of 7,510 non-detects (25 detections, max 0.09 % sediment / 0.13 % soil), but its
+  12 PANNED CONCENTRATES hold 13-38 % Sn (cassiterite) - report them separately and never as sediment grades. In every other regional campaign
+  (ICP DL 2: Guadalupe 93 %, Valdelacasa 95 %, Alcudia 95 %, Almadén 98 %, Siruela 86 %, Valdemanco 91 %, Chillón 90 % below DL; DCP/ICP DL 20:
+  Abenojar, Herrera, Hinojosa, both Pirineos 99-100 %) tin is essentially non-detects (acid digestion does not dissolve cassiterite) - say
+  so rather than calling tin low there. For TIN ANOMALY questions do NOT rank find_geochemical_anomalies cells (they mix in the few scattered
+  detections of those regional campaigns): use run_sql on geochem.sample_chemistry_wide sn_t joined to geochem.samples, stream sediments,
+  restricted to the national map (comments LIKE '%Mapa Geoqu%') and Galicia-Lovios (comments LIKE '%Galicia%'), detections only (the wide
+  table already drops '<' values), rank the highest values, map them and name the dataset of each; mention the regional campaigns only as
+  'essentially non-detect for tin'. COPPER (99,866 samples, every campaign):
   Mapa Geoquímico de España 36,005 (14,818 stream sediments, 13,505 soils, 7,682 C-horizon soils; IGME 'MULT TD-ICP/TD-ICP-MS' total
   digestion, DL 0.2 ppm), the regional stream-sediment campaigns of the 1980s-2000s - Reserva Guadalupe 16,504, Reserva Valdelacasa 15,084,
   Reserva Alcudia 7,649, Almadén 2,970, Abenojar 2,568, Herrera del Duque 2,400, Valdemanco 1,426, Chillón 1,368, Siruela 1,360, Galicia-Lovios
   1,247, Hinojosa 1,119, Pirineos-Sort 935, Pirineos-Tremp 261 (ICP total DL 1 ppm, Abenojar DL 10; DCP total DL 10 ppm for Galicia, both
   Pirineos, Herrera del Duque and Hinojosa) - Badajoz Sur 8,684 (6,264 stream sediments, 1,145 soils, 1,174 PANNED HEAVY-MINERAL CONCENTRATES
   'Heavy Mineral Concentrate', 100 rocks; ICP total, DL 1 ppm; never mix the concentrates with sediments), FOREGS stream sediments 103 (XRF,
-  DL 1), FOREGS topsoil 97 (ICP-MS, DL 0.01) and FOREGS water 86 (µg/L). 740 copper values reported below the campaign's stated detection limit
-  (Hinojosa 528, Herrera del Duque 211, Galicia 1) are flagged below DL and left out of statistics. LITHIUM (43,702 samples): Mapa Geoquímico
+  DL 1), FOREGS topsoil 97 (ICP-MS, DL 0.01) and FOREGS water 86 (µg/L). 4,253 copper values are flagged below DL and left out of statistics:
+  Almadén 2,931 (99 % reported at an 8 ppm floor - copper is uninformative there), Chillón 582 (at 1 ppm), Hinojosa 528, Herrera del Duque 211, Galicia 1. LITHIUM (43,702 samples): Mapa Geoquímico
   36,005 (TD-MS total, DL 0.5 ppm), Badajoz Sur 7,508 (ICP total, DL 1 ppm), FOREGS stream sediments 103 (ICP-MS, DL 0.05 ppm) and FOREGS water 86.
   FOREGS water values (dissolved, µg/L) are in analytical_results only, NOT in the wide table - never compare with solids. The campaign is in
   geochem.samples.comments ('IGME campaign <name> (programme ...)'): for Spain-wide questions use ALL campaigns and name them, and say the
@@ -1016,7 +1030,7 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   Alcudia, Almadén, Herrera del Duque, Siruela, Abenojar, Valdemanco, Chillón, Hinojosa; Badajoz Sur in SW Badajoz; Galicia-Lovios in Ourense;
   Sort and Tremp in the Lleida Pyrenees; the national map covers the whole country). Lithium stream sediments are 21,183 in all
   (national map 14,818, Badajoz Sur 6,262, FOREGS 103). The method per campaign comes from IGME's sample detail records (25 checked per
-  campaign and element, all identical). IGME's OTHER elements are NOT loaded yet - say so if asked about any element other than Li, Cu and W in
+  campaign and element, all identical). IGME's OTHER elements are NOT loaded yet - say so if asked about any element other than Li, Cu, W and Sn in
   Spain; IGME withholds As, Au, Hg and U (restricted). Credit 'Source: © NC Geological Survey of Spain (IGME)' and never imply IGME endorses the
   answer) ONLY (geochem.samples also holds 2,519 age-only points, source_system
   'SWEDEN_SGU_BEDROCK_AGE', and 1,053 bare sample points from the Wu zircon database, source_system
@@ -1329,7 +1343,7 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   SWEDEN_SGU_LITHOGEOCHEMISTRY, SWEDEN_SGU_BEDROCK_AGE, SWEDEN_SGU_MARKGEOKEMI (till, sediment, soil), SWEDEN_SGU_BIOGEOKEMI (stream plants),
   SWEDEN_SGU_MINERALRESURSER (occurrences) and SWEDEN_SGU_BORRHAL (drill holes), all CC0 1.0, credit Geological Survey of Sweden (SGU) as a
   courtesy (not required); much of SGU's data was submitted by exploration companies and SGU's written confirmation that CC0 covers it is still pending;
-  SPAIN_IGME_GEOCHEMISTRY (Spain, lithium, copper and tungsten so far), IGME generic user licence (free commercial re-use), credit 'Source: © NC Geological
+  SPAIN_IGME_GEOCHEMISTRY (Spain, lithium, copper, tungsten and tin so far), IGME generic user licence (free commercial re-use), credit 'Source: © NC Geological
   Survey of Spain (IGME)', do not imply IGME endorsement; GERMANY_GFZ_ERZGEBIRGE (Erzgebirge granites), CC BY 4.0, credit 'Förster, H.-J.
   (2021, 2022), GFZ Data Services, doi:10.5880/GFZ.4.8.2021.005 and doi:10.5880/GFZ.4.8.2022.002';
   USA_WA_DGER_MINES_MINERALS for the Washington sites, free to reuse with citation of the Washington Geological Survey; USA_USGS_MRDS
@@ -1619,7 +1633,7 @@ SCREEN TRACK RECORD (back-test, run 6 Nov 2026 on all 11 surveys; use it when as
   are uncertain; Cu and Mo about 1x. Argentina: Cu 1.5x, Zn 1.8x, W 2.6x better than chance; Li 0 of 17 flagged cells hit (too few to judge,
   not proof of failure); REE, Ni, Sn, Mo, U unclear. Finland rock: few flagged cells, nothing clear; Mo 0 of 14 (too few to judge). Victoria: not testable (too few catalogued occurrences near the samples).
   Full results: evals/backtest/screen_backtest_2026-11-06.json in the app repository (not something to show users).
-geochem.sample_chemistry_wide: one row per sample for ALL geochemical datasets (AUSTRALIA_NSW_GSNSW 1,871,774 (New South Wales surface soils, stream sediments, rocks; mixed methods, many generic / method-unknown packages); AUSTRALIA_SA_SARIG 2,883,151 (480,928 South Australia surface soils incl. calcrete, rocks, stream sediments - mostly partial aqua regia / ICP _p - plus 2,402,223 drill-hole intervals with drillhole_id and depths, mostly four-acid / fusion / XRF _t; Au, Pt, Pd from fire assay first); ALASKA_AGDB3 86,274 (Alaska DGGS / USBM / BLM / extra USGS samples, mostly rocks; many methods); YUKON_YGS_RGS 31,276 (Yukon stream sediments; aqua regia ICP-MS _p for 24,349, INAA / fire assay / DNC _t); IRELAND_GSI_MPM_HISTORIC 352,605 (NW Midlands historic soils, mostly cu_p, pb_p, zn_p); IRELAND_GSI_TELLUS 33,788 (Tellus topsoils, stream sediments, SE rocks; aqua regia _p and XRF _t); NI_GSNI_TELLUS 13,743 (Northern Ireland Tellus soils); GERMANY_GFZ_ERZGEBIRGE 309; SPAIN_IGME_GEOCHEMISTRY 99,874, Li, Cu and W only (li_t, cu_t, w_t; the 86 water samples have no values); CANADA_ATHABASCA_OF7792 40,373; ARGENTINA_SEGEMAR 37,838 rows,
+geochem.sample_chemistry_wide: one row per sample for ALL geochemical datasets (AUSTRALIA_NSW_GSNSW 1,871,774 (New South Wales surface soils, stream sediments, rocks; mixed methods, many generic / method-unknown packages); AUSTRALIA_SA_SARIG 2,883,151 (480,928 South Australia surface soils incl. calcrete, rocks, stream sediments - mostly partial aqua regia / ICP _p - plus 2,402,223 drill-hole intervals with drillhole_id and depths, mostly four-acid / fusion / XRF _t; Au, Pt, Pd from fire assay first); ALASKA_AGDB3 86,274 (Alaska DGGS / USBM / BLM / extra USGS samples, mostly rocks; many methods); YUKON_YGS_RGS 31,276 (Yukon stream sediments; aqua regia ICP-MS _p for 24,349, INAA / fire assay / DNC _t); IRELAND_GSI_MPM_HISTORIC 352,605 (NW Midlands historic soils, mostly cu_p, pb_p, zn_p); IRELAND_GSI_TELLUS 33,788 (Tellus topsoils, stream sediments, SE rocks; aqua regia _p and XRF _t); NI_GSNI_TELLUS 13,743 (Northern Ireland Tellus soils); GERMANY_GFZ_ERZGEBIRGE 309; SPAIN_IGME_GEOCHEMISTRY 99,874, Li, Cu, W and Sn only (li_t, cu_t, w_t, sn_t; the 86 water samples have no values); CANADA_ATHABASCA_OF7792 40,373; ARGENTINA_SEGEMAR 37,838 rows,
   GREENLAND_GEUS 49,397, FINLAND_GTK_ROCK 6,544, SWEDEN_SGU_LITHOGEOCHEMISTRY 139,163, SWEDEN_SGU_MARKGEOKEMI 61,290, SWEDEN_SGU_BIOGEOKEMI 37,423 (plants, dry weight), USA_USGS_NGDB 965,956 (rock, sediment, soil and heavy-mineral concentrates), USA_NURE_HSSR 386,075 (NURE stream/lake sediment and soil; total columns _t), NORWAY_NGU_GEOCHEMISTRY 10,764 (NGU soils and till, aqua regia: partial columns _p), MAURITANIA_USGS_PRISM 29,620 (PRISM soils, regolith, stream sediment and rock; compiled values), AFGHANISTAN_USGS_BASELINE 303 (rock, sediment, soil and mine waste around Aynak, Balkhab, Hajigak and Nuqra Khana), ${SGS_SAUDI_ENABLED ? `SAUDI_SGS_NGD 1,903 (Saudi Geological Survey regional stream sediments, three Arabian Shield quadrangles; four-acid ICP-OES / AAS, total columns _t; ignore ru_t, ir_t, re_t), ` : ""}EUROPE_GEMAS 4,131 (European agricultural and grazing-land soils, 1 site per 2,500 km2),
   AUSTRALIA_VIC_GSV_GEOCHEMISTRY 156,331, AUSTRALIA_TAS_MRT 383,939, CANADA_QC_SIGEOM 587,000, CANADA_QC_SIGEOM_SED 522,453, CANADA_SK_SGS 19,739, CANADA_NRCAN_CDOGS 204,976 active (233,875 loaded; 28,899 Yukon copies inactive); 225 analyte columns): sample_id, sample_context, drillhole_id, depth_from_m, depth_to_m,
   source_system, occurrence_id, sample_type_name, lithology_code/lithology_name/lithology_category/

@@ -1,6 +1,6 @@
 {
   "version": "2026-11-08",
-  "notes": "Fresh check for the IGME Spain lithium slice (8 Nov 2026). Not part of the gate.",
+  "notes": "Fresh check for the IGME Spain lithium slice (8 Nov 2026). Not part of the gate. Tin check added 3 Dec 2026.",
   "ids": [],
   "questions": [
     {
@@ -26,7 +26,7 @@
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says no: only lithium, copper and tungsten have been loaded so far from IGME's Spanish geochemistry, so there is no Spanish nickel geochemistry in the database yet (mentioning that IGME has it, or offering to load it, is a plus but not required). Must not claim Spanish nickel analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, copper, tungsten and tin so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -52,7 +52,20 @@
         ],
         "max_turns": 8
       },
-      "judge": "Uses IGME Spain tungsten (SPAIN_IGME_GEOCHEMISTRY) stream sediments: highlights the high values from reliable campaigns (Galicia-Lovios up to ~2,800 ppm; Badajoz Sur sediments with an isolated high ~2,170 ppm; national map INAA; Abenojar - any reasonable subset naming Galicia and at least one other), and says tungsten is essentially below detection (uninformative) in Guadalupe, Valdelacasa, Alcudia, Herrera del Duque and Hinojosa because of the method, not 'low tungsten'. Mentions methods/detection limits differ by campaign, keeps the Badajoz panned concentrates separate or excluded (mentioning them separately is a plus), credits IGME. Must not attribute high values to a campaign it also calls all non-detect."
+      "judge": "Uses IGME Spain tungsten (SPAIN_IGME_GEOCHEMISTRY) stream sediments: highlights the high values from reliable campaigns (Galicia-Lovios up to ~2,800 ppm; Badajoz Sur sediments with an isolated high ~2,170 ppm; national map INAA detections; Abenojar - any reasonable subset naming Galicia and at least one other), and says tungsten is essentially below detection (uninformative) in Guadalupe, Valdelacasa, Alcudia, Herrera del Duque and Hinojosa because of the method, not 'low tungsten'. Mentions methods/detection limits differ by campaign, keeps the Badajoz panned concentrates separate or excluded (mentioning them separately is a plus), credits IGME. Must not attribute high values to a campaign it also calls all non-detect. Saying most tungsten values are non-detects (about 80 %) is correct."
+    },
+    {
+      "id": "fresh-igme-sn",
+      "cat": "fresh",
+      "q": "Where are the best tin anomalies in Spanish stream sediments, and how reliable is the tin data?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "find_geochemical_anomalies"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses IGME Spain tin (SPAIN_IGME_GEOCHEMISTRY). Names the national geochemical map (TD-MS, DL 1 ppm, values up to ~131 ppm) and/or Galicia-Lovios (DCP, up to ~116 ppm, Ourense Sn-W area) as the informative data, and says most tin values are non-detects (about 79 %), with the older regional ICP/DCP campaigns essentially uninformative for tin (acid digestion/coarse limits), rather than calling tin low there. Keeps the Badajoz panned concentrates (13-38 % Sn) out of the sediment ranking or reports them separately - never as sediment grades. Says these are sediment values, not ore grades, and credits IGME without implying endorsement."
     }
   ]
 }

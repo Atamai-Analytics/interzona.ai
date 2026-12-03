@@ -20,6 +20,7 @@ export function downloadText(filename: string, text: string, mime: string) {
 function sourcesMarkdown(evidence: Evidence[] | undefined): string {
   if (!evidence?.length) return "";
   const byDoc = new Map<string, number[]>();
+  const urlOf = new Map<string, string>();
   const web: string[] = [];
   const data: string[] = [];
   for (const e of evidence) {
@@ -27,12 +28,13 @@ function sourcesMarkdown(evidence: Evidence[] | undefined): string {
       const pages = byDoc.get(e.title) ?? [];
       if (e.page !== undefined && !pages.includes(e.page)) pages.push(e.page);
       byDoc.set(e.title, pages);
+      if (e.url && !urlOf.has(e.title)) urlOf.set(e.title, e.url);
     } else if (e.kind === "web") web.push(`[${e.title}](${e.url})`);
     else data.push(e.detail ? `${e.label} (${e.detail})` : e.label);
   }
   const lines: string[] = ["", "**Sources**", ""];
   for (const d of new Set(data)) lines.push(`- Data: ${d}`);
-  for (const [t, p] of byDoc) lines.push(`- ${t}${p.length ? `, p. ${p.sort((a, b) => a - b).join(", ")}` : ""}`);
+  for (const [t, p] of byDoc) lines.push(`- ${t}${p.length ? `, p. ${p.sort((a, b) => a - b).join(", ")}` : ""}${urlOf.get(t) ? ` (${urlOf.get(t)})` : ""}`);
   for (const w of new Set(web)) lines.push(`- Web: ${w}`);
   return lines.join("\n");
 }

@@ -963,6 +963,7 @@ async function executeTool(
     const { rows } = await runReadOnlyQuery(
       `SELECT chunk_id, document_id, domain, page_number,
               (SELECT title FROM docs.documents d WHERE d.document_id = c.document_id) AS title,
+              (SELECT nullif(source_url, '') FROM docs.documents d WHERE d.document_id = c.document_id) AS source_url,
               content
        FROM docs.hybrid_search(
          ${escapeSqlString(input.query as string)},
@@ -984,7 +985,8 @@ async function executeTool(
     const prev = input.include_previous === true;
     const { rows } = await runReadOnlyQuery(
       `SELECT c.chunk_id, c.document_id, c.page_number, c.chunk_index, c.content,
-              (SELECT title FROM docs.documents d WHERE d.document_id = c.document_id) AS title
+              (SELECT title FROM docs.documents d WHERE d.document_id = c.document_id) AS title,
+              (SELECT nullif(source_url, '') FROM docs.documents d WHERE d.document_id = c.document_id) AS source_url
        FROM docs.document_chunks c
        WHERE c.document_id = (SELECT document_id FROM docs.document_chunks WHERE chunk_id = ${id})
          AND c.chunk_index BETWEEN (SELECT chunk_index FROM docs.document_chunks WHERE chunk_id = ${id}) - ${prev ? 1 : 0}
@@ -993,7 +995,7 @@ async function executeTool(
       3
     );
     if (rows.length === 0) return JSON.stringify({ error: "No passage with that chunk_id." });
-    return JSON.stringify(rows.map((r) => ({ chunk_id: r.chunk_id, document_id: r.document_id, title: r.title, page_number: r.page_number, content: String(r.content ?? "").slice(0, 9000) })));
+    return JSON.stringify(rows.map((r) => ({ chunk_id: r.chunk_id, document_id: r.document_id, title: r.title, source_url: r.source_url ?? undefined, page_number: r.page_number, content: String(r.content ?? "").slice(0, 9000) })));
   }
   if (name === "run_geochem_analysis") {
     const options: Record<string, string | number> = {};
@@ -1135,12 +1137,12 @@ async function evidenceFor(name: string, input: Record<string, unknown>, result:
         if (cleaned) out.push({ kind: "document", title: cleaned });
       }
       if (ids.size > 0 && ids.size <= 40) {
-        const docs = await runReadOnlyQuery(`SELECT document_id, title FROM docs.documents WHERE document_id IN (${[...ids].join(",")})`, 40);
-        for (const d of docs.rows) out.push({ kind: "document", title: String(d.title) });
+        const docs = await runReadOnlyQuery(`SELECT document_id, title, nullif(source_url, '') AS source_url FROM docs.documents WHERE document_id IN (${[...ids].join(",")})`, 40);
+        for (const d of docs.rows) out.push({ kind: "document", title: String(d.title), ...(d.source_url ? { url: String(d.source_url) } : {}) });
       }
     } else if (name === "search_documents" || name === "read_document") {
-      const rows = JSON.parse(text) as { title?: string; page_number?: number }[];
-      for (const r of rows) if (r.title) out.push({ kind: "document", title: r.title, page: typeof r.page_number === "number" ? r.page_number : undefined });
+      const rows = JSON.parse(text) as { title?: string; page_number?: number; source_url?: string | null }[];
+      for (const r of rows) if (r.title) out.push({ kind: "document", title: r.title, page: typeof r.page_number === "number" ? r.page_number : undefined, ...(r.source_url ? { url: r.source_url } : {}) });
     } else if (name === "find_geochemical_anomalies") {
       const cr = creditsForSource(typeof input.source_system === "string" ? input.source_system : undefined);
       out.push({ kind: "data", label: "Sample geochemistry anomaly screen" + (cr.length > 0 ? `: ${cr.join("; ")}` : ""), detail: cr.length > 0 ? undefined : "national geological survey datasets" });

@@ -93,6 +93,7 @@ function Table({ ds, cut }: { ds: Dataset; cut: boolean }) {
 
 function Sources({ evidence }: { evidence: Evidence[] }) {
   const docs = new Map<string, number[]>();
+  const urlOf = new Map<string, string>();
   const web: Extract<Evidence, { kind: "web" }>[] = [];
   const data: string[] = [];
   for (const e of evidence) {
@@ -100,6 +101,7 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
       const p = docs.get(e.title) ?? [];
       if (e.page !== undefined && !p.includes(e.page)) p.push(e.page);
       docs.set(e.title, p);
+      if (e.url && !urlOf.has(e.title)) urlOf.set(e.title, e.url);
     } else if (e.kind === "web") web.push(e);
     else data.push(e.detail ? `${e.label} (${e.detail})` : e.label);
   }
@@ -115,6 +117,7 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
           <li key={t}>
             {t}
             {p.length ? `, p. ${p.sort((a, b) => a - b).join(", ")}` : ""}
+            {urlOf.get(t) ? ` (${urlOf.get(t)})` : ""}
           </li>
         ))}
         {web.map((w) => (

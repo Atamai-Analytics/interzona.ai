@@ -1,7 +1,7 @@
 export type ImageAttachment = { mimeType: string; base64: string; caption: string };
 
 export type Evidence =
-  | { kind: "document"; title: string; page?: number }
+  | { kind: "document"; title: string; page?: number; url?: string }
   | { kind: "web"; title: string; url: string }
   | { kind: "data"; label: string; detail?: string };
 

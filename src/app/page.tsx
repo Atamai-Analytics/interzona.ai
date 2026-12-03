@@ -199,6 +199,14 @@ function MdTable(props: React.ComponentProps<"table">) {
   );
 }
 
+const hostOf = (u: string) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "");
+  } catch {
+    return u;
+  }
+};
+
 function Sources({ evidence }: { evidence: Evidence[] }) {
   if (evidence.length === 0) return null;
   const docs = evidence.filter((e): e is Extract<Evidence, { kind: "document" }> => e.kind === "document");
@@ -206,10 +214,12 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
   const data = evidence.filter((e): e is Extract<Evidence, { kind: "data" }> => e.kind === "data");
   // One line per document, listing the pages that were used.
   const byTitle = new Map<string, number[]>();
+  const urlOf = new Map<string, string>();
   for (const d of docs) {
     const pages = byTitle.get(d.title) ?? [];
     if (d.page !== undefined && !pages.includes(d.page)) pages.push(d.page);
     byTitle.set(d.title, pages);
+    if (d.url && !urlOf.has(d.title)) urlOf.set(d.title, d.url);
   }
   const heading = "mt-2 mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500";
   return (
@@ -236,6 +246,14 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
               <li key={title}>
                 {title}
                 {pages.length > 0 ? <span className="text-gray-600"> · p. {pages.sort((a, b) => a - b).join(", ")}</span> : null}
+                {urlOf.get(title) ? (
+                  <>
+                    {" · "}
+                    <a href={urlOf.get(title)} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+                      {hostOf(urlOf.get(title)!)}
+                    </a>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

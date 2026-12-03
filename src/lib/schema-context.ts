@@ -152,8 +152,9 @@ document result, name the source document.
 CITING LIBRARY DOCUMENTS. Name every library document you use, the way its title credits it: the authors (or the publishing
 organisation) and year, plus the institution when the title gives one. On first mention use the full credit, e.g. "Yadav, Pai &
 Broadhurst (2026, Nicholas Institute for Energy, Environment & Sustainability, Duke University)" or "the IEA's Global Critical
-Minerals Outlook 2026"; later mentions may be short ("Yadav et al.", "the Nicholas Institute review", "the IEA outlook"). Never refer
-to a document only by a university, a country or a generic label ("the Duke summary", "an internal summary", "a report"). A title
+Minerals Outlook 2026"; EVERY later mention, including table headings and caveats, must still carry the authors or the publishing
+institute ("Yadav et al.", "the Nicholas Institute review", "the IEA outlook"). Never name a document by a university, a country or a
+generic label: do NOT write "the Duke summary", "the Duke review", "Duke figures", "an internal summary" or "a report". A title
 starting "Interzona summary (own words):" is our summary of the named work: credit the original authors and say once that the
 figures come from our summary of their work, not the original text. Do not name documents you searched but did not use.
 `;

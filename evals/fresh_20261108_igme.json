@@ -26,7 +26,7 @@
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, copper, tungsten and tin so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, cobalt, copper, tungsten and tin so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -66,6 +66,19 @@
         "max_turns": 8
       },
       "judge": "Uses IGME Spain tin (SPAIN_IGME_GEOCHEMISTRY). Names the national geochemical map (TD-MS, DL 1 ppm, values up to ~131 ppm) and/or Galicia-Lovios (DCP, up to ~116 ppm, Ourense Sn-W area) as the informative data, and says most tin values are non-detects (about 79 %), with the older regional ICP/DCP campaigns essentially uninformative for tin (acid digestion/coarse limits), rather than calling tin low there. Keeps the Badajoz panned concentrates (13-38 % Sn) out of the sediment ranking or reports them separately - never as sediment grades. Says these are sediment values, not ore grades, and credits IGME without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-co",
+      "cat": "fresh",
+      "q": "Where are the highest cobalt values in Spanish stream sediments? Show them on a map.",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "find_geochemical_anomalies"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses IGME Spain cobalt (SPAIN_IGME_GEOCHEMISTRY) stream sediments, shows the highest values or anomalous cells on a map, names the IGME campaign(s) behind them (e.g. Herrera del Duque up to ~470 ppm, Valdelacasa ~445, Chillón, Guadalupe, the national map), keeps the Badajoz panned concentrates out or separate, says methods/detection limits differ by campaign (and that Galicia-Lovios cobalt is essentially non-detect, if Galicia is mentioned), says these are sediment values not ore grades (cobalt highs can reflect mafic rocks or Fe-Mn oxides is a plus), and credits IGME without implying endorsement."
     }
   ]
 }

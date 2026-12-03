@@ -46,6 +46,7 @@ function fromLines(lines: string[], question: string): SharedAnswer | null {
   const seen = new Set<string>();
   const byKind = new Map<string, MapData>();
   let notice: string | undefined;
+  let usedDocs: Set<string> | null = null; // evidence_used: the library documents the answer named
   for (const l of lines) {
     let ev: { type: string; [k: string]: unknown };
     try {
@@ -59,6 +60,7 @@ function fromLines(lines: string[], question: string): SharedAnswer | null {
     else if (ev.type === "dataset") datasets.push(ev.dataset as Dataset);
     else if (ev.type === "image") images.push(ev.image as ImageAttachment);
     else if (ev.type === "notice") notice = String(ev.message ?? "");
+    else if (ev.type === "evidence_used") usedDocs = new Set((ev.documents as string[]) ?? []);
     else if (ev.type === "evidence") {
       for (const e of (ev.items as Evidence[]) ?? []) if (!seen.has(evidenceKey(e)) && seen.add(evidenceKey(e))) evidence.push(e);
     } else if (ev.type === "map") {
@@ -69,7 +71,14 @@ function fromLines(lines: string[], question: string): SharedAnswer | null {
     }
   }
   if (!text.trim()) return null;
-  const maps = (["leads", "assets"] as const).map((k) => byKind.get(k)).filter((x): x is MapData => !!x);
+  if (usedDocs) {
+    const keep = usedDocs;
+    for (let i = evidence.length - 1; i >= 0; i--) {
+      const e = evidence[i];
+      if (e.kind === "document" && !keep.has(e.title)) evidence.splice(i, 1);
+    }
+  }
+  const maps =(["leads", "assets"] as const).map((k) => byKind.get(k)).filter((x): x is MapData => !!x);
   if (maps.length === 0 && byKind.get("places")) maps.push(byKind.get("places")!);
   let rowsCut = false;
   const kept = datasets.map((d) => {

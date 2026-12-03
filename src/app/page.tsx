@@ -29,6 +29,7 @@ type StreamEvent =
   | { type: "step_end"; id: string; ok: boolean; ms: number }
   | { type: "image"; image: ImageAttachment }
   | { type: "evidence"; items: Evidence[] }
+  | { type: "evidence_used"; documents: string[] }
   | { type: "dataset"; dataset: Dataset }
   | { type: "map"; map: MapData }
   | { type: "notice"; message: string }
@@ -758,6 +759,12 @@ export default function Home() {
         case "answer":
           patch((m) => ({ ...m, answerId: ev.id }));
           break;
+        case "evidence_used": {
+          // Keep only the library documents the answer named; data credits and web pages stay.
+          const keep = new Set(ev.documents);
+          patch((m) => ({ ...m, evidence: (m.evidence ?? []).filter((e) => e.kind !== "document" || keep.has(e.title)) }));
+          break;
+        }
         case "error":
           patch((m) => ({ ...m, content: m.content ? m.content : ev.message, notice: m.content ? ev.message : undefined }));
           break;

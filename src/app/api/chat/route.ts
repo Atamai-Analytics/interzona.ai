@@ -51,6 +51,7 @@ import { runAnalyticsScript, listRegisteredScripts } from "@/lib/sandbox";
 import { findGeochemicalAnomalies, type AnomalyParams } from "@/lib/anomalies";
 import { mapFromAnomalies, mapFromRows } from "@/lib/map";
 import { withOutlines } from "@/lib/outlines";
+import { documentsNamed } from "@/lib/citations";
 import { companyAssets } from "@/lib/assets";
 import type { MapData } from "@/lib/types";
 import { makeSanitizer, wantsTechnicalDetail } from "@/lib/sanitize";
@@ -1090,6 +1091,8 @@ type StreamEvent =
   | { type: "step_end"; id: string; ok: boolean; ms: number }
   | { type: "image"; image: GeneratedImage }
   | { type: "evidence"; items: Evidence[] }
+  // Sent once, after the final answer: the library documents the answer names. Clients drop the other (searched but unused) documents.
+  | { type: "evidence_used"; documents: string[] }
   | { type: "dataset"; dataset: Dataset }
   | { type: "map"; map: MapData }
   | { type: "notice"; message: string }
@@ -1324,6 +1327,7 @@ export async function POST(req: NextRequest) {
   let sandboxRuns = 0;
   // Data sources whose credit must appear in the answer (licence condition): set when a tool or SQL query touches them; checked at the end.
   const creditsNeeded = new Set<string>();
+  const docTitlesSeen = new Set<string>(); // library documents found while answering (see evidence_used)
   // One-place maps are held back until the final answer (see mapFromRows): only the last one is shown, and only if no larger map was shown.
   let pendingSingleMap: MapData | null = null;
   let largerMapShown = false;
@@ -1463,6 +1467,11 @@ export async function POST(req: NextRequest) {
           if (response.stop_reason !== "tool_use" && response.stop_reason !== "pause_turn") {
             // Licence credits the answer forgot: append the source line rather than rely on the model remembering it.
             const finalText = response.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+            // Sources should credit only the documents the answer used: keep those it names. If it names none, keep them all.
+            if (docTitlesSeen.size > 1 && finalText.trim()) {
+              const named = documentsNamed([...docTitlesSeen], finalText);
+              if (named.length > 0 && named.length < docTitlesSeen.size) emit({ type: "evidence_used", documents: named });
+            }
             const missing = DATA_CREDITS.filter((dc) => creditsNeeded.has(dc.key) && !dc.mention.test(finalText));
             if (missing.length && finalText.trim()) emit({ type: "text", delta: "\n\n" + missing.map((dc) => dc.line).join("\n\n") });
             if (pendingSingleMap && !largerMapShown) emit({ type: "map", map: await withOutlines(pendingSingleMap) });
@@ -1523,6 +1532,7 @@ export async function POST(req: NextRequest) {
                 }
                 emit({ type: "step_end", id, ok: true, ms: Date.now() - startedAt });
                 const items = [...extras.evidence, ...(await evidenceFor(block.name, input, result))];
+                for (const it of items) if (it.kind === "document") docTitlesSeen.add(it.title);
                 if (items.length) emit({ type: "evidence", items });
                 return { type: "tool_result", tool_use_id: block.id, content: result };
               } catch (err) {

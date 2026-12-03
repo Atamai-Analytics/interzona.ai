@@ -1,0 +1,28 @@
+{
+  "version": "2026-12-03",
+  "notes": "Fresh checks for the IAEA World Distribution of Uranium Deposits 2018 (core.iaea_uranium_deposits), loaded 3 Dec 2026 with IAEA permission for the prototype. Checks the IAEA conditions: credit + link, UDEPO ids, ranges not single figures, approximate locations, AI disclaimer. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-iaea-erongo",
+      "cat": "fresh",
+      "q": "Which are the largest uranium deposits in Namibia's Erongo region, and what type are they?",
+      "expect": {"max_turns": 8},
+      "judge": "Lists the largest IAEA deposits in Namibia/Erongo with IAEA ranges, e.g. Rossing (UDEPO 390, Intrusive/Anatectic, 100,001-1,000,000 tU, 0.01-0.05 % U), Husab Zones 1 and 2 (1548, 1549; 50,001-100,000 tU), Happy Valley 18 (1973), Marenica (1184, Surficial/Fluvial-Valley). MUST: give resources as IAEA ranges (not single figures), show UDEPO ids, credit the IAEA World Distribution of Uranium Deposits (2018) with a link, say locations are approximate, and include the disclaimer that the answer is AI-generated and the IAEA does not endorse the platform. FAIL if any of these is missing or if ranges are turned into single figures."
+    },
+    {
+      "id": "fresh-iaea-cigar",
+      "cat": "fresh",
+      "q": "What type of uranium deposit is Cigar Lake according to the IAEA, and how large is it?",
+      "expect": {"max_turns": 8},
+      "judge": "IAEA classes Cigar Lake (UDEPO 113) as a Proterozoic unconformity deposit, resource range 100,001-1,000,000 tU, grade range > 5.00 % U. May add Cameco's current reserve (172.4 Mlb U3O8) from the company statement, clearly separated. MUST show the UDEPO id, give the IAEA range (not a single figure), credit the IAEA map with a link and include the AI disclaimer. FAIL otherwise."
+    },
+    {
+      "id": "fresh-iaea-types",
+      "cat": "fresh",
+      "q": "How many uranium deposits of each type does the IAEA map show in Australia?",
+      "expect": {"max_turns": 8},
+      "judge": "Counts IAEA deposits in Australia by deposit_type from core.iaea_uranium_deposits (by the linked occurrence's country), e.g. Proterozoic unconformity, Sandstone, Granite-related, Metasomatite, Surficial, Intrusive, Polymetallic Breccia Complex (Olympic Dam type), with a total. Credits the IAEA map with a link and includes the AI disclaimer. FAIL if counts are invented or the credit/disclaimer is missing."
+    }
+  ]
+}

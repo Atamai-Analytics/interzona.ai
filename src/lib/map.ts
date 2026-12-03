@@ -27,7 +27,7 @@ const GROUP_COLS = ["status", "group", "category", "commodity", "primary_commodi
 const SKIP_DETAIL = new Set(["lat", "lon", "latitude", "longitude", "lng", "geom", "geog"]);
 
 /** A map from query rows that carry latitude and longitude columns; null when they do not (so ordinary tables never get a map). */
-export function mapFromRows(rows: Record<string, unknown>[], title = "Places in this answer"): MapData | null {
+export function mapFromRows(rows: Record<string, unknown>[], title = "Places in this answer", extraLine?: (row: Record<string, unknown>) => string | undefined): MapData | null {
   if (!rows.length) return null;
   const keys = Object.keys(rows[0]);
   const latKey = keys.find((k) => /^(lat|latitude)$/i.test(k));
@@ -53,6 +53,7 @@ export function mapFromRows(rows: Record<string, unknown>[], title = "Places in 
       })
       .filter((x): x is string => x !== null)
       .slice(0, 5)
+      .concat(extraLine?.(r) ?? [])
       .join("\n");
     points.push({
       lat: lat as number,

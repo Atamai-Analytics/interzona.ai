@@ -166,7 +166,8 @@ core.occurrences: occurrence_id (PK), name, is_deposit (bool), status (e.g. PROD
   DEVELOPMENT, EXPLORATION, OCCURRENCE, UNKNOWN, CARE_AND_MAINTENANCE, CLOSED), size_category (populated for Argentina only),
   occurrence_type_id, occurrence_type_name, jurisdiction_id, country_name, jurisdiction_path
   (text[]), commodities (text[]), lat, lon, geom, geog, elevation_m, position_accuracy (NULL = position as
-  published; TOWN_CENTROID / AREA_CENTROID / COUNTY_CENTROID = approximate, only town or county known; UNRELIABLE = the source
+  published; TOWN_CENTROID / AREA_CENTROID / COUNTY_CENTROID = approximate, only town or county known; MAP_READ = read from a small-scale
+  map (IAEA uranium deposits, about 3 km); UNRELIABLE = the source
   position is known to be wrong and cannot be recovered, so never map such a row or use it for distances: add
   AND position_accuracy IS DISTINCT FROM 'UNRELIABLE' to any query that returns positions),
   comments (free text: source, location method, caveats, sometimes resource summaries — often the only place a figure is held).
@@ -237,6 +238,9 @@ core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name,
 core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
   - see MINE FOOTPRINTS in the occurrences notes. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
   register (companies) - see CHILE MINING CONCESSIONS.
+core.iaea_uranium_deposits (udepo_id, name, deposit_type, deposit_subtype, resources_tu_range, resources_tu_min, resources_tu_max,
+  grade_u_pct_range, occurrence_id, link_method): IAEA World Distribution of Uranium Deposits 2018 (permission for the prototype) - ranges, not
+  figures; always show udepo_id - see IAEA URANIUM DEPOSITS in the occurrences notes.
 core.occurrence_water_risk (occurrence_id, string_id, pfaf_id) -> core.water_risk_units (string_id, name_0, name_1, bws_* water stress,
   bwd_* depletion, iav_*, sev_*, gtd_* groundwater decline, rfr_* river flood, cfr_* coastal flood, drr_* drought, each _raw/_score/_cat/_label;
   w_awr_min_tot_score/_label = overall water risk, MINING weighting) and core.water_risk_future (pfaf_id, scenario bau/opt/pes, year
@@ -650,6 +654,19 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   NovaAndino Litio 79626800; other RUTs have no name - say so, never guess. RULES: a concession repeats once per fee period, so count for ONE
   fee_period (normally 2026) and count DISTINCT rol (or concession_name + commune where rol is all zeros); 2026 counts: SQM about 12,200 concessions,
   Codelco about 8,200. It is a fee register, not the official cadastre: concession counts say nothing about area, commodity or activity.
+- IAEA URANIUM DEPOSITS (loaded 3 Dec 2026; IAEA, World Distribution of Uranium Deposits, 2nd ed. (STI/PUB/1800), (c) IAEA 2018, used with IAEA
+  PERMISSION FOR THE PROTOTYPE): core.iaea_uranium_deposits = 1,950 deposits (udepo_id, name, deposit_type e.g. Sandstone / Proterozoic unconformity
+  / Granite-related / Metasomatite / Paleo-quartz-pebble conglomerate / Phosphate, deposit_subtype, resources_tu_range (as printed, tonnes U),
+  resources_tu_min, resources_tu_max (NULL for the open top class '> 1000000'), grade_u_pct_range (% U), lat, lon, occurrence_id, link_method).
+  Each deposit is shown as one core.occurrences record: 585 were linked to an existing uranium record of the same deposit (link_method same_name /
+  similar_name_nearby; positions from that record) and 1,365 were created from the map (position_accuracy 'MAP_READ': read from the IAEA world
+  map, about 3 km). Join: core.iaea_uranium_deposits i JOIN core.occurrences o USING (occurrence_id). Use it for uranium deposit TYPES, size
+  classes and grades worldwide, and for 'largest uranium deposits in X'. RULES (the IAEA's conditions): ALWAYS select udepo_id and show the
+  UDEPO ids of the deposits you use (a table column or a closing 'IAEA UDEPO ids:' line); give resources and grades as the IAEA RANGES
+  ('10,001-25,000 tU'), never as single figures, and say they are the maximum of original resource, production or remaining resource and may
+  be historic; say locations are approximate; to rank by size order by resources_tu_min and treat '> 1000000' as the top class. The app adds
+  the IAEA credit, link and an AI disclaimer to the answer and pop-ups automatically - do not remove or reword them. For current reserves or
+  production use company statements or the library, not the IAEA ranges.
 - WATER RISK (loaded 1 Dec 2026; WRI Aqueduct 4.0, Kuzma et al. 2023, CC BY 4.0 - credit "WRI Aqueduct 4.0"): core.water_risk_units = 68,506
   polygons (river basin x province x aquifer; name_0 country, name_1 province) with 13 baseline indicators for 1979-2019 conditions: bws baseline
   water stress (demand / available supply), bwd depletion, iav interannual and sev seasonal variability, gtd groundwater table decline, rfr riverine

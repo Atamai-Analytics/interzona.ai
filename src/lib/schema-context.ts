@@ -1028,7 +1028,13 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   out the Badajoz panned concentrates - and SAY in the answer that the panned concentrates were left out; the tool does not return campaigns, so
   place each cell in its campaign area from this note (the regional campaigns are in Extremadura and Castilla-La Mancha: Guadalupe, Valdelacasa,
   Alcudia, Almadén, Herrera del Duque, Siruela, Abenojar, Valdemanco, Chillón, Hinojosa; Badajoz Sur in SW Badajoz; Galicia-Lovios in Ourense;
-  Sort and Tremp in the Lleida Pyrenees; the national map covers the whole country). Lithium stream sediments are 21,183 in all
+  Sort and Tremp in the Lleida Pyrenees; the national map covers the whole country). In EVERY Spain geochemistry answer: (1) name the IGME
+  campaign(s) behind each high value or cell (e.g. 'Mapa Geoquímico de España', 'Badajoz Sur', 'Reserva Alcudia'), not just 'regional
+  campaigns'; (2) name the metallogenic region where it applies - for COPPER always say whether highs fall in the IBERIAN PYRITE BELT
+  (Huelva-Seville and SW Badajoz, i.e. the national map in the south-west and the Badajoz Sur campaign) or the Ossa-Morena zone; (3) say the
+  old regional campaigns are coarser (DCP/ICP, DL 10 ppm in Galicia, Pirineos, Herrera, Hinojosa, Abenojar) than the national map; (4) end with
+  the credit in IGME's exact words 'Source: © NC Geological Survey of Spain (IGME)' plus 'IGME does not endorse this analysis' - do not
+  rephrase it (not 'Data: IGME Geoquímica, ...'). Lithium stream sediments are 21,183 in all
   (national map 14,818, Badajoz Sur 6,262, FOREGS 103). The method per campaign comes from IGME's sample detail records (25 checked per
   campaign and element, all identical). IGME's OTHER elements are NOT loaded yet - say so if asked about any element other than Li, Cu, W and Sn in
   Spain; IGME withholds As, Au, Hg and U (restricted). Credit 'Source: © NC Geological Survey of Spain (IGME)' and never imply IGME endorses the

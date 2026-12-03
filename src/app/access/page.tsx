@@ -32,6 +32,9 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
           <summary className="cursor-pointer select-none">Team sign-in</summary>
           <AccessForm next={next} />
         </details>
+        <p className="mt-8 text-xs text-gray-500">
+          <a href="/credits" className="underline">Data sources and credits</a>
+        </p>
       </div>
     </main>
   );

@@ -966,6 +966,9 @@ export default function Home() {
                 <RequestButton />
               </span>
             )}
+            <Link href="/credits" className="md:mt-1 md:block underline" title="Data sources, credits and licences">
+              Data sources
+            </Link>
             <button onClick={signOut} className="md:mt-1 md:block md:ml-auto ml-auto underline">
               Sign out
             </button>

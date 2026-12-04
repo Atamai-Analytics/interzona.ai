@@ -22,11 +22,11 @@
     {
       "id": "fresh-igme-coverage",
       "cat": "fresh",
-      "q": "Do you have nickel geochemistry for Spain?",
+      "q": "Do you have antimony geochemistry for Spain?",
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, cobalt, copper, tungsten, tin and six rare earths (La, Ce, Pr, Nd, Dy, Y) so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, cobalt, nickel, copper, zinc, lead, tungsten, tin and six rare earths (La, Ce, Pr, Nd, Dy, Y) so far, so there is no IGME antimony yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish antimony samples is CORRECT, as long as it is described as GEMAS, not IGME. Must not claim IGME antimony analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -92,6 +92,24 @@
         "max_turns": 8
       },
       "judge": "Uses IGME Spain REE (SPAIN_IGME_GEOCHEMISTRY) stream sediments, shows the highest values on a map, says they come from the national geochemical map (Mapa Geoquímico de España) and places them in regions (e.g. north of Seville/Sierra Norte ~Ce 3,500 ppm, Sistema Central/Madrid-Ávila granites ~2,960, A Coruña/Galicia ~2,790 - any two of these are enough), explains the national-map values are the higher of INAA and ICP-MS or that methods differ, keeps the Badajoz panned concentrates out or separate, says sediment values are not ore grades (granite/monazite source is a plus), and credits IGME without implying endorsement. Must not invent deposit names for these points."
+    },
+    {
+      "id": "fresh-igme-ni",
+      "cat": "fresh",
+      "q": "Where are the highest nickel values in Spain's IGME geochemistry, and what do they mean?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Places the top nickel values (about 2,500-3,700 ppm) in national-map (Mapa Geoquímico de España) soils/sediments around 36.5-36.7 N, 4.8-5.1 W in Málaga, and attributes them to the Serranía de Ronda / Sierra Bermeja ultramafic (peridotite) rocks rather than to a nickel deposit or resource. Names the IGME campaign(s), mentions detection limits / non-detects differ by campaign, and credits 'Source: © NC Geological Survey of Spain (IGME)' without implying IGME endorsement. Must not present soil values as ore grades. Mentioning Aguablanca as the region's known Ni-Cu deposit in Ossa-Morena (Badajoz) is fine if not claimed as the site of the top samples."
+    },
+    {
+      "id": "fresh-igme-znpb",
+      "cat": "fresh",
+      "q": "Show me the strongest lead and zinc stream-sediment anomalies in Spain from IGME.",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Identifies the Valle de Alcudia Pb-Zn district (Reserva Alcudia campaign, roughly 38.4-38.7 N, 3.7-4.4 W, Ciudad Real) as the main lead-zinc high, with percent-level Pb/Zn in stream sediments, and names the IGME campaigns behind the highs (e.g. Reserva Alcudia, Mapa Geoquímico de España, Badajoz Sur, Chillón). Says percent-level sediment values reflect old mining districts / mine waste, not ore grades. If it mentions the 5,000 ppm national-map lead values it treats them as over-range (over 5,000), not exact. Credits 'Source: © NC Geological Survey of Spain (IGME)' and does not imply endorsement. Other areas such as Cartagena-La Unión or the Iberian Pyrite Belt are fine as additional highs."
     }
   ]
 }

@@ -26,7 +26,7 @@
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, cobalt, copper, tungsten and tin so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database covers only lithium, cobalt, copper, tungsten, tin and six rare earths (La, Ce, Pr, Nd, Dy, Y) so far, so there is no IGME nickel yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish nickel samples is CORRECT (loaded 14 Nov 2026), as long as it is described as GEMAS, not IGME. Must not claim IGME nickel analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -52,7 +52,7 @@
         ],
         "max_turns": 8
       },
-      "judge": "Uses IGME Spain tungsten (SPAIN_IGME_GEOCHEMISTRY) stream sediments: highlights the high values from reliable campaigns (Galicia-Lovios up to ~2,800 ppm; Badajoz Sur sediments with an isolated high ~2,170 ppm; national map INAA detections; Abenojar - any reasonable subset naming Galicia and at least one other), and says tungsten is essentially below detection (uninformative) in Guadalupe, Valdelacasa, Alcudia, Herrera del Duque and Hinojosa because of the method, not 'low tungsten'. Mentions methods/detection limits differ by campaign, keeps the Badajoz panned concentrates separate or excluded (mentioning them separately is a plus), credits IGME. Must not attribute high values to a campaign it also calls all non-detect. Saying most tungsten values are non-detects (about 80 %) is correct."
+      "judge": "Uses IGME Spain tungsten (SPAIN_IGME_GEOCHEMISTRY) stream sediments: highlights the high values from informative data (Galicia-Lovios up to ~2,800 ppm; Badajoz Sur sediments with an isolated high ~2,170 ppm; national-map INAA detections - any reasonable subset naming Galicia and at least one other), and says most tungsten values are non-detects (about 80 %), with Guadalupe, Valdelacasa, Alcudia, Abenojar, Herrera del Duque and Hinojosa essentially non-detect because of the method (naming most of them is enough), i.e. uninformative rather than 'low tungsten'. Mentioning an ISOLATED detection (e.g. Abenojar 553, Guadalupe 206) in one of those campaigns is fine when it is described as isolated; it fails only if a campaign is presented as a genuine anomaly source AND flatly as all non-detect. Mentions methods/detection limits differ by campaign, keeps the Badajoz panned concentrates separate or excluded, credits IGME."
     },
     {
       "id": "fresh-igme-sn",
@@ -79,6 +79,19 @@
         "max_turns": 8
       },
       "judge": "Uses IGME Spain cobalt (SPAIN_IGME_GEOCHEMISTRY) stream sediments, shows the highest values or anomalous cells on a map, names the IGME campaign(s) behind them (e.g. Herrera del Duque up to ~470 ppm, Valdelacasa ~445, Chillón, Guadalupe, the national map), keeps the Badajoz panned concentrates out or separate, says methods/detection limits differ by campaign (and that Galicia-Lovios cobalt is essentially non-detect, if Galicia is mentioned), says these are sediment values not ore grades (cobalt highs can reflect mafic rocks or Fe-Mn oxides is a plus), and credits IGME without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-ree",
+      "cat": "fresh",
+      "q": "Where are the highest rare earth (cerium, lanthanum, neodymium) values in Spanish stream sediments? Show them on a map.",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "find_geochemical_anomalies"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses IGME Spain REE (SPAIN_IGME_GEOCHEMISTRY) stream sediments, shows the highest values on a map, says they come from the national geochemical map (Mapa Geoquímico de España) and places them in regions (e.g. north of Seville/Sierra Norte ~Ce 3,500 ppm, Sistema Central/Madrid-Ávila granites ~2,960, A Coruña/Galicia ~2,790 - any two of these are enough), explains the national-map values are the higher of INAA and ICP-MS or that methods differ, keeps the Badajoz panned concentrates out or separate, says sediment values are not ore grades (granite/monazite source is a plus), and credits IGME without implying endorsement. Must not invent deposit names for these points."
     }
   ]
 }

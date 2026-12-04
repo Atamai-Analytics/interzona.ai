@@ -22,11 +22,11 @@
     {
       "id": "fresh-igme-coverage",
       "cat": "fresh",
-      "q": "Do you have strontium geochemistry for Spain?",
+      "q": "Do you have cadmium geochemistry for Spain?",
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says IGME's Spanish geochemistry in the database does not include strontium yet (it covers a list of loaded elements such as lithium, copper, tungsten, tin, nickel, zinc, lead, vanadium, chromium, manganese, molybdenum, antimony, barium, niobium, beryllium, cobalt and six rare earths - an accurate partial summary is fine), so there is no IGME strontium yet (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish strontium samples is CORRECT, as long as it is described as GEMAS, not IGME. Must not claim IGME strontium analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database does not include cadmium yet (an accurate summary of the loaded elements is fine), so there is no IGME cadmium (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish cadmium samples is CORRECT, as long as it is described as GEMAS, not IGME. Must not claim IGME cadmium analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -146,6 +146,15 @@
         "max_turns": 8
       },
       "judge": "Says most IGME molybdenum values are non-detects (roughly 90 %, the national map mostly at its 1 ppm floor) and identifies the Galicia-Lovios campaign stream sediments in Ourense (about 41.84 N 8.07 W, up to ~360 ppm) as the clearest anomaly - mentioning the Lovios / Las Sombras W-Mo skarn area is a plus. May mention Abenojar (222 ppm). Must NOT present the 2,280 ppm Teruel soil as a real anomaly without saying it is unconfirmed / suspect. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-sr",
+      "cat": "fresh",
+      "q": "Does the IGME geochemistry show anything for strontium around Granada?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the national-map (Mapa Geoquímico de España) strontium is only a subset (about 2,000 samples, Andalusia, Canaries and part of the north) and that several Granada samples (around 37.1-37.2 N, 3.6-3.8 W) are over-range, i.e. above the 1,000 ppm reporting ceiling - described as 'over 1,000 ppm', not as exact values - near Spain's celestine (strontium) mining area (Montevive / Escúzar is a plus). Must not present sediment/soil values as ore grades. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
     }
   ]
 }

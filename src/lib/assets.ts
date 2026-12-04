@@ -212,8 +212,15 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
     bySource.set(key, s);
   }
   const withInterest = assets.filter((a) => a.interest_pct !== null && a.interest_pct !== undefined).length;
+  // Totals per KIND of record (4 Dec 2026: a Rio Tinto answer added up the many per-year USGS source groups as 43 instead of 44, so 51 + 43 != 95).
+  const usgsPlacedOrNot = { sites: usgs.length, with_position: usgsPlaced, without_position: usgs.length - usgsPlaced };
   const counts = {
     total_assets: assets.length,
+    // Only when both kinds are present (a company-records-only total nudged a Nyrstar answer into 'nothing else is recorded').
+    ...(usgs.length ? { by_kind: {
+      company_asset_records: { assets: rows.length, with_position: points.length - usgsPlaced, without_position: rows.length - (points.length - usgsPlaced) },
+      usgs_listed_sites: usgsPlacedOrNot,
+    } } : {}),
     with_position: points.length,
     without_position: unplaced.length,
     with_stated_interest: withInterest,
@@ -228,7 +235,7 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
       assets_without_position: unplaced,
       not_found: unresolved,
       caveats: [
-        "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list, and keep any per-source breakdown equal to counts.by_record_source.",
+        "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. If the user may expect an asset that is missing, say it is not in the records instead of naming it.",
         ...(usgs.length ? [

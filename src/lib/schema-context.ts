@@ -236,7 +236,8 @@ core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name,
   Example: SELECT p.year, p.commodity_name, p.material_name, p.value_tonnes FROM core.mine_production p JOIN core.mine_production_sites s
   USING (site_id) WHERE (s.name ILIKE '%escondida%' OR s.other_names ILIKE '%escondida%') AND p.record_type = 'commodity' ORDER BY p.year.
 core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
-  - see MINE FOOTPRINTS in the occurrences notes. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
+  - see MINE FOOTPRINTS in the occurrences notes. core.icmm_facilities: ICMM global list of non-coal mines, smelters and refineries linked
+  to occurrences - see ICMM GLOBAL MINING DATASET. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
   register (companies) - see CHILE MINING CONCESSIONS.
 core.iaea_uranium_deposits (udepo_id, name, deposit_type, deposit_subtype, resources_tu_range, resources_tu_min, resources_tu_max,
   grade_u_pct_range, occurrence_id, link_method): IAEA World Distribution of Uranium Deposits 2018 (permission for the prototype) - ranges, not
@@ -695,6 +696,15 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   show 'closed' (their open pits stopped around 2019 when mining moved underground - the mines still produce), Greenbushes shows 'stable';
   underground mines leave little surface change, so never say a mine has closed or is idle from this layer alone - say what the satellite trend
   shows and that it is not a reported status; a footprint within 1 km may belong to a neighbouring mine. Credit the paper(s).
+- ICMM GLOBAL MINING DATASET (loaded 4 Dec 2026; ICMM Global Mining Dataset Version 2, November 2026, CC BY 4.0): core.icmm_facilities
+  (icmm_id, name, group_names, confidence_factor, asset_type, country, region, primary_commodity, secondary_commodity, other_commodity, lat, lon,
+  geom, occurrence_id, link_method, link_km) - 3,638 non-coal mines, smelters, refineries, plants and steel plants (the 3,632 coal sites were not
+  loaded). asset_type is 'Mine', 'Smelter', 'Refinery', 'Plant', 'Steel Plant' or combinations; confidence_factor is ICMM's own location/
+  attribute confidence ('High', 'Moderate', 'Very Low' = a single-source entry). Every row is linked to core.occurrences via occurrence_id:
+  link_method 'same_name' (2,697; same site name within 10 km), 'nearby_same_commodity' (85; within 1 km, same primary commodity - may be a
+  neighbouring mine with another name, so give both names) or 'new_occurrence' (856 sites we did not hold, created as occurrences with status UNKNOWN and the ICMM credit in comments). The dataset has NO production,
+  capacity, ownership or operating-status figures - use it for where facilities are and what they handle, and never infer that a site is
+  operating from it. Credit: 'Source: ICMM Global Mining Dataset Version 2 (November 2026), (c) ICMM 2026, CC BY 4.0'.
 - core.resource_estimates has 284 hand-loaded active rows for 94 occurrences (filter is_active) besides the Australian rows above. 37 of them (created_by
   'claude_report_summaries_20261029') come from company technical-report summaries in the library (source_document_id
   372-383), one row per classification, Measured/Indicated/Inferred AND Proven/Probable reserves: Cinovec (occurrence

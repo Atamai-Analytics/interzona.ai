@@ -60,7 +60,7 @@ function groupOf(source: string, publisher: string): CreditGroup {
   if (/^U\.S\. Geological Survey/i.test(publisher)) return "Geological surveys and government agencies";
   if (/IEA|OECD|World Bank|EITI|Bank for International Settlements|International Seabed|European Commission|EGDI|EMODnet|GEMAS|EuroGeoSurveys|Joint Research/i.test(publisher) || /^(IEA_|OECD_|WORLD_BANK|EITI|BIS_|ISA_|JRC_|EU_|EUROPE_|EMODNET)/.test(s))
     return "International organisations";
-  if (/^(GLOBAL_|SDSG_|JASANSKY|TANG_WERNER|XU_|CEPII|CRM_ATLAS|GERMANY_GFZ|WRI_|GEONAMES)/.test(s)) return "Research datasets";
+  if (/^(ICMM_|GLOBAL_|SDSG_|JASANSKY|TANG_WERNER|XU_|CEPII|CRM_ATLAS|GERMANY_GFZ|WRI_|GEONAMES)/.test(s)) return "Research datasets";
   return "Geological surveys and government agencies";
 }
 

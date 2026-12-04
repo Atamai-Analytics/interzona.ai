@@ -1,0 +1,21 @@
+{
+  "version": "2026-12-04",
+  "notes": "Fresh checks for the ICMM Global Mining Dataset v2 (core.icmm_facilities, CC BY 4.0), loaded 4 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-icmm-indonesia-nickel",
+      "cat": "fresh",
+      "q": "Which nickel smelters in Indonesia does the ICMM global mining dataset list?",
+      "expect": {"max_turns": 8},
+      "judge": "Uses core.icmm_facilities (country Indonesia, asset_type containing Smelter, nickel/ferronickel). ICMM lists about 19 such sites, e.g. Virtue Dragon Smelter, PT Huadi Alloy, Wanxiang Smelter, Century Metalindo Smelter, Pomalaa Smelter, Sorowako (Mine; Smelter, ferronickel), Haltim (P3FH), Angel Nickel, Gebe Island, TAS Smelter, Nadesico, KFI Smelter, PT Indoferro BF. MUST credit ICMM Global Mining Dataset (CC BY 4.0). FAIL if it claims capacities, production or operating status come from ICMM (the dataset has none), or if the list is invented."
+    },
+    {
+      "id": "fresh-icmm-confidence",
+      "cat": "fresh",
+      "q": "How many non-coal facilities are in the ICMM global mining dataset, and how reliable are their locations?",
+      "expect": {"max_turns": 8},
+      "judge": "3,638 non-coal facilities loaded (3,632 coal sites were not loaded). ICMM confidence: High 2,147, Moderate 765, Very Low 726 (Very Low = single-source entry). May add that all are linked to occurrences (2,697 by same name, 85 nearby same commodity, 856 new). MUST credit ICMM (CC BY 4.0). FAIL if the counts are wrong or invented."
+    }
+  ]
+}

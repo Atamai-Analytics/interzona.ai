@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Fresh check for the USGS porphyry copper load (Europe, Turkey, Caucasus), 4 Dec 2026. Not part of the gate.",
+  "notes": "Fresh check for the USGS porphyry copper load (Europe 4 Dec, rest of world 5 Dec 2026). Not part of the gate.",
   "ids": [],
   "questions": [
     {
@@ -26,6 +26,18 @@
         "max_turns": 8
       },
       "judge": "Uses core.usgs_porphyry_deposits: Turkey about 111 and Romania about 39 porphyry deposits/prospects (close counts acceptable). For Romania gives ages from the data - mostly Late Cretaceous (Banatitic, ~65-90 Ma) and/or Neogene (Apuseni, ~10-15 Ma) - or says many are undated. Credits the USGS release; does not invent deposit names."
+    },
+    {
+      "id": "fresh-porph-world",
+      "cat": "fresh",
+      "q": "Which are the largest porphyry copper deposits in the world by contained copper, and which countries have the most porphyry deposits and prospects in our data?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses core.usgs_porphyry_deposits (USGS 2025 global porphyry database). Top by contained Cu includes at least three of Los Bronces-Rio Blanco, Escondida, El Teniente, Collahuasi, Chuquicamata (Chile), and may list Pebble, Oyu Tolgoi, Cananea. Country counts: Canada (~304) and the United States (~244) lead, then China, Mongolia, Iran (close numbers fine). Says tonnages are USGS compilation / pre-mining totals, not current code-reported resources. Credits USGS."
     }
   ]
 }

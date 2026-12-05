@@ -237,8 +237,8 @@ core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name,
   USING (site_id) WHERE (s.name ILIKE '%escondida%' OR s.other_names ILIKE '%escondida%') AND p.record_type = 'commodity' ORDER BY p.year.
 core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
   - see MINE FOOTPRINTS in the occurrences notes. core.icmm_facilities: ICMM global list of non-coal mines, smelters and refineries linked
-  to occurrences - see ICMM GLOBAL MINING DATASET. core.usgs_porphyry_deposits: USGS porphyry copper deposits of Europe, Turkey and the
-  Caucasus with age, setting and grade-tonnage - see USGS PORPHYRY COPPER DEPOSITS. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
+  to occurrences - see ICMM GLOBAL MINING DATASET. core.usgs_porphyry_deposits: USGS porphyry copper deposits worldwide (2,394)
+  with age, setting and grade-tonnage - see USGS PORPHYRY COPPER DEPOSITS. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
   register (companies) - see CHILE MINING CONCESSIONS.
 core.iaea_uranium_deposits (udepo_id, name, deposit_type, deposit_subtype, resources_tu_range, resources_tu_min, resources_tu_max,
   grade_u_pct_range, occurrence_id, link_method): IAEA World Distribution of Uranium Deposits 2018 (permission for the prototype) - ranges, not
@@ -706,22 +706,23 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   neighbouring mine with another name, so give both names) or 'new_occurrence' (856 sites we did not hold, created as occurrences with status UNKNOWN and the ICMM credit in comments). The dataset has NO production,
   capacity, ownership or operating-status figures - use it for where facilities are and what they handle, and never infer that a site is
   operating from it. Credit: 'Source: ICMM Global Mining Dataset Version 2 (November 2026), (c) ICMM 2026, CC BY 4.0'.
-- USGS PORPHYRY COPPER DEPOSITS - EUROPE, TURKEY, CAUCASUS (loaded 4 Dec 2026; Magnin, Graham, Huston, Eglington and others 2025, 'A global
-  database of porphyry copper deposits and prospects', USGS data release doi:10.5066/P14CCESQ, public domain): core.usgs_porphyry_deposits
-  (row_no, deposit, country, lat, lon, geom, original_source, cmmi_type e.g. 'Porphyry copper' / 'Porphyry copper-molybdenum' / 'Porphyry
-  copper ± gold', reported_subtype, published_age, assigned_age_ma, tectonic_setting, ore_mt, cu_pct, mo_pct, au_gt, ag_gt, gt_ref, comments,
-  occurrence_id, link_method, link_km) - 316 porphyry deposits and prospects: Turkey 111, Romania 39, Greece 30, Bulgaria 21, Finland 20,
-  Armenia 17, Serbia 17, Azerbaijan 17, North Macedonia 8, European Russia (Urals) 6, UK 5, Slovakia 5, Sweden 4, Italy 4, Hungary 3, Poland 3,
-  Georgia 3, Belgium, Bosnia, France 1 each. ONLY Europe/Turkey/Caucasus rows of the global release are loaded - for porphyries elsewhere say
-  they are not loaded. 96 rows have ore_mt with grades: these are USGS GRADE-TONNAGE-MODEL figures, usually the PRE-MINING TOTAL (past
-  production + reserves + resources), often old, and comments may say 'Grade-tonnage are code noncompliant resources' - never present them as
-  current or code-reported resources (say 'USGS compilation, pre-mining total'), and prefer core.resource_estimates where both exist. Largest by
-  contained Cu (ore_mt x cu_pct): Bor (Serbia, 800 Mt at 0.83 %), Aitik (Sweden, 3,073 Mt at 0.19 %), Kadjaran (Armenia), Majdanpek (Serbia),
-  Recsk (Hungary), Borska Reka and Veliki Krivelj (Serbia), Rosia Poieni (Romania), Skouries (Greece) - check with SQL. Links: 'same_name' (19, within 25 km), 'similar_name_nearby'
-  (10, within 5 km), 'same_name_other_commodity' (3 Finnish records filed as tungsten; Cu added) and 'new_occurrence' (284, created with
-  status UNKNOWN and the USGS citation in comments). Use it for porphyry belts (Apuseni-Banat-Timok-Srednogorie, Pontides, Lesser Caucasus),
-  deposit ages and tectonic settings. Credit: 'Source: USGS global database of porphyry copper deposits and prospects (Magnin and others,
-  2025), doi:10.5066/P14CCESQ'.
+- USGS PORPHYRY COPPER DEPOSITS - WORLDWIDE (Europe/Turkey/Caucasus loaded 4 Dec 2026, rest of the world 5 Dec 2026; Magnin, Graham,
+  Huston, Eglington and others 2025, 'A global database of porphyry copper deposits and prospects', USGS data release doi:10.5066/P14CCESQ,
+  public domain): core.usgs_porphyry_deposits (row_no, deposit, country, lat, lon, geom, original_source, cmmi_type e.g. 'Porphyry copper' /
+  'Porphyry copper-molybdenum' / 'Porphyry copper ± gold', reported_subtype, published_age, assigned_age_ma, tectonic_setting, ore_mt, cu_pct,
+  mo_pct, au_gt, ag_gt, gt_ref, comments, occurrence_id, link_method, link_km) - ALL 2,394 porphyry deposits and prospects of the release in
+  68 countries: Canada 304, United States 244, China 221, Mongolia 197, Iran 184, Philippines 139, Russia 120, Turkey 111, Australia 95, Chile
+  86, Mexico 72, Indonesia 60 ... (Europe: Romania 39, Greece 30, Bulgaria 21, Finland 20, Serbia 17). Count with SQL, never from memory.
+  866 rows have ore_mt with grades: these are USGS GRADE-TONNAGE-MODEL figures, usually the PRE-MINING TOTAL (past production + reserves +
+  resources), often old, and comments may say 'Grade-tonnage are code noncompliant resources' - never present them as current or
+  code-reported resources (say 'USGS compilation, pre-mining total'), and prefer core.resource_estimates where both exist. Largest by
+  contained Cu (ore_mt x cu_pct): Los Bronces-Rio Blanco (21,746 Mt at 0.62 %), Escondida, El Teniente, Collahuasi, Chuquicamata (Chile),
+  Pebble (USA), Oyu Tolgoi (Mongolia), Cananea (Mexico); in Europe Bor (Serbia, 800 Mt at 0.83 %), Aitik (Sweden), Kadjaran (Armenia),
+  Majdanpek (Serbia), Recsk (Hungary) - check with SQL. Links to core.occurrences: 'same_name' (675, within 25 km), 'similar_name_nearby' (203,
+  within 5 km), 'same_name_other_commodity' (17, same name within 2 km filed under another commodity; Cu added) and 'new_occurrence' (1,499,
+  created with status UNKNOWN and the USGS citation in comments). Use it for porphyry belts and districts, deposit ages, tectonic settings,
+  subtypes (Cu-Mo vs Cu-Au) and grade-tonnage comparisons. Credit: 'Source: USGS global database of porphyry copper deposits and prospects
+  (Magnin and others, 2025), doi:10.5066/P14CCESQ'.
 - core.resource_estimates has 284 hand-loaded active rows for 94 occurrences (filter is_active) besides the Australian rows above. 37 of them (created_by
   'claude_report_summaries_20261029') come from company technical-report summaries in the library (source_document_id
   372-383), one row per classification, Measured/Indicated/Inferred AND Proven/Probable reserves: Cinovec (occurrence

@@ -396,7 +396,7 @@ const tools: Anthropic.ToolUnion[] = [
       "(IEA GCMO 2026 mining and refining by country, BACI 2022-24 trade shares for routing, assumed magnet-making shares). A country cuts its exports or output at one stage; stocks run down, shipments take 30 days, " +
       "other producers ramp up spare capacity, and the tool reports which regions run short, from which day, by how much, and the shortfall by end use (EVs, wind, other). " +
       "USE THIS for 'what if China stops exporting rare-earth magnets', 'how long before the EU runs out of magnets', 'what if Myanmar mining stops', 'simulate a rare earth export ban', and horizons 2030/2035/2040 (year). " +
-      "For other minerals use supply_disruption. Quote its statements; give its limits; say it is scenario arithmetic, not a forecast; and point to the simulator page /tools/risk/simulator to change the assumptions.",
+      "For other minerals use supply_disruption. Quote its statements; give its limits; say it is scenario arithmetic, not a forecast; and give the user its two links as markdown links: brief_page ('Scenario brief' - a printable one-page judgement with a sensitivity table) and simulator_page (the same scenario in the simulator, to change the assumptions).",
     input_schema: {
       type: "object",
       properties: {

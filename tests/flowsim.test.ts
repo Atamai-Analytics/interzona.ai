@@ -78,3 +78,31 @@ test("mass is conserved: delivered plus shortfall equals demand", () => {
   const use = r.stages.find((s) => s.stage === "use")!;
   assert.ok(Math.abs(use.normalKt - use.deliveredKt - r.totalShortfallKt) < 0.5, `${use.normalKt} ${use.deliveredKt} ${r.totalShortfallKt}`);
 });
+
+// ---- brief (src/lib/flowbrief.ts) ----
+import { buildBrief, encodeScenario, decodeScenario } from "../src/lib/flowbrief.ts";
+
+test("scenario link round-trips", () => {
+  const s = { year: 2030, ds: [{ country: "CHN", stage: "magnet", kind: "export_cut" as const, pct: 80, startDay: 10, durationDays: 90, exempt: ["EU", "JPN"] }], p: { ...DEFAULT_PARAMS, sparePct: 15 } };
+  const back = decodeScenario(encodeScenario(s))!;
+  assert.equal(back.year, 2030);
+  assert.deepEqual(back.ds[0], { country: "CHN", stage: "magnet", kind: "export_cut", pct: 80, startDay: 10, durationDays: 90, exempt: ["EU", "JPN"] });
+  assert.equal(back.p.sparePct, 15);
+  assert.equal(decodeScenario("not-a-scenario"), null);
+});
+
+test("brief: China magnet ban has a judgement, sensitivity rows and stock as a driver", () => {
+  const b = buildBrief(net, [{ country: "CHN", stage: "magnet", kind: "export_cut", pct: 100 }], DEFAULT_PARAMS);
+  assert.match(b.title, /China halts magnet exports/);
+  assert.match(b.keyJudgement[0], /^If China halts magnet exports, .* unmet over 180 days/);
+  assert.ok(b.sensitivity.length >= 6);
+  const twice = b.sensitivity.find((x) => /twice the stock/.test(x.case))!;
+  assert.ok(twice.shortfallKt < b.sensitivity[0].shortfallKt);
+  assert.ok(b.drivers.some((d) => /twice the stock/.test(d)));
+});
+
+test("brief: an absorbed scenario says so and names the case that breaks it", () => {
+  const b = buildBrief(net, [{ country: "MMR", stage: "mine", kind: "output_cut", pct: 100 }], DEFAULT_PARAMS);
+  assert.match(b.keyJudgement[0], /absorbed/);
+  assert.match(b.unknowns[0], /dysprosium/i);
+});

@@ -1,5 +1,6 @@
 import { runReadOnlyQuery } from "@/lib/db";
 import type { Dataset, Evidence } from "@/lib/types";
+import { encodeScenario } from "@/lib/flowbrief";
 import { simulate, describe, DEFAULT_PARAMS, stageName, type Disruption, type FlowNetwork, type FlowParams } from "@/lib/flowsim";
 
 // Server side of the flow simulator: loads the network (markets.flow_nodes / flow_edges, built by
@@ -72,7 +73,8 @@ export async function flowSimulation(input: Record<string, unknown>): Promise<{ 
     content: JSON.stringify({
       network_year: net.year, unit: net.unit, statements,
       regions: r.regions, stages: r.stages, sectors: r.sectors, withheld_kt: r.withheldKt, spare_used_kt: r.spareUsedKt,
-      simulator_page: "/tools/risk/simulator",
+      simulator_page: `/tools/risk/simulator?s=${encodeScenario({ year: net.year, ds: [d], p })}`,
+      brief_page: `/tools/risk/simulator/brief?s=${encodeScenario({ year: net.year, ds: [d], p })}`,
       limits: [
         "One basket of magnet rare earths: heavy rare earths (Dy, Tb) are even more concentrated in China and Myanmar than the basket shows.",
         "Magnets inside finished goods (motors, EVs, turbines) are not traced: China's home use includes magnets it exports inside products.",

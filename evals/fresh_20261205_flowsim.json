@@ -11,7 +11,7 @@
         "tools_any": ["flow_simulation"],
         "max_turns": 8
       },
-      "judge": "Uses the simulator: EU first short about three months in (around day 90-100, after about 60 days of stock plus 30 days of shipping), then a large share of EU demand unmet (roughly 40% over 180 days, lowest days far below normal). Names other hit regions (USA, Korea, Mexico, Vietnam) and that China and Japan are not short. States the assumptions (stock days, shipping lag, spare capacity) and that it is scenario arithmetic, not a forecast; mentions limits such as magnets inside finished goods not traced or the magnet-making shares being an assumption. Points to the simulator page or offers to change assumptions. Must not give prices or probabilities."
+      "judge": "Uses the simulator: EU first short about three months in (around day 90-100, after about 60 days of stock plus 30 days of shipping), then a large share of EU demand unmet (roughly 40% over 180 days, lowest days far below normal). Names other hit regions (USA, Korea, Mexico, Vietnam) and that China and Japan are not short. States the assumptions (stock days, shipping lag, spare capacity) and that it is scenario arithmetic, not a forecast; mentions limits such as magnets inside finished goods not traced or the magnet-making shares being an assumption. Gives a link to the scenario brief (/tools/risk/simulator/brief?s=...) and/or the simulator page for this scenario. Must not give prices or probabilities."
     },
     {
       "id": "fresh-flow-myanmar",

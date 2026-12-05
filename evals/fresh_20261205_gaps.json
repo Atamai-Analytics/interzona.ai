@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the capacity-gaps view (capacity_gaps tool, /tools/capacity-gaps), 5 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-gaps-overview",
+      "cat": "fresh",
+      "q": "Where are the biggest gaps between planned supply and demand for critical minerals over the next 15 years?",
+      "expect": {
+        "tools_any": ["capacity_gaps"],
+        "max_turns": 8
+      },
+      "judge": "Uses IEA anticipated supply vs demand (Stated Policies by default): names the largest gaps by 2035-2040 - copper mining, lithium mining and refining, cobalt mining, nickel refining - with percentages or tonnes from the tool, and the concentrated ones (lithium refining China ~74%, cobalt mining DRC ~66%, rare-earth refining China ~84%). Says a gap is room for new projects/recycling/demand change, not a forecast shortage; may note 2025 gaps reflect recycling and stocks. Gives a link to /tools/capacity-gaps. No price predictions."
+    },
+    {
+      "id": "fresh-gaps-lithium-refining",
+      "cat": "fresh",
+      "q": "Is there enough lithium refining capacity planned for 2035 under the high demand scenario?",
+      "expect": {
+        "tools_any": ["capacity_gaps"],
+        "max_turns": 8
+      },
+      "judge": "Uses the High Demand scenario: anticipated lithium refining about 567 kt in 2035 against demand about 881 kt, roughly a 35-36% shortfall (from the tool), with China the largest refiner (~74% in 2025, ~66% in 2040). Notes that mine supply also falls short, and that this is a gap for new projects to fill, not a forecast."
+    }
+  ]
+}

@@ -103,7 +103,7 @@ export function IntroPanel() {
             { href: "/tools/intercepts", title: "Drill intercepts", text: "Rank reported and calculated drill intercepts by element, grade and length, on a map." },
             { href: "/tools/multivariate", title: "Multivariate", text: "Correlation, PCA, clustering, UMAP and t-SNE on database samples or your own CSV, with CLR transforms and downloads." },
             { href: "/tools/geostatistics", title: "Geostatistics", text: "Krige or IDW-grid one soil, till or lake-sediment survey, or map the chance of exceeding a threshold with indicator kriging. GeoTIFF download." },
-            { href: "/tools/risk", title: "Supply risk", text: "Rank minerals by concentration and export controls, see an importer's exposure, and run what-if scenarios for a country cutting supply." },
+            { href: "/tools/risk", title: "Supply risk", text: "Rank minerals by concentration and export controls, see an importer's exposure, run what-if scenarios, simulate rare-earth flows day by day, and see where planned supply falls short of demand." },
             { href: "/tools/coverage", title: "World coverage", text: "A world map of what the database holds by country: samples, analyses, occurrences, deposits, drill holes and documents." },
           ].map((t) => (
             <Link key={t.href} href={t.href} className="group block rounded-md border border-emerald-800/60 p-3 hover:border-emerald-500 hover:bg-emerald-900/40">

@@ -10,6 +10,7 @@ import { tradeComparison } from "@/lib/trade";
 import { facilityList } from "@/lib/facilities";
 import { supplyDisruption } from "@/lib/disruption";
 import { flowSimulation } from "@/lib/flownet";
+import { capacityGaps } from "@/lib/capacity";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
@@ -413,6 +414,23 @@ const tools: Anthropic.ToolUnion[] = [
         stock_days: { type: "number", description: "Days of stock held by using regions (default 60)." },
       },
       required: ["country"],
+    },
+  },
+  {
+    name: "capacity_gaps",
+    description:
+      "CAPACITY GAPS / BOTTLENECKS: will planned supply keep up with demand? IEA Global Critical Minerals Outlook 2026 anticipated supply (base case: operating plus likely announced projects) for mining and refining " +
+      "against IEA demand (Stated Policies, Current Policies, High Demand) for 2025, 2030, 2035, 2040, for copper, cobalt, lithium, nickel, battery-grade graphite and magnet rare earths, with the largest supplier's share in 2025 and 2040. " +
+      "USE THIS for 'where are the supply gaps', 'which minerals will be in deficit', 'is there enough lithium refining by 2035', 'bottlenecks', 'supply vs demand outlook', 'how many new mines are needed'. " +
+      "Quote its statements; explain that a gap is room left for new projects, recycling or demand change, not a forecast shortage or price; note that 2025 balances below zero reflect recycling, stocks and unreported output; " +
+      "and give the page link /tools/capacity-gaps as a markdown link. For other minerals use supply_concentration or price_outlook.",
+    input_schema: {
+      type: "object",
+      properties: {
+        commodity: { type: "string", description: "Optional: copper, cobalt, lithium, nickel, graphite or rare earths. Omit for all six." },
+        scenario: { type: "string", enum: ["steps", "current policies", "high demand"], description: "IEA demand scenario (default Stated Policies)." },
+      },
+      required: [],
     },
   },
   {
@@ -916,6 +934,12 @@ async function executeTool(
     extras.datasets.push(...(out.datasets ?? []));
     return out.content;
   }
+  if (name === "capacity_gaps") {
+    const out = await capacityGaps(input);
+    extras.evidence.push(...out.evidence);
+    extras.datasets.push(...out.datasets);
+    return out.content;
+  }
   if (name === "supply_risk") {
     const out = await supplyRisk(input);
     extras.evidence.push(...(out.evidence ?? []));
@@ -1279,6 +1303,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "flow_simulation": {
       const c = String(input.country ?? "").trim();
       return c ? `Simulating rare-earth flows: ${c} cuts ${String(input.stage ?? "magnet")} supply` : "Simulating rare-earth flows";
+    }
+    case "capacity_gaps": {
+      const m = String(input.commodity ?? "").trim();
+      return `Comparing planned supply with demand${m ? ` for ${m}` : ""} (IEA)`;
     }
     case "supply_risk": {
       const m = String(input.commodity ?? "").trim(), i = String(input.importer ?? "").trim();

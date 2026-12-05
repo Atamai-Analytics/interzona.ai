@@ -273,6 +273,7 @@ export function RiskApp() {
         <p className="text-xs text-gray-400">Concentration and export controls by mineral, importer exposure, and what-if scenarios.</p>
         <div className="ml-auto flex gap-3 text-xs">
           <Link href="/tools/risk/simulator" className="text-amber-300 hover:underline">Simulator (rare earths)</Link>
+          <Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link>
           <Link href="/tools/coverage" className="text-teal-300 hover:underline">World coverage</Link>
           <Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link>
         </div>

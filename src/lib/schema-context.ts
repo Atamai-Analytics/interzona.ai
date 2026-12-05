@@ -843,7 +843,10 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   locations are regional-scale, so treat them as approximate (kilometres to tens of kilometres) and never use them for exact
   distances; 25 projects point to an existing, more exactly placed occurrence instead (e.g. Sakatti, Sokli, Neves-Corvo, Hemerdon
   for Tungsten West, Amitsoq). Designation is a policy status (faster permitting, financing support), not a statement that a
-  project is viable or will produce; never present a CRMA project as an investment recommendation.
+  project is viable or will produce; never present a CRMA project as an investment recommendation. When asked HOW MANY CRMA
+  projects match (a material, country or stage), give the count AND name the projects - all of them (name, country, stage) when
+  30 or fewer, grouped as inside / outside the EU, otherwise the count by country plus a few examples - so select p.name, country
+  and value_chain_stage in the same query rather than only count(*).
 - AUSTRADE AUSTRALIAN CRITICAL MINERALS PROSPECTUS (October 2026), loaded 29 October 2026: 94 entries for Australian projects (58 upstream mines and developments, 36 midstream processing and refining plants) in core.project_prospectus,
   one row per entry (stage 'upstream' or 'midstream'; project_id points to core.projects; 89 are new projects and 5 entries reuse existing projects: Nolans (twice, mine and processing), Donald, Eneabba and Lynas processing).
   Everything is AS PUBLISHED and company-supplied, not verified by Austrade: project_status, offtake, min_mine_life, irr, capital_cost, npv and products are text exactly as printed (Australian dollars unless stated; some are US dollars; a

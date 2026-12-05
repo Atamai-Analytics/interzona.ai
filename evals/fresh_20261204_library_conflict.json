@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-04",
+  "notes": "Fresh checks that the 4 Dec 2026 library additions (Wikipedia 'Critical raw materials' and 'Conflict minerals law' references, docs 612-643) are used in answers. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-lib-eu-cmr",
+      "cat": "fresh",
+      "q": "What does the EU conflict minerals regulation require of companies importing tin ore into the EU?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Based on Regulation (EU) 2017/821 (the EU Conflict Minerals Regulation): covers Union importers of tin, tantalum, tungsten, their ores and gold from conflict-affected and high-risk areas; importers above the Annex I annual volume thresholds (set so at least 95 % of EU imports are covered) must do supply-chain due diligence consistent with the OECD Due Diligence Guidance - a supply-chain policy and management system, risk identification and a risk-management plan, independent third-party audits, and annual public reporting; obligations apply from 1 January 2021; Member States' competent authorities check compliance. Most of these points should be present. FAIL if it says the regulation is a ban on imports, or confuses it with the US Dodd-Frank rule."
+    },
+    {
+      "id": "fresh-lib-cobalt-us",
+      "cat": "fresh",
+      "q": "Is cobalt covered by the US conflict minerals rules?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says NO: Dodd-Frank section 1502 and the SEC rule (Rule 13p-1 / Form SD, 2012) cover only tin, tantalum, tungsten and gold (cassiterite, columbite-tantalite, wolframite, gold and their derivatives) from the DRC and adjoining countries; cobalt is not a 'conflict mineral' under that law (the Secretary of State could add minerals but cobalt has not been added). Pointing out that cobalt sourcing is instead covered by voluntary frameworks (OECD guidance, the RBA Code of Conduct which names cobalt) or that Amnesty's 2016 report documented artisanal cobalt abuses is a plus. FAIL if it says cobalt is covered by the SEC rule."
+    },
+    {
+      "id": "fresh-lib-nz-lithium",
+      "cat": "fresh",
+      "q": "Is lithium on New Zealand's critical minerals list?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Says NO: MBIE's first Critical Minerals List for New Zealand (January 2025) has 37 minerals and lithium is not one of them; submitters asked for lithium (with gold, coal, garnet, silver etc.) but most were left out because they did not meet the supply-risk threshold; Cabinet added gold and metallurgical coal for economic reasons. Naming a few listed minerals (e.g. antimony, rare earth elements, titanium, aggregate & sand) is a plus. FAIL if it says lithium is on the list."
+    },
+    {
+      "id": "fresh-lib-gao-drc",
+      "cat": "fresh",
+      "q": "Has the US conflict minerals rule improved peace and security in eastern DRC according to GAO?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Cites GAO's 2022 report (GAO-22-105411): overall peace and security in eastern DRC has not improved since 2014 (no significant improvement attributable to the rule; armed groups and security forces still involved in mining/trade). Mentioning GAO's 2015 finding that most companies could not determine the origin of their conflict minerals (GAO-15-561), or the critics' view (2013 House hearing / reporting) that the rule hurt artisanal miners through a de facto embargo, is a plus. FAIL if it claims GAO found a clear improvement."
+    },
+    {
+      "id": "fresh-lib-nam-sec",
+      "cat": "fresh",
+      "q": "What happened in the court challenge to the SEC conflict minerals rule?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "National Association of Manufacturers v. SEC: the D.C. Circuit (April 2014) rejected the APA / Exchange Act challenges and upheld most of the rule, but held that requiring companies to describe products as not 'DRC conflict free' violated the First Amendment (compelled speech). Should add at least ONE later step: the 2015 rehearing (D.C. Circuit, August 2015) reaffirmed the compelled-speech holding; and/or the SEC's April 2014 statement that companies need not use that label while Form SD / the Conflict Minerals Report still had to be filed; and/or the April 2017 SEC staff statement that it would not recommend enforcement of the due-diligence / Conflict Minerals Report parts (Form SD filing itself continued). Minor attribution slips in later history are acceptable. FAIL if it says the court struck down the whole rule."
+    },
+    {
+      "id": "fresh-lib-amnesty-cobalt",
+      "cat": "fresh",
+      "q": "What did Amnesty International find about artisanal cobalt mining in the DRC?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Summarises Amnesty International / Afrewatch 'This is what we die for' (January 2016): research around Kolwezi (and Likasi/Kambove) found dangerous hand-dug mining, no protective equipment, health risks, and child labour (UNICEF's 2014 estimate of about 40,000 children working in mines in southern DRC; children working long hours for about US$1-2 a day); ore sold through buying houses (e.g. Musompo market) to Congo Dongfang Mining, a subsidiary of Huayou Cobalt, feeding battery component makers and consumer brands that had not done adequate due diligence. Several of these points (at least three) should be present and attributed to Amnesty. FAIL if findings are presented as Interzona's own or invented."
+    }
+  ]
+}

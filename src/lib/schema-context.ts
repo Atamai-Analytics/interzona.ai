@@ -788,6 +788,23 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   Spanish original document 439, English summary document 443); tungsten supply-security policy in China, the EU, UK and Japan
   (document 441); deep-sea minerals regulation - ISA Mining Code, US seabed leasing, national moratoria (document 442); and
   financing artisanal and small-scale mining in Africa (document 440).
+- NATIONAL CRITICAL-MINERALS LISTS and CONFLICT-MINERALS LAW are in the library (added 4 December 2026). For ANY question on
+  which minerals a country lists as critical, or on conflict-minerals / responsible-sourcing rules (including court challenges to
+  them, e.g. NAM v. SEC, and their effects), call search_documents FIRST,
+  before any web search, and answer from the official text; use the web only for what the library lacks or for news after the
+  document's date, and if a web result contradicts an official list held here, trust the official document and say so. Lists:
+  New Zealand (MBIE, January 2025, 37 minerals - lithium is NOT on it; gold and metallurgical coal were added by Cabinet; document
+  627), US DOE 2023 critical materials (612) and Interior's final 2025 List of Critical Minerals (616), UK 2022 strategy (613,
+  withdrawn Nov 2025) and 2023 refresh (617), BGS UK 2024 criticality assessment (623), Australia's critical and strategic lists
+  2024 (621), Chile (Cochilco 2024, 625 English summary / 626 Spanish full text). Conflict minerals: US Dodd-Frank section 1502 and
+  the SEC rule (Rule 13p-1, Form SD; final rule 631, CRS overview 628, SEC small-entity guide 638) - it covers ONLY tin, tantalum,
+  tungsten and gold (3TG) from the DRC and adjoining countries, NOT cobalt; the court case National Association of Manufacturers v.
+  SEC (D.C. Circuit 2014, 632: only the 'not DRC conflict free' label was struck down as compelled speech) and the SEC's April 2014
+  statement on what still applies (639); GAO 2015 (630) and 2022 (629: no improvement in eastern DRC security since 2014); the 2013
+  House hearing on unintended consequences (633); EU Regulation 2017/821 (634), its 2020 volume thresholds (635) and the 2018
+  conflict-affected and high-risk area guidelines (636); OECD due diligence guidance (640), Global Witness 2009 on eastern Congo
+  (641), Amnesty International 2016 on artisanal cobalt (642) and the RBA Code of Conduct (643) - 640-643 are our own-words
+  summaries (credit the publisher; full text not stored).
 - EU CRITICAL RAW MATERIALS ACT (CRMA) STRATEGIC PROJECTS: all 106 projects the European Commission has designated (93 in the EU:
   47 approved 25 March 2025 under Decision C(2025) 1904 and 46 approved 9 October 2026 under C(2026) 8051; 13 outside the EU approved
   4 June 2025 under C(2025) 3491), loaded 29 October 2026 from the Commission's project list, map and factsheets. Query

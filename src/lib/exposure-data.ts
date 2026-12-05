@@ -27,6 +27,14 @@ export async function loadSummary(): Promise<ExpSummary[]> {
 export async function loadImporterRows(importer: string): Promise<ExpRow[]> {
   return (await runReadOnlyQuery(`SELECT ${COLS} FROM markets.country_exposure WHERE importer = ${lit(importer)} ORDER BY score DESC`, 200)).rows as unknown as ExpRow[];
 }
+let matrixCache: { at: number; rows: ExpRow[] } | null = null;
+/** All importer x stage rows (for the heat map); about 2,100 rows. */
+export async function loadAllRows(): Promise<ExpRow[]> {
+  if (matrixCache && Date.now() - matrixCache.at < 10 * 60_000) return matrixCache.rows;
+  const rows = (await runReadOnlyQuery(`SELECT ${COLS} FROM markets.country_exposure WHERE imports_usd_m >= 1`, 5000)).rows as unknown as ExpRow[];
+  matrixCache = { at: Date.now(), rows };
+  return rows;
+}
 export async function loadMineralRows(mineral: string): Promise<ExpRow[]> {
   return (await runReadOnlyQuery(`SELECT ${COLS} FROM markets.country_exposure WHERE mineral = ${lit(mineral)} ORDER BY importer, stage_id`, 2000)).rows as unknown as ExpRow[];
 }
@@ -120,7 +128,7 @@ export async function countryExposure(input: Record<string, unknown>): Promise<O
     `Smaller importers can score higher (one or two suppliers for everything) but import little: ${[...summary].filter((s) => s.imports_usd_m < MAJOR_USD_M).sort((a, b) => meanOf(b, basis) - meanOf(a, basis)).slice(0, 4).map((s) => `${s.importer_name} ${meanOf(s, basis)} (${usd(s.imports_usd_m)}/yr)`).join(", ")}.`,
   ];
   return {
-    content: JSON.stringify({ basis, statements, method: METHOD, page: "/tools/exposure", credits: EXPOSURE_CREDITS }),
+    content: JSON.stringify({ basis, statements, method: METHOD, page: "/tools/exposure", heat_map: "/tools/exposure/heatmap", credits: EXPOSURE_CREDITS }),
     datasets: [{ id: "exposure-rank-" + Date.now().toString(36), title: `Country exposure index: major importers (mean 0-100; ${basis === "2025" ? "with 2025 measures" : "2024 restrictions"})`, columns: ["Importer", "Imports (US$bn/yr)", "Mean score 2024", "Mean score with 2025 measures", "Minerals scoring 50+", "Minerals imported", "Most exposed"], rows: ranked.map((s) => [s.importer_name, Math.round(s.imports_usd_m / 100) / 10, s.mean_score, s.mean_score_2025, highOf(s, basis), s.minerals_imported, basis === "2025" ? s.most_exposed_2025 : s.most_exposed]), bars: { unit: "mean score (0-100)", legend: ["Mean score"], items: ranked.slice(0, 12).map((s) => ({ label: s.importer_name, value: meanOf(s, basis) })) } }],
     evidence: ev(),
   };

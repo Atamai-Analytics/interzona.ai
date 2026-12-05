@@ -51,6 +51,28 @@ export function mineralScores(rows: ExpRow[], basis: Basis = "2024"): ExpRow[] {
   return [...best.values()].sort((a, b) => scoreOf(b, basis) - scoreOf(a, basis) || b.imports_usd_m - a.imports_usd_m);
 }
 
+export type HeatCell = { importer: string; mineral: string; score: number; other: number; stage: string; imports_usd_m: number; top: string; topPct: number; restrictedPct: number };
+export type Heat = { importers: ExpSummary[]; minerals: { key: string; label: string; mean: number; n: number }[]; cells: Map<string, HeatCell> };
+export const heatKey = (importer: string, mineral: string) => `${importer}|${mineral}`;
+
+/** Importer x mineral matrix (highest-scoring stage per cell). Rows: importers by mean score; columns: minerals by mean score across rows. */
+export function heatMatrix(rows: ExpRow[], summary: ExpSummary[], basis: Basis = "2024", minImportsUsdM = MAJOR_USD_M): Heat {
+  const importers = rankCountries(summary, basis, minImportsUsdM);
+  const keep = new Set(importers.map((s) => s.importer));
+  const other: Basis = basis === "2025" ? "2024" : "2025";
+  const cells = new Map<string, HeatCell>();
+  const byImp = new Map<string, ExpRow[]>();
+  for (const r of rows) if (keep.has(r.importer)) byImp.set(r.importer, [...(byImp.get(r.importer) ?? []), r]);
+  for (const [imp, rs] of byImp) for (const r of mineralScores(rs, basis)) {
+    cells.set(heatKey(imp, r.mineral), { importer: imp, mineral: r.mineral, score: scoreOf(r, basis), other: scoreOf(r, other), stage: r.stage, imports_usd_m: r.imports_usd_m, top: r.top_supplier_name, topPct: r.top_supplier_share_pct, restrictedPct: basis === "2025" ? r.controlled_share_2025_pct : r.controlled_share_pct });
+  }
+  const agg = new Map<string, { label: string; sum: number; n: number }>();
+  for (const r of rows) if (keep.has(r.importer) && cells.has(heatKey(r.importer, r.mineral)) && !agg.has(r.mineral)) agg.set(r.mineral, { label: r.mineral_label, sum: 0, n: 0 });
+  for (const c of cells.values()) { const a = agg.get(c.mineral)!; a.sum += c.score; a.n += 1; }
+  const minerals = [...agg.entries()].map(([key, a]) => ({ key, label: a.label, mean: Math.round((10 * a.sum) / a.n) / 10, n: a.n })).sort((a, b) => b.mean - a.mean);
+  return { importers, minerals, cells };
+}
+
 /** Why a stage scores what it does, in words. */
 export function driver(r: ExpRow, basis: Basis = "2024"): string {
   const ctl = basis === "2025" ? r.controlled_share_2025_pct : r.controlled_share_pct;

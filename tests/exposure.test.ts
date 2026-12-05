@@ -41,3 +41,16 @@ test("EU magnets: mostly China, scored higher once the 2025 licensing is counted
   assert.match(st, /magnets 31 -> 57/);
   assert.match(st, /European Union/);
 });
+
+test("heat matrix: one cell per importer and mineral, equal to the best stage, columns sorted by mean", async () => {
+  const { heatMatrix, heatKey } = await import("../src/lib/exposure.ts");
+  const h = heatMatrix(f.rows, f.summary, "2025");
+  assert.ok(!h.importers.some((s) => s.importer === "ARM"));
+  for (const iso of ["EU27", "USA", "JPN"]) {
+    const best = mineralScores(rowsOf(iso), "2025");
+    for (const r of best) assert.equal(h.cells.get(heatKey(iso, r.mineral))!.score, r.score_2025, `${iso} ${r.mineral}`);
+  }
+  for (let i = 1; i < h.minerals.length; i++) assert.ok(h.minerals[i - 1].mean >= h.minerals[i].mean);
+  assert.equal(h.cells.get(heatKey("EU27", "rare_earths"))!.score, 57);
+  assert.equal(h.cells.get(heatKey("EU27", "rare_earths"))!.other, 31);
+});

@@ -11,6 +11,7 @@ import { facilityList } from "@/lib/facilities";
 import { supplyDisruption } from "@/lib/disruption";
 import { flowSimulation } from "@/lib/flownet";
 import { capacityGaps } from "@/lib/capacity";
+import { countryExposure } from "@/lib/exposure-data";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
@@ -429,6 +430,25 @@ const tools: Anthropic.ToolUnion[] = [
       properties: {
         commodity: { type: "string", description: "Optional: copper, cobalt, lithium, nickel, graphite or rare earths. Omit for all six." },
         scenario: { type: "string", enum: ["steps", "current policies", "high demand"], description: "IEA demand scenario (default Stated Policies)." },
+      },
+      required: [],
+    },
+  },
+  {
+    name: "country_exposure",
+    description:
+      "COUNTRY EXPOSURE INDEX: how exposed an IMPORTING COUNTRY (or the EU-27 as a bloc) is across its critical-mineral imports - per mineral stage, the share of its 2022-24 imports (CEPII BACI, by value) from suppliers with export restrictions " +
+      "(OECD inventory, in force 2024; bans/quotas count in full, licensing at half) and supplier concentration (HHI), combined into a 0-100 score; a country's score is the mean over the minerals it imports. " +
+      "basis '2025' also counts widely reported 2025 measures not in the OECD data (China's rare-earth/magnet, tungsten, bismuth, tellurium and antimony licensing; DR Congo cobalt ban/quotas). " +
+      "USE THIS for 'which countries are most exposed / vulnerable', 'rank countries by critical-mineral import risk', 'how exposed is Japan / the UK / India overall', 'which importers depend most on restricted suppliers for X'. " +
+      "Give country for one importer, commodity for importers compared on one mineral, neither for the ranking of major importers (US$1bn+ a year). For one importer and one mineral in depth (alternatives, EU recycling rates) use supply_risk with importer. " +
+      "Quote its statements, say the index is a screen of trade dependence, not a forecast, and give the page link it returns as a markdown link.",
+    input_schema: {
+      type: "object",
+      properties: {
+        country: { type: "string", description: "Optional importer: country name or ISO3, or EU for the EU-27 bloc." },
+        commodity: { type: "string", description: "Optional mineral, e.g. rare earths, cobalt, tungsten, graphite, nickel." },
+        basis: { type: "string", enum: ["2024", "2025"], description: "Restrictions counted: 2024 (OECD, default) or 2025 (adds the listed 2025 measures)." },
       },
       required: [],
     },
@@ -940,6 +960,12 @@ async function executeTool(
     extras.datasets.push(...out.datasets);
     return out.content;
   }
+  if (name === "country_exposure") {
+    const out = await countryExposure(input);
+    extras.evidence.push(...out.evidence);
+    extras.datasets.push(...out.datasets);
+    return out.content;
+  }
   if (name === "supply_risk") {
     const out = await supplyRisk(input);
     extras.evidence.push(...(out.evidence ?? []));
@@ -1307,6 +1333,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "capacity_gaps": {
       const m = String(input.commodity ?? "").trim();
       return `Comparing planned supply with demand${m ? ` for ${m}` : ""} (IEA)`;
+    }
+    case "country_exposure": {
+      const c = String(input.country ?? "").trim(), m = String(input.commodity ?? "").trim();
+      return c ? `Scoring ${c}'s import exposure${m ? ` for ${m}` : ""}` : m ? `Comparing importers' exposure for ${m}` : "Ranking countries by import exposure";
     }
     case "supply_risk": {
       const m = String(input.commodity ?? "").trim(), i = String(input.importer ?? "").trim();

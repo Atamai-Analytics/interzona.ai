@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the country exposure index (country_exposure tool, /tools/exposure), 5 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-exposure-ranking",
+      "cat": "fresh",
+      "q": "Which major importing countries are most exposed to export restrictions and supplier concentration in their critical mineral imports?",
+      "expect": { "tools_any": ["country_exposure"], "max_turns": 8 },
+      "judge": "Uses the country exposure index: ranks major importers (US$1bn+ a year) by mean score 0-100, naming several at the top with their scores and most exposed minerals (from the tool), and gives figures for big importers such as Japan, South Korea, the US or the EU. Explains the score briefly (share of imports from suppliers with export restrictions in force in 2024, OECD; supplier concentration) and that it is a screen of trade dependence, not a forecast. May mention smaller importers score higher but import little. Gives the /tools/exposure link."
+    },
+    {
+      "id": "fresh-exposure-eu-2025",
+      "cat": "fresh",
+      "q": "How exposed is the EU overall across its critical mineral imports, and what changes once China's 2025 export controls are counted?",
+      "expect": { "tools_any": ["country_exposure"], "max_turns": 8 },
+      "judge": "Uses the country exposure index for the EU-27: about US$65bn a year of imports, mean score around 21 (2024 basis) rising to about 22 with 2025 measures; most exposed minerals such as niobium (Brazil ~87%), bismuth (China) or magnesium (China ~91%); with 2025 measures rare-earth magnets rise from about 31 to 57 (88% from China). Says the 2025 list comes from public announcements, not the OECD inventory, and that the index is not a forecast. Gives the /tools/exposure link."
+    }
+  ]
+}

@@ -124,6 +124,7 @@ export async function countryExposure(input: Record<string, unknown>): Promise<O
   const ranked = rankCountries(summary, basis);
   const statements = [
     `Most exposed major importers (US$1bn+ a year of these imports), mean score 0-100 ${basis === "2025" ? "counting 2025 measures" : "on restrictions in force in 2024"}: ${ranked.slice(0, 10).map((s) => `${s.importer_name} ${meanOf(s, basis)} (${basis === "2025" ? s.most_exposed_2025 : s.most_exposed})`).join("; ")}.`,
+    `Largest importers by value (rank of ${ranked.length}): ${[...ranked].sort((a, b) => b.imports_usd_m - a.imports_usd_m).slice(0, 8).map((s) => `${s.importer_name} ${meanOf(s, basis)} (#${ranked.indexOf(s) + 1}, ${usd(s.imports_usd_m)}/yr; most exposed ${(basis === "2025" ? s.most_exposed_2025 : s.most_exposed).split("; ").slice(0, 2).join(", ")})`).join("; ")}.`,
     `Least exposed major importers: ${ranked.slice(-5).map((s) => `${s.importer_name} ${meanOf(s, basis)}`).join(", ")}.`,
     `Smaller importers can score higher (one or two suppliers for everything) but import little: ${[...summary].filter((s) => s.imports_usd_m < MAJOR_USD_M).sort((a, b) => meanOf(b, basis) - meanOf(a, basis)).slice(0, 4).map((s) => `${s.importer_name} ${meanOf(s, basis)} (${usd(s.imports_usd_m)}/yr)`).join(", ")}.`,
   ];

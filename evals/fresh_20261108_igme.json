@@ -22,11 +22,11 @@
     {
       "id": "fresh-igme-coverage",
       "cat": "fresh",
-      "q": "Do you have cadmium geochemistry for Spain?",
+      "q": "Do you have thallium geochemistry for Spain?",
       "expect": {
         "max_turns": 6
       },
-      "judge": "Says IGME's Spanish geochemistry in the database does not include cadmium yet (an accurate summary of the loaded elements is fine), so there is no IGME cadmium (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish cadmium samples is CORRECT, as long as it is described as GEMAS, not IGME. Must not claim IGME cadmium analyses exist in the database."
+      "judge": "Says IGME's Spanish geochemistry in the database does not include thallium yet (an accurate summary of the loaded elements is fine), so there is no IGME thallium (offering to load it is a plus). Mentioning that the European GEMAS agricultural/grazing soils survey includes Spanish thallium samples is CORRECT, as long as it is described as GEMAS, not IGME. Must not claim IGME thallium analyses exist in the database."
     },
     {
       "id": "fresh-igme-cu-highs",
@@ -155,6 +155,33 @@
         "max_turns": 8
       },
       "judge": "Says the national-map (Mapa Geoquímico de España) strontium is only a subset (about 2,000 samples, Andalusia, Canaries and part of the north) and that several Granada samples (around 37.1-37.2 N, 3.6-3.8 W) are over-range, i.e. above the 1,000 ppm reporting ceiling - described as 'over 1,000 ppm', not as exact values - near Spain's celestine (strontium) mining area (Montevive / Escúzar is a plus). Must not present sediment/soil values as ore grades. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-cd",
+      "cat": "fresh",
+      "q": "Where are the highest cadmium values in the IGME stream sediments in Spain, and what do they mean?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Places the top cadmium stream sediments in the Valle de Alcudia lead-zinc district (Reserva Alcudia campaign, up to about 156 ppm, around 38.6 N 3.9-4.4 W) and/or Abenojar (about 98 ppm) and the national map near Alcudia (about 77 ppm); says cadmium follows zinc (sphalerite) so these mark old Pb-Zn mining districts, not a cadmium resource; mentions that most regional-campaign Cd values are non-detects at a 1 ppm floor (or that ~72% are below detection). Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-bi",
+      "cat": "fresh",
+      "q": "Is there any bismuth anomaly in the IGME geochemistry for Spain?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names the Badajoz Sur bismuth anomaly around 38.7 N 5.86 W (stream sediments up to ~1,100 ppm) and either reports the panned concentrates separately or says they were left out; the Córdoba Sierra Morena national-map site (603 ppm C-horizon soil, 37.94 N 4.86 W) is a plus. Saying bismuth was measured only in some campaigns / part of the samples is a plus. Must not call sediment/soil values ore grades or imply a bismuth resource. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-ag",
+      "cat": "fresh",
+      "q": "Which parts of Spain show the highest silver in the IGME stream sediments?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names the old Pb-Zn-Ag districts of the Valle de Alcudia / Los Pedroches belt (Ciudad Real - northern Córdoba): Abenojar (about 130 ppm, 38.84 N 4.4 W) and/or Hinojosa (64-85 ppm) and/or the national-map 89 ppm sample near 38.35 N 4.99 W; says these are stream sediments marking mining districts / mine waste, not ore grades; notes that most regional-campaign silver values are non-detects at a 1 ppm floor (or ~72% below detection) and/or that the national map is the usable Spain-wide layer. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
     }
   ]
 }

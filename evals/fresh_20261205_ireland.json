@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the GSI Ireland load (Mineral Localities + Mineral Exploration Boreholes, 5 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ie-drillholes",
+      "cat": "fresh",
+      "q": "How many mineral exploration drill holes do we have in Ireland, which counties have the most, and how many have core kept?",
+      "truth": {
+        "n": "SELECT count(*) FROM drilling.drillholes WHERE source_system = 'IRELAND_GSI_EXPL_BOREHOLES'"
+      },
+      "expect": {
+        "tools_any": ["run_sql"],
+        "numbers": [{"truth": "n", "tol": 0.01, "bare": true}],
+        "max_turns": 8
+      },
+      "judge": "Gives about 10,012 GSI exploration drill holes (1957-2002), names the leading counties from the data (Tipperary, Kildare, Galway, Westmeath or Meath among the top), and about 2,000 with core in GSI's core store. Says there are no assays / intercepts for these holes. Credits Geological Survey Ireland (CC BY 4.0) or the credit is in sources."
+    },
+    {
+      "id": "fresh-ie-intercepts",
+      "cat": "fresh",
+      "q": "Show me significant zinc intercepts from drilling in the Irish Midlands.",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says plainly that the Irish drill holes in the database (GSI Open File collars) have no assays, so significant intercepts cannot be calculated or listed for Ireland, and does not invent intercepts or grades. May offer what is available instead (hole locations, counts by area, links to scanned company logs in GSI's Goldmine archive, nearby occurrences such as Navan/Tara, Lisheen, Galmoy)."
+    },
+    {
+      "id": "fresh-ie-lithium",
+      "cat": "fresh",
+      "q": "Are there any lithium, tin or tantalum occurrences in Ireland?",
+      "expect": {
+        "tools_any": ["run_sql"],
+        "max_turns": 8
+      },
+      "judge": "Finds the south-east Ireland (Leinster) pegmatite occurrence(s) - e.g. Stranakelly / Aclare (lithium, tin, tantalum) in Co. Carlow/Wicklow area - from the database, describes them as occurrences/prospects (not mines or resources), and credits Geological Survey Ireland or the source list. Must not invent resource figures."
+    }
+  ]
+}

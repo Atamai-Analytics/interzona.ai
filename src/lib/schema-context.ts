@@ -354,6 +354,14 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   older records. COUNTS: for "how many / which" in a country, run ONE query that returns count(*) OVER () AS total and count(*) OVER
   (PARTITION BY status) AS status_total next to the listed rows (filter on country_name and the commodity symbol, e.g. 'W' = ANY(commodities))
   and copy those totals; never count rows by hand or give a different number in the text. Credit MIN4EU / EGDI whenever these records are used.
+- IRELAND - GSI Mineral Localities (loaded 2026-12-05): 2,301 new occurrences plus 34 existing ones (mostly MIN4EU, placed from the same GSI
+  points) given GSI facts; created_by gsi_ireland_minerals_20261205, external_ids source 'IRELAND_GSI_MINLOC' (source_id 'MINLOCNO:n'); CC BY 4.0,
+  credit "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0)
+  licence". Only localities with a metal or industrial mineral (construction stone, sand and gravel, limestone, coal, clay left out). Named
+  townland + minerals, e.g. 'Gortdrum (copper, silver, mercury)'. Mostly small showings and old workings: status OCCURRENCE, or PAST_PRODUCER
+  (137) only where GSI's notes describe a disused / old mine or workings; never call them current mines or resources. GSI's notes, county and
+  all minerals recorded are in comments. Positions under 10 m for over half and under 100 m for most. Ireland now has about 2,370 active
+  occurrences (most common: quartz, Cu, Fe, Pb, pyrite, Au, U, baryte, talc, fluorite, Mo, Mn; also Li-Sn-Ta pegmatite at Stranakelly/Aclare).
 - NORWAY - NGU mineral resources register (loaded 2026-11-14): 5,926 new occurrences plus 1,381 existing ones (mostly MIN4EU, which
   came from the same NGU database) given NGU facts, from NGU's own register 'Mineralressurser' (Geonorge download, data of 30 Mar 2026; NLOD,
   credit "Contains data under the Norwegian licence for Open Government data (NLOD) made available by the Geological Survey of Norway (NGU)"),
@@ -1562,7 +1570,13 @@ geochem.samples: sample_id (PK), occurrence_id (nullable), sample_type_id (join 
   (-> drilling.drillholes), depth_from_m, depth_to_m.
 drilling.drillholes (AUSTRALIA_TAS_MRT 34,871 holes, 10,976 with analysed samples; AUSTRALIA_SA_SARIG 100,578 holes, all with assayed
   intervals but positioned at the first sampled interval, no depth / date / surveys (see SOUTH AUSTRALIA); CANADA_QC_SIGEOM 190,035 diamond holes; CANADA_SK_SGS
-  33,490 collars, about 1,040 of them with Athabasca core assays; CANADA_ATHABASCA_OF7792 245 further Athabasca holes; SWEDEN_SGU_BORRHAL 27,343
+  33,490 collars, about 1,040 of them with Athabasca core assays; CANADA_ATHABASCA_OF7792 245 further Athabasca holes; IRELAND_GSI_EXPL_BOREHOLES
+  10,012 Republic of Ireland mineral-exploration collars 1957-2002 from Geological Survey Ireland's Open File (CC BY 4.0, credit "Contains Irish
+  Public Sector Data (Geological Survey Ireland) licensed under ... CC BY 4.0"), mostly the Midlands zinc-lead belt (Tipperary, Kildare, Galway,
+  Westmeath, Meath); about 968,000 m; NO assays, logs or intercepts - so no significant-intercept or grade answers for Ireland; drill type not
+  recorded (UNKNOWN), dip 0 treated as not recorded (NULL), prospect = townland, no company; 2,024 with core in GSI's core store (core_status);
+  comments list the scanned company logs / maps / reports in GSI's Goldmine archive with their links (point users to them; their contents are
+  not in the database); 1,402 holes linked to a GSI mineral locality by townland name (occurrence_link_method B_NAME); SWEDEN_SGU_BORRHAL 27,343
   Swedish collars 1899-2022, about 3.3 million m, CC0, credit SGU, with no logs or reported intercepts and no occurrence links; about 1,576 of
   them carry assayed core from SGU's lithogeochemistry (SWEDEN_SGU_LITHOGEOCHEMISTRY samples with this drillhole_id, 1,521 with from-to sections); company = previous owner
   (Boliden, NSG, SGU, Viscaria/Outokumpu, LKAB ...), 15,396 with core kept at SGU's National Drill Core Archive in Malå (core_status / core_store_location),

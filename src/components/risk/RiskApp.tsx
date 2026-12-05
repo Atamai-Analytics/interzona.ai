@@ -272,6 +272,7 @@ export function RiskApp() {
         <h1 className="text-lg font-semibold">Supply risk</h1>
         <p className="text-xs text-gray-400">Concentration and export controls by mineral, importer exposure, and what-if scenarios.</p>
         <div className="ml-auto flex gap-3 text-xs">
+          <Link href="/tools/risk/simulator" className="text-amber-300 hover:underline">Simulator (rare earths)</Link>
           <Link href="/tools/coverage" className="text-teal-300 hover:underline">World coverage</Link>
           <Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link>
         </div>

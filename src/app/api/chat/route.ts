@@ -9,6 +9,7 @@ import { supplyConcentration } from "@/lib/supply";
 import { tradeComparison } from "@/lib/trade";
 import { facilityList } from "@/lib/facilities";
 import { supplyDisruption } from "@/lib/disruption";
+import { flowSimulation } from "@/lib/flownet";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
@@ -386,6 +387,32 @@ const tools: Anthropic.ToolUnion[] = [
         cut_pct: { type: "number", description: "Percentage of the country's supply cut, 1-100 (default 100 = full stop)." },
       },
       required: ["commodity", "country"],
+    },
+  },
+  {
+    name: "flow_simulation",
+    description:
+      "SUPPLY-CHAIN SIMULATOR for MAGNET RARE EARTHS (Nd, Pr, Dy, Tb): a day-by-day stock-and-flow model of the country network mine -> separation/refining -> NdFeB magnet making -> using regions " +
+      "(IEA GCMO 2026 mining and refining by country, BACI 2022-24 trade shares for routing, assumed magnet-making shares). A country cuts its exports or output at one stage; stocks run down, shipments take 30 days, " +
+      "other producers ramp up spare capacity, and the tool reports which regions run short, from which day, by how much, and the shortfall by end use (EVs, wind, other). " +
+      "USE THIS for 'what if China stops exporting rare-earth magnets', 'how long before the EU runs out of magnets', 'what if Myanmar mining stops', 'simulate a rare earth export ban', and horizons 2030/2035/2040 (year). " +
+      "For other minerals use supply_disruption. Quote its statements; give its limits; say it is scenario arithmetic, not a forecast; and point to the simulator page /tools/risk/simulator to change the assumptions.",
+    input_schema: {
+      type: "object",
+      properties: {
+        commodity: { type: "string", description: "rare earths (the only network so far)." },
+        country: { type: "string", description: "Country cutting supply: China, Myanmar, United States, Australia, Laos, Malaysia, France, Vietnam, Japan, EU, Philippines." },
+        stage: { type: "string", enum: ["mine", "refine", "magnet", "all"], description: "Stage of the cut (default magnet)." },
+        kind: { type: "string", enum: ["export_cut", "output_cut"], description: "export_cut (default): cross-border shipments withheld, home use continues. output_cut: production stops (mine closure, disaster)." },
+        cut_pct: { type: "number", description: "1-100, default 100." },
+        duration_days: { type: "number", description: "How long the cut lasts; omit for the whole run." },
+        days: { type: "number", description: "Length of the run, 30-730 days, default 180." },
+        exempt: { type: "string", description: "Comma-separated buyers the export cut does not apply to (e.g. 'EU,Japan')." },
+        year: { type: "number", enum: [2025, 2030, 2035, 2040], description: "Network year: 2025 (default) or an IEA base-case horizon." },
+        spare_pct: { type: "number", description: "Spare capacity other producers can add, % of output (default 10)." },
+        stock_days: { type: "number", description: "Days of stock held by using regions (default 60)." },
+      },
+      required: ["country"],
     },
   },
   {
@@ -883,6 +910,12 @@ async function executeTool(
     extras.maps.push(...(out.maps ?? []));
     return out.content;
   }
+  if (name === "flow_simulation") {
+    const out = await flowSimulation(input);
+    extras.evidence.push(...(out.evidence ?? []));
+    extras.datasets.push(...(out.datasets ?? []));
+    return out.content;
+  }
   if (name === "supply_risk") {
     const out = await supplyRisk(input);
     extras.evidence.push(...(out.evidence ?? []));
@@ -1242,6 +1275,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "supply_disruption": {
       const c = String(input.country ?? "").trim(), m = String(input.commodity ?? "").trim();
       return c && m ? `Running the scenario: ${c} cuts ${m} supply` : "Running the supply-disruption scenario";
+    }
+    case "flow_simulation": {
+      const c = String(input.country ?? "").trim();
+      return c ? `Simulating rare-earth flows: ${c} cuts ${String(input.stage ?? "magnet")} supply` : "Simulating rare-earth flows";
     }
     case "supply_risk": {
       const m = String(input.commodity ?? "").trim(), i = String(input.importer ?? "").trim();

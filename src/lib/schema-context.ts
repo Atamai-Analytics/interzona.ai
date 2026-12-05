@@ -1758,6 +1758,10 @@ SUPPLY-DISRUPTION SCENARIOS (a tool; crosswalk tables markets.risk_minerals and 
   for policy context and cite them. Trade codes follow what the country actually ships: cobalt mine stage uses hydroxide/intermediates, nickel mine stage includes NPI/ferronickel, matte and MHP; lithium trade is chemicals only
   (spodumene has no code); gallium, germanium, indium and rhenium share grouped codes so no importer exposure is computed for them; potash, synthetic graphite and TiO2 pigment trade are not loaded; the OECD inventory ends in
   2024 (China's 2025 rare-earth/magnet controls are only in the documents). Exposure is direct trade only, not material embedded in products or processed in a third country. Pass on the tool's caveats that matter.
+RARE-EARTH FLOW NETWORK (built 2026-12-05 by gold_schema/build_flow_network_ree.py): markets.flow_nodes(network 'ree_magnet', year 2025|2030|2035|2040, stage feed|mine|refine|magnet|use,
+  node ISO3 or EU/OTH/FEED, name, kt per year of magnet rare-earth oxide Nd+Pr+Dy+Tb, basis recorded|assumed|derived|balance, source) and markets.flow_edges(network, year, from_stage, from_node, to_stage, to_node, kt,
+  basis domestic|trade_share|proportional|balance|assumed, note). Mining and refining are IEA GCMO 2026; routes follow BACI 2022-24 trade shares; magnet-making shares by country are an ASSUMPTION (China about 90%).
+  For 'what if' questions use the flow_simulation tool (day-by-day stocks, shipping lag, spare capacity), not SQL; use SQL on these tables only for 'who supplies whom' in the network, and say the basis of each flow.
 IEA CRITICAL MINERALS OUTLOOK DATA (tables markets.iea_cm_supply and markets.iea_cm_demand; IEA Global Critical Minerals Outlook 2026 / Critical Minerals Data Explorer, CC BY 4.0 -
   credit "IEA (2026), Critical Minerals Data Explorer / Global Critical Minerals Outlook 2026, Licence: CC BY 4.0"). Use run_sql on these for 'how much lithium / copper / nickel / cobalt / graphite /
   rare earths will be needed', 'demand outlook', 'EV demand for X in 2040', 'who will refine X in 2035', 'how concentrated will refining be'.

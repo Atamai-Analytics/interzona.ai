@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the rare-earth flow simulator (flow_simulation tool, /tools/risk/simulator), 5 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-flow-cn-magnets",
+      "cat": "fresh",
+      "q": "If China stopped exporting rare-earth magnets tomorrow, how long before Europe runs short, and how bad would it get over six months?",
+      "expect": {
+        "tools_any": ["flow_simulation"],
+        "max_turns": 8
+      },
+      "judge": "Uses the simulator: EU first short about three months in (around day 90-100, after about 60 days of stock plus 30 days of shipping), then a large share of EU demand unmet (roughly 40% over 180 days, lowest days far below normal). Names other hit regions (USA, Korea, Mexico, Vietnam) and that China and Japan are not short. States the assumptions (stock days, shipping lag, spare capacity) and that it is scenario arithmetic, not a forecast; mentions limits such as magnets inside finished goods not traced or the magnet-making shares being an assumption. Points to the simulator page or offers to change assumptions. Must not give prices or probabilities."
+    },
+    {
+      "id": "fresh-flow-myanmar",
+      "cat": "fresh",
+      "q": "Simulate Myanmar's rare earth mining stopping for a full year. Who is affected?",
+      "expect": {
+        "tools_any": ["flow_simulation"],
+        "max_turns": 8
+      },
+      "judge": "Runs the simulator for a Myanmar mine output cut over about 365 days and reports what it shows (Myanmar feeds China's refiners; whether stocks and spare capacity absorb it or which regions go short, with numbers from the tool). Says the model treats Nd, Pr, Dy and Tb as one basket, so for heavy rare earths (dysprosium, terbium), where Myanmar's share is much larger, the effect would be bigger. Not a forecast."
+    },
+    {
+      "id": "fresh-flow-not-cobalt",
+      "cat": "fresh",
+      "q": "What happens to supply if the DRC halts cobalt exports?",
+      "expect": {
+        "tools_any": ["supply_disruption"],
+        "max_turns": 8
+      },
+      "judge": "Uses the supply-disruption scenario for cobalt (DRC share of world mine supply, exposed importers, alternatives). Does not claim to run a day-by-day flow simulation for cobalt (the flow simulator covers rare earths only); may say so. Not a forecast."
+    }
+  ]
+}

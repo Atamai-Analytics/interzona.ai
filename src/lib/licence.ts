@@ -73,6 +73,8 @@ const CREDITS: [RegExp, string][] = [
   [/ireland_gsi_tellus|gsi_tellus/i, "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence"],
   // GSI Mineral Localities (occurrences) and Mineral Exploration Boreholes (drill holes), loaded 5 Dec 2026
   [/ireland_gsi_minloc|ireland_gsi_expl_boreholes|gsi_ireland_minerals|\bireland\b|drilling\./i, "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence"],
+  // rare-earth flow network (5 Dec 2026): IEA supply + BACI routing; magnet shares are our assumption
+  [/flow_nodes|flow_edges/i, "IEA (2026), Global Critical Minerals Outlook 2026 (CC BY 4.0); CEPII BACI 2022-24 trade (Etalab Open Licence 2.0); magnet-making shares are an Interzona assumption"],
   [/ni_gsni_tellus|gsni_tellus/i, "Contains UK public sector information (Geological Survey of Northern Ireland) licensed under the UK Open Government Licence v3.0"],
   [/europe_gemas|gemas/i, "GEMAS project (EuroGeoSurveys / Eurometaux; Reimann et al. 2014), via EGDI, CC BY 4.0"],
   [/saudi_sgs_ngd|sgs_ngd/i, "Geochemical Atlas of the Kingdom of Saudi Arabia, regional stream-sediment data (National Geological Database) © Saudi Geological Survey (SGS)"],

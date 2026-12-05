@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the USGS porphyry copper load (Europe, Turkey, Caucasus), 4 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-porph-largest",
+      "cat": "fresh",
+      "q": "What are the largest porphyry copper deposits in Europe by contained copper? Give tonnage and grade.",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses the USGS porphyry database (core.usgs_porphyry_deposits / USGS 2025 global porphyry copper database). Lists Bor (Serbia, ~800 Mt at ~0.8 % Cu) and Aitik (Sweden, ~3,000 Mt at ~0.19 % Cu) near the top, and at least two of Kadjaran (Armenia), Majdanpek, Recsk, Borska Reka, Veliki Krivelj, Rosia Poieni, Skouries. Says the tonnages are USGS compilation / pre-mining totals or not current code-reported resources (some code noncompliant). Credits the USGS release. Must not present them as current JORC/NI 43-101 resources."
+    },
+    {
+      "id": "fresh-porph-turkey",
+      "cat": "fresh",
+      "q": "How many porphyry copper deposits and prospects do we have in Turkey and Romania, and how old are the Romanian ones?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses core.usgs_porphyry_deposits: Turkey about 111 and Romania about 39 porphyry deposits/prospects (close counts acceptable). For Romania gives ages from the data - mostly Late Cretaceous (Banatitic, ~65-90 Ma) and/or Neogene (Apuseni, ~10-15 Ma) - or says many are undated. Credits the USGS release; does not invent deposit names."
+    }
+  ]
+}

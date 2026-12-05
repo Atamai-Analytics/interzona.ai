@@ -36,7 +36,7 @@ const DATASET_NAMES: Record<string, string> = {
   ALASKA_AGDB3: "Alaska (USGS AGDB3, non-NGDB samples)",
   YUKON_YGS_RGS: "Yukon (YGS regional stream sediments)",
   IRELAND_GSI_MPM_HISTORIC: "Ireland NW Midlands (GSI MPM historic soils, mostly Cu-Pb-Zn)",
-  SPAIN_IGME_GEOCHEMISTRY: "Spain (IGME, 24 metals and 6 REE so far)",
+  SPAIN_IGME_GEOCHEMISTRY: "Spain (IGME, 24 metals and all REE)",
 };
 const datasetName = (s: string) => DATASET_NAMES[s] ?? s;
 

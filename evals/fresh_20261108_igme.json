@@ -182,6 +182,19 @@
         "max_turns": 8
       },
       "judge": "Names the old Pb-Zn-Ag districts of the Valle de Alcudia / Los Pedroches belt (Ciudad Real - northern Córdoba): Abenojar (about 130 ppm, 38.84 N 4.4 W) and/or Hinojosa (64-85 ppm) and/or the national-map 89 ppm sample near 38.35 N 4.99 W; says these are stream sediments marking mining districts / mine waste, not ore grades; notes that most regional-campaign silver values are non-detects at a 1 ppm floor (or ~72% below detection) and/or that the national map is the usable Spain-wide layer. Credits 'Source: © NC Geological Survey of Spain (IGME)' without implying endorsement."
+    },
+    {
+      "id": "fresh-igme-hree",
+      "cat": "fresh",
+      "q": "Which heavy rare earths do we have for Spain, and where are the highest ytterbium and gadolinium values in Spanish stream sediments?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "find_geochemical_anomalies"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses IGME Spain (SPAIN_IGME_GEOCHEMISTRY). Says heavy REE are loaded (at least most of Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu and Y) and that Gd/Ho/Er/Tm (and Dy) cover only the national-map ICP-MS subset (~16,000 samples) while Yb/Lu (and Tb if mentioned) also cover the full national map and Badajoz Sur (~45,000). Places the highest stream-sediment values in regions, e.g. Sistema Central near 40.37 N 4.13 W (Yb ~71 ppm) and Ourense, Galicia near 42.06 N 8.04 W (Gd ~70, Yb ~62) - either is enough. Says sediment values are not ore grades and keeps Badajoz panned concentrates out or separate. Must not invent deposit names. Credits IGME."
     }
   ]
 }

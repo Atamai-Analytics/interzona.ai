@@ -1017,7 +1017,7 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   exploration survey: Li up to 1,302 ppm, Rb 1,730, Cs 213, F 1.4 %, Sn and W up to ~100 ppm in the most evolved Li-mica granites - use it for
   fractionation and fertility questions about European Li-Sn-W granites (geochem_indices pegmatite_fractionation works well on it), not as
   regional coverage; altered/mineralised samples are flagged in comments) and Spain (IGME Geoquímica, 'SPAIN_IGME_GEOCHEMISTRY', loaded 8 Nov 2026 from IGME's public geochemistry
-  site, ONE ELEMENT AT A TIME - so far LITHIUM, BERYLLIUM, SCANDIUM, VANADIUM, CHROMIUM, MANGANESE, COBALT, NICKEL, COPPER, ZINC, GALLIUM, GERMANIUM, STRONTIUM, LEAD, NIOBIUM, MOLYBDENUM, SILVER, CADMIUM, ANTIMONY, BARIUM, TANTALUM, TUNGSTEN, TIN, BISMUTH and the RARE EARTHS La, Ce, Pr, Nd, Dy and Y only: 99,893 samples in 18 campaigns). NON-DETECTS: IGME reports
+  site, ONE ELEMENT AT A TIME - so far LITHIUM, BERYLLIUM, SCANDIUM, VANADIUM, CHROMIUM, MANGANESE, COBALT, NICKEL, COPPER, ZINC, GALLIUM, GERMANIUM, STRONTIUM, LEAD, NIOBIUM, MOLYBDENUM, SILVER, CADMIUM, ANTIMONY, BARIUM, TANTALUM, TUNGSTEN, TIN, BISMUTH and ALL the RARE EARTHS (La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu and Y): 99,893 samples in 18 campaigns). NON-DETECTS: IGME reports
   non-detects AT a floor value (e.g. W 1 ppm in the national map, Sn 20 ppm in the DCP campaigns); since 3 Dec 2026 any value at or below a
   campaign's floor is flagged below DL ('<', left out of statistics) - so most W and Sn values are non-detects: say how many detections there
   are and never treat the floor value as a measured background. TUNGSTEN (96,754 samples, loaded 10 Nov 2026; 80,040 = 83 % below DL): the
@@ -1049,7 +1049,8 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   floor - uninformative), Almadén (71 % at a 7 ppm floor), Pirineos-Tremp 83 %, Herrera del Duque 40 % (but max 468), Hinojosa 48 %, Sort 37 %
   (all DCP DL 10). Stream-sediment cobalt over ~40 ppm is the top 1 %. Cobalt highs in stream sediments usually track mafic/ultramafic
   rocks or Fe-Mn oxide scavenging as much as Co mineralisation - say so, and compare with Cu (cu_t) and Ni (not loaded) where useful.
-  RARE EARTHS (loaded 3 Dec 2026; other REE such as Sm, Eu, Gd, Tb, Er, Yb, Lu are NOT loaded): La 44,995, Ce 44,980 and Nd 44,558 samples
+  RARE EARTHS (La, Ce, Pr, Nd, Dy, Y loaded 3 Dec 2026; Sm, Eu, Gd, Tb, Ho, Er, Tm, Yb, Lu loaded 4 Dec 2026 - ALL 15 REE + Y are loaded; wide
+  columns la_t ... lu_t): La 44,995, Ce 44,980 and Nd 44,558 samples
   in FOUR campaigns only - Mapa Geoquímico de España 36,005 (stream sediments, soils, C-horizon soils), Badajoz Sur (~8,700, INAA) and FOREGS
   sediments/topsoil/water; Pr and Dy 16,198 each - national map SUBSET 15,909 (6,740 stream sediments, 3,257 soils, 6,115 C-horizon soils;
   TD-MS, DL 0.1) plus FOREGS; Y 94,115 in 15 campaigns (national map TD-MS DL 0.1, max 405; the regional ICP/DCP campaigns too: Almadén Y is
@@ -1063,10 +1064,20 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   Badajoz Sur 1,191 PANNED CONCENTRATES carry La up to 1,400, Ce 2,700, Nd 1,300 ppm (99th percentile Ce ~770) - monazite in heavy minerals,
   report separately, never as sediment grades. REE highs in sediments mostly reflect granite / placer monazite and are not resources; Spain's
   monazite REE project (Matamulas, Ciudad Real) is in Castilla-La Mancha - only the national map covers it for REE. For NdPr questions note that
-  Pr exists only for the national-map subset; for heavy REE only Dy and Y are loaded.
+  Pr exists only for the national-map subset. OTHER REE (loaded 4 Dec 2026): Sm 44,998, Eu 44,812, Tb 43,916 (15,000 below DL: national map 33 % at a 0.5 ppm INAA floor, Badajoz 40 % at 0.2), Yb 44,973 and Lu 44,962
+  samples cover the FULL national map (Sm/Eu/Tb 'the higher of INAA and ICP-MS' like La/Ce/Nd; Yb/Lu INAA) + Badajoz Sur (INAA) + FOREGS;
+  Gd, Ho, Er and Tm (16,198 each) cover ONLY the national-map TD-MS subset (15,909) + FOREGS, like Pr and Dy - say so for HREE maps.
+  National-map stream sediments (median / 99th percentile / max, ppm): Sm 5.7 / 26 / 210, Eu 1.1 / 3.0 / 9.6, Gd 4.1 / 16 / 70, Ho 0.6 / 1.7 /
+  4.3, Er 1.5 / 4.5 / 13.6, Tm 0.2 / 0.7 / 2.4, Yb 2.9 / 11 / 71, Lu 0.45 / 1.8 / 13.6. The HREE highs sit with the LREE highs: Sistema
+  Central near 40.37 N 4.13 W (Yb 71, Sm 210) and 40.45 N 4.22 W, OURENSE, Galicia near 42.06 N 8.04 W and 41.96 N 7.97 W (Gd 70 / 65, Yb
+  62 / 47), Pontevedra near 42.16 N 8.60 W (Er 13.6), Sierra Norte de Sevilla 37.78 N 5.77 W (Sm 166); granite-derived, not resources, no
+  deposit names. Badajoz Sur panned concentrates reach Yb 192, Lu 30, Eu 33 ppm (xenotime/zircon/monazite in heavy minerals) - report
+  separately. Two impossible Lu values (Lu above Yb in the same sample) are SUSPECT and left out. Heavy-REE totals: add Gd..Lu + Y only on
+  national-map subset samples, where all are present.
   NICKEL (99,845 samples, every campaign; loaded 4 Dec 2026): national map 'MULT INAA/TD-ICP/TD-MS' (method stored UNKNOWN), DL 0.5, median 24,
   99th percentile 118 ppm; ICP DL 1 and DCP DL 10 in the regional campaigns. 4,268 below DL (Galicia 1,048 at a 10 ppm floor, Almadén 1,391 at
-  2, Valdemanco 606, Chillón 458, Hinojosa 586, Herrera 179). The Spanish nickel highs are ALL national-map soils / C-horizon / sediments at
+  2, Valdemanco 606, Chillón 458, Hinojosa 586, Herrera 179) - in every nickel answer say in one line that detection limits and
+  non-detect shares differ by campaign. The Spanish nickel highs are ALL national-map soils / C-horizon / sediments at
   36.5-36.7 N 4.8-5.1 W (Ni 2,500-3,700 ppm) - the Serranía de Ronda / Sierra Bermeja ULTRAMAFIC (peridotite) massifs of Málaga: say these
   reflect ultramafic bedrock (lateritic-style soils), not a known nickel deposit; Badajoz Sur reaches 865 (Ossa-Morena, the Aguablanca Ni-Cu
   area - mention Aguablanca only as the region's known Ni-Cu-PGE deposit, not as the sample site). ZINC (99,892 samples, every campaign):
@@ -1491,7 +1502,7 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   SWEDEN_SGU_LITHOGEOCHEMISTRY, SWEDEN_SGU_BEDROCK_AGE, SWEDEN_SGU_MARKGEOKEMI (till, sediment, soil), SWEDEN_SGU_BIOGEOKEMI (stream plants),
   SWEDEN_SGU_MINERALRESURSER (occurrences) and SWEDEN_SGU_BORRHAL (drill holes), all CC0 1.0, credit Geological Survey of Sweden (SGU) as a
   courtesy (not required); much of SGU's data was submitted by exploration companies and SGU's written confirmation that CC0 covers it is still pending;
-  SPAIN_IGME_GEOCHEMISTRY (Spain, 24 metals incl. lithium, cobalt, nickel, copper, zinc, lead, silver, tungsten, tin, strontium, tantalum, gallium, germanium and scandium, and six rare earths so far), IGME generic user licence (free commercial re-use), credit 'Source: © NC Geological
+  SPAIN_IGME_GEOCHEMISTRY (Spain, 24 metals incl. lithium, cobalt, nickel, copper, zinc, lead, silver, tungsten, tin, strontium, tantalum, gallium, germanium and scandium, and all the rare earths), IGME generic user licence (free commercial re-use), credit 'Source: © NC Geological
   Survey of Spain (IGME)', do not imply IGME endorsement; GERMANY_GFZ_ERZGEBIRGE (Erzgebirge granites), CC BY 4.0, credit 'Förster, H.-J.
   (2021, 2022), GFZ Data Services, doi:10.5880/GFZ.4.8.2021.005 and doi:10.5880/GFZ.4.8.2022.002';
   USA_WA_DGER_MINES_MINERALS for the Washington sites, free to reuse with citation of the Washington Geological Survey; USA_USGS_MRDS

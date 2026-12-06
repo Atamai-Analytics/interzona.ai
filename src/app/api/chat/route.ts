@@ -13,6 +13,7 @@ import { flowSimulation } from "@/lib/flownet";
 import { capacityGaps } from "@/lib/capacity";
 import { countryExposure } from "@/lib/exposure-data";
 import { knowledgeGraph } from "@/lib/kg-data";
+import { compareSourcesTool } from "@/lib/compare-data";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
@@ -431,6 +432,24 @@ const tools: Anthropic.ToolUnion[] = [
       properties: {
         commodity: { type: "string", description: "Optional: copper, cobalt, lithium, nickel, graphite or rare earths. Omit for all six." },
         scenario: { type: "string", enum: ["steps", "current policies", "high demand"], description: "IEA demand scenario (default Stated Policies)." },
+      },
+      required: [],
+    },
+  },
+  {
+    name: "compare_sources",
+    description:
+      "POLICY AND SOURCE COMPARISON. (1) National CRITICAL-MINERAL LISTS side by side, transcribed from the official documents: US 2025 USGS list (60) and DOE 2023 critical materials for energy, EU CRMA strategic (17) and critical (34) raw materials, " +
+      "UK 2024 criticality list (34), Australia critical (31) and strategic (5), New Zealand 2025 (37) - which minerals are on every list, which only one jurisdiction lists, and whether a given mineral is listed where. " +
+      "(2) SOURCE COMPARISON: USGS Mineral Commodity Summaries vs IEA Global Critical Minerals Outlook for 2025 country shares and world totals (copper mining and refining, cobalt, lithium, nickel, natural graphite and rare-earth mining), with where and why they differ. " +
+      "USE THIS for 'is X a critical mineral in the EU/US/UK/Australia', 'compare critical minerals lists', 'which minerals are on every list', 'do USGS and IEA agree on X', 'why do sources give different shares'. " +
+      "Canada, Japan, India, South Korea and China lists are not loaded (not stated in full in the library). In the answer, name each list used with its year and source document (e.g. 'EU CRMA 2024'), and say which US list (USGS 2025 or DOE 2023) a statement rests on. Give the page link /tools/compare as a markdown link.",
+    input_schema: {
+      type: "object",
+      properties: {
+        what: { type: "string", enum: ["lists", "sources", "both"], description: "lists, sources or both (default both)." },
+        commodity: { type: "string", description: "Optional mineral, e.g. copper, rare earths, lithium." },
+        jurisdictions: { type: "string", description: "Optional, for lists: e.g. 'EU, US' to compare only those." },
       },
       required: [],
     },
@@ -977,6 +996,12 @@ async function executeTool(
     extras.datasets.push(...out.datasets);
     return out.content;
   }
+  if (name === "compare_sources") {
+    const out = await compareSourcesTool(input);
+    extras.evidence.push(...out.evidence);
+    extras.datasets.push(...out.datasets);
+    return out.content;
+  }
   if (name === "knowledge_graph") {
     const out = await knowledgeGraph(input);
     extras.evidence.push(...out.evidence);
@@ -1356,6 +1381,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "capacity_gaps": {
       const m = String(input.commodity ?? "").trim();
       return `Comparing planned supply with demand${m ? ` for ${m}` : ""} (IEA)`;
+    }
+    case "compare_sources": {
+      const m = String(input.commodity ?? "").trim();
+      return String(input.what ?? "") === "sources" ? `Comparing USGS and IEA figures${m ? ` for ${m}` : ""}` : `Comparing critical-mineral lists${m ? ` for ${m}` : ""}`;
     }
     case "knowledge_graph": {
       const a = String(input.entity ?? "").trim(), b = String(input.related_to ?? "").trim();

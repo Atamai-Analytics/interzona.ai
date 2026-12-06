@@ -153,7 +153,7 @@ export function GraphApp() {
         <Link href="/" className="text-sm text-gray-400 hover:text-gray-200">← Platform</Link>
         <h1 className="text-lg font-semibold">Knowledge graph</h1>
         <p className="text-xs text-gray-400">Who owns what, where it is, what it produces, who restricts exports and who supplies whom - each link with its source.</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/risk" className="text-sky-300 hover:underline">Supply risk</Link><Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/compare" className="text-amber-300 hover:underline">Policy and sources</Link><Link href="/tools/risk" className="text-sky-300 hover:underline">Supply risk</Link><Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-[1500px] space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">

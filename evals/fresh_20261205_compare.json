@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the policy/source comparison (compare_sources tool, /tools/compare), 5 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-compare-lists",
+      "cat": "fresh",
+      "q": "Which minerals are on every major critical minerals list - US, EU, UK, Australia and New Zealand?",
+      "expect": { "tools_any": ["compare_sources", "run_sql"], "max_turns": 8 },
+      "judge": "Uses the loaded current lists (US USGS 2025, EU CRMA 2024, UK 2024, Australia 2024, New Zealand 2025) and names minerals on all five jurisdictions' lists - typically including cobalt, gallium, graphite, magnesium, nickel, platinum group metals, rare earths, silicon and similar. Counting a jurisdiction as listing a mineral if any of its lists does (e.g. USGS 2025 plus DOE 2023 for the US, EU critical plus strategic) is acceptable if the answer says so. May note differences in how lists are drawn (e.g. EU strategic vs critical, PGMs and rare earths listed as groups or individual elements). Names sources/years and gives a /tools/compare link. Does not invent lists for countries not loaded."
+    },
+    {
+      "id": "fresh-compare-ree",
+      "cat": "fresh",
+      "q": "Do USGS and the IEA agree on who mines rare earths?",
+      "expect": { "tools_any": ["compare_sources"], "max_turns": 8 },
+      "judge": "Compares USGS Mineral Commodity Summaries 2026 (2025 estimates) rare-earth mine production with the IEA 2025 base year: both put China first (~69% USGS vs ~59% IEA), with larger IEA shares for Myanmar (and Laos named only by the IEA) and a lower US share. Explains that the measures differ - USGS counts all rare-earth oxide, the IEA only magnet rare earths (Nd, Pr, Dy, Tb) - so tonnes are not comparable. May quote the tool's disagreement measure (13.7 points = half the sum of absolute share gaps). Gives a /tools/compare link. No invented figures."
+    }
+  ]
+}

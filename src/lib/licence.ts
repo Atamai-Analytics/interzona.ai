@@ -74,6 +74,7 @@ const CREDITS: [RegExp, string][] = [
   // GSI Mineral Localities (occurrences) and Mineral Exploration Boreholes (drill holes), loaded 5 Dec 2026
   [/ireland_gsi_minloc|ireland_gsi_expl_boreholes|gsi_ireland_minerals|\bireland\b|drilling\./i, "Contains Irish Public Sector Data (Geological Survey Ireland) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence"],
   // rare-earth flow network (5 Dec 2026): IEA supply + BACI routing; magnet shares are our assumption
+  [/critical_mineral_lists/i, "National critical-mineral lists transcribed by Interzona from official documents in the library (US DOI/USGS 2025, US DOE 2023, EU CRMA Annexes I-II, UK 2024 criticality assessment, Australia DISR 2024, NZ MBIE 2025)"],
   [/kg_nodes|kg_edges/i, "Interzona knowledge graph from company reports, USGS, OECD export-restriction inventory (2024), CEPII BACI (Etalab Open Licence 2.0), EU CRMA decisions; each link carries its source"],
   [/country_exposure/i, "CEPII BACI 2022-24 trade (Etalab Open Licence 2.0); OECD Inventory of Export Restrictions on Industrial Raw Materials (2024); index by Interzona"],
   [/flow_nodes|flow_edges/i, "IEA (2026), Global Critical Minerals Outlook 2026 (CC BY 4.0); CEPII BACI 2022-24 trade (Etalab Open Licence 2.0); magnet-making shares are an Interzona assumption"],

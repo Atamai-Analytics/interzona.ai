@@ -12,6 +12,7 @@ import { supplyDisruption } from "@/lib/disruption";
 import { flowSimulation } from "@/lib/flownet";
 import { capacityGaps } from "@/lib/capacity";
 import { countryExposure } from "@/lib/exposure-data";
+import { knowledgeGraph } from "@/lib/kg-data";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
@@ -432,6 +433,22 @@ const tools: Anthropic.ToolUnion[] = [
         scenario: { type: "string", enum: ["steps", "current policies", "high demand"], description: "IEA demand scenario (default Stated Policies)." },
       },
       required: [],
+    },
+  },
+  {
+    name: "knowledge_graph",
+    description:
+      "KNOWLEDGE GRAPH of recorded links: companies, projects/assets, USGS-listed sites, countries, minerals, investors and the EU CRMA strategic-project programme, joined by ownership (company reports, USGS), location, " +
+      "production (project commodity; USGS world production shares by country), export restrictions in force in 2024 (OECD), main trade suppliers of major importers (BACI 2022-24), start-up funding rounds and CRMA designations. Every link has its source. " +
+      "USE THIS for 'what is X connected to', 'who owns / invests in / is linked to X', 'how is A connected to B', 'which companies and countries are involved in X', 'map the network around X'. Give entity, and related_to for the chain between two. " +
+      "Quote the links with their sources, say a missing link means not recorded here, and give the page link it returns as a markdown link. For a company's asset list with a map use company_assets; for exposure scores use country_exposure.",
+    input_schema: {
+      type: "object",
+      properties: {
+        entity: { type: "string", description: "Company, project, site, country, mineral, investor or 'EU CRMA', e.g. Lynas, Mt Weld, China, rare earths, Breakthrough Energy Ventures." },
+        related_to: { type: "string", description: "Optional second entity: returns the shortest chain of recorded links between the two." },
+      },
+      required: ["entity"],
     },
   },
   {
@@ -960,6 +977,12 @@ async function executeTool(
     extras.datasets.push(...out.datasets);
     return out.content;
   }
+  if (name === "knowledge_graph") {
+    const out = await knowledgeGraph(input);
+    extras.evidence.push(...out.evidence);
+    extras.datasets.push(...out.datasets);
+    return out.content;
+  }
   if (name === "country_exposure") {
     const out = await countryExposure(input);
     extras.evidence.push(...out.evidence);
@@ -1333,6 +1356,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "capacity_gaps": {
       const m = String(input.commodity ?? "").trim();
       return `Comparing planned supply with demand${m ? ` for ${m}` : ""} (IEA)`;
+    }
+    case "knowledge_graph": {
+      const a = String(input.entity ?? "").trim(), b = String(input.related_to ?? "").trim();
+      return b ? `Tracing how ${a} connects to ${b}` : `Mapping what ${a} is linked to`;
     }
     case "country_exposure": {
       const c = String(input.country ?? "").trim(), m = String(input.commodity ?? "").trim();

@@ -1758,6 +1758,9 @@ SUPPLY-DISRUPTION SCENARIOS (a tool; crosswalk tables markets.risk_minerals and 
   for policy context and cite them. Trade codes follow what the country actually ships: cobalt mine stage uses hydroxide/intermediates, nickel mine stage includes NPI/ferronickel, matte and MHP; lithium trade is chemicals only
   (spodumene has no code); gallium, germanium, indium and rhenium share grouped codes so no importer exposure is computed for them; potash, synthetic graphite and TiO2 pigment trade are not loaded; the OECD inventory ends in
   2024 (China's 2025 rare-earth/magnet controls are only in the documents). Exposure is direct trade only, not material embedded in products or processed in a third country. Pass on the tool's caveats that matter.
+KNOWLEDGE GRAPH (built 2026-12-05 by gold_schema/build_knowledge_graph.py): markets.kg_nodes(id like company:<id>, project:<id>, site:<occurrence_id>, country:<ISO3>, mineral:<key>,
+  investor:<slug>, programme:eu_crma; type, label, detail) and markets.kg_edges(src, rel owns|located_in|produces|headquartered_in|works_in|designated|invested_in|produces_share|restricts_exports|
+  main_supplier_of, dst, weight, mineral, detail, source). Use the knowledge_graph tool for connection questions, not SQL.
 COUNTRY EXPOSURE INDEX (built 2026-12-05 by gold_schema/build_country_exposure.py): markets.country_exposure(importer ISO3 or EU27, mineral, stage, imports_usd_m 2022-24, controlled_share_pct,
   ban_quota_share_pct, supplier_hhi, top_supplier, score 0-100, score_2025, measures_2025) and markets.country_exposure_summary (mean_score per importer). Use the country_exposure tool, not SQL, and pass on its method.
 RARE-EARTH FLOW NETWORK (built 2026-12-05 by gold_schema/build_flow_network_ree.py): markets.flow_nodes(network 'ree_magnet', year 2025|2030|2035|2040, stage feed|mine|refine|magnet|use,

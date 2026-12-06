@@ -884,6 +884,16 @@ export default function Home() {
         )}
         {who && !(who.role === "guest" && who.ended) && (
           <Link
+            href="/tools/graph"
+            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-pink-600 bg-pink-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-pink-100 hover:bg-pink-800/50"
+            title="Knowledge graph: who owns what, where it is, what it produces, who restricts exports and who supplies whom, each link with its source"
+          >
+            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M4 4.5 8 8l4-3.5M8 8v4.5" /><circle cx="3.5" cy="4" r="1.8" fill="currentColor" /><circle cx="12.5" cy="4" r="1.8" fill="currentColor" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /><circle cx="8" cy="13" r="1.8" fill="currentColor" /></svg>
+            Graph
+          </Link>
+        )}
+        {who && !(who.role === "guest" && who.ended) && (
+          <Link
             href="/tools/multivariate"
             className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-900/40 px-2.5 py-1.5 text-xs md:text-sm font-medium text-emerald-100 hover:bg-emerald-800/60"
             title="Correlation, PCA, clustering, maps, UMAP and t-SNE on database samples or your own CSV"

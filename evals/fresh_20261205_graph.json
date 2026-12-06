@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the knowledge graph (knowledge_graph tool, /tools/graph), 5 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-graph-lynas",
+      "cat": "fresh",
+      "q": "What is Lynas connected to? Map its network of assets, countries and minerals.",
+      "expect": { "tools_any": ["knowledge_graph", "company_assets"], "max_turns": 8 },
+      "judge": "Describes Lynas Rare Earths' recorded links: headquartered in Australia, works in rare earths, owns Mt Weld, the Kalgoorlie processing facility and Lynas Malaysia (Lynas Advanced Materials Plant), located in Australia and Malaysia, with sources (Lynas annual report, USGS). May add rare-earth context (China ~69% of mine production, export licensing). Gives a /tools/graph link. Does not invent partners, customers or offtake deals that are not in the data."
+    },
+    {
+      "id": "fresh-graph-path",
+      "cat": "fresh",
+      "q": "How is MP Materials connected to China?",
+      "expect": { "tools_any": ["knowledge_graph"], "max_turns": 8 },
+      "judge": "Uses the knowledge graph's chain of links: MP Materials works in / produces rare earths, and China is the top producer of rare earths (~69% of world mine production, USGS) and restricts rare-earth exports (licensing, OECD 2024); may add other recorded links. Says these are recorded links with their sources, not a claim of a business relationship, and that a missing link means not recorded. Gives a /tools/graph link. No invented facts about ownership or contracts."
+    }
+  ]
+}

@@ -677,6 +677,16 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   be historic; say locations are approximate; to rank by size order by resources_tu_min and treat '> 1000000' as the top class. The app adds
   the IAEA credit, link and an AI disclaimer to the answer and pop-ups automatically - do not remove or reword them. For current reserves or
   production use company statements or the library, not the IAEA ranges.
+- ONTARIO MINERAL INVENTORY (OMI, December 2026 update; Ontario Geological Survey; LICENSED from the King's Printer for Ontario, licence
+  C/N 0275/26/A): about 15,600 Ontario occurrences (external_ids source_system 'ONTARIO_OMI', source_id = the OMI id e.g. 'MDI41P12SW00056';
+  created_by 'ontario_omi_20261207'), metals and industrial minerals only (building stone, structural materials, fuels not loaded). Status from OMI:
+  Producing Mine -> PRODUCER, Past Producing Mine -> PAST_PRODUCER, 'Deposit' (resource outlined, not mined) -> UNKNOWN with is_deposit,
+  Prospect -> PROSPECT, Occurrence -> OCCURRENCE; deposit types in mineralization_style; comments hold OMI names, commodities, township and
+  recorded PRODUCTION (latest records, not summed). Old USGS MRDS duplicates were merged into the OMI records. core.resource_estimates rows
+  with source_system 'ONTARIO_OMI_RESOURCES' (about 6,300; zone_name, classification as OMI gives it - combined categories stay combined;
+  reporting_standard 'NI 43-101 (OGS compilation)' or 'Historic estimate'; oz/ton converted to g/t). Ontario occurrences are jurisdiction
+  'Ontario' (STATE_PROVINCE). The app adds the required citation and '© King's Printer for Ontario, 2026. Reproduced with permission.' to
+  answers, pop-ups and downloads automatically - do not remove or reword them. Never use Ontario government logos.
 - WATER RISK (loaded 1 Dec 2026; WRI Aqueduct 4.0, Kuzma et al. 2023, CC BY 4.0 - credit "WRI Aqueduct 4.0"): core.water_risk_units = 68,506
   polygons (river basin x province x aquifer; name_0 country, name_1 province) with 13 baseline indicators for 1979-2019 conditions: bws baseline
   water stress (demand / available supply), bwd depletion, iav interannual and sev seasonal variability, gtd groundwater table decline, rfr riverine

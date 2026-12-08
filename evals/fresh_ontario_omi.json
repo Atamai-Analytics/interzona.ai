@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the Ontario Mineral Inventory load (licence C/N 0275/26/A). Run ONLY after the countersigned load. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-omi-lithium",
+      "cat": "fresh",
+      "q": "Which lithium deposits and prospects are recorded in Ontario, and which have resource estimates?",
+      "expect": { "tools_any": ["run_sql"], "max_turns": 8 },
+      "judge": "Lists Ontario lithium records from the Ontario Mineral Inventory (e.g. Separation Rapids, Georgia Lake area, PAK / Pakeagama Lake, Seymour Lake, Root Lake / Raleigh Lake pegmatites) with OMI status, and gives resource estimates from OMI where present with category and year, noting historic or OGS-compiled statements. The answer (or its appended footer) carries the Ontario Geological Survey citation and '© King's Printer for Ontario, 2026. Reproduced with permission.' No invented figures."
+    },
+    {
+      "id": "fresh-omi-producers",
+      "cat": "fresh",
+      "q": "How many producing mines are there in Ontario and what do they produce? Show them on a map.",
+      "expect": { "tools_any": ["run_sql"], "max_turns": 8 },
+      "judge": "Counts Ontario producing mines from the data (OMI 'Producing Mine' records plus any other-source producers), names major ones (e.g. Red Lake, Detour Lake, Côté Gold, Young-Davidson, Sudbury nickel mines, Kidd Creek if listed) with commodities, shows a map, and carries the OMI citation and King's Printer copyright legend. Says counts depend on the data and are not an official census."
+    }
+  ]
+}

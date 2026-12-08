@@ -28,6 +28,7 @@ export function publicLicence(source: string, raw: string): string {
   const s = source.toUpperCase();
   if (s === "IAEA_UDEPO_2018") return "© IAEA 2018, reproduced with the permission of the IAEA";
   if (s === "STRATELLAR_CONTROLS") return "Commercial data licence from Stratellar LLC";
+  if (s === "ONTARIO_OMI" || s === "ONTARIO_OMI_RESOURCES") return "© King's Printer for Ontario, 2026. Reproduced with permission (licence C/N 0275/26/A)";
   if (s.startsWith("INTERZONA_") || s.startsWith("LIBRARY_DOC_") || s === "COMPANY_FUNDING_ANNOUNCEMENTS")
     return "Facts compiled by Interzona; each record cites its public source";
   const r = raw ?? "";
@@ -55,7 +56,7 @@ export function publicLicence(source: string, raw: string): string {
 
 function groupOf(source: string, publisher: string): CreditGroup {
   const s = source.toUpperCase();
-  if (s === "STRATELLAR_CONTROLS" || s === "IAEA_UDEPO_2018") return "Licensed data";
+  if (s === "STRATELLAR_CONTROLS" || s === "IAEA_UDEPO_2018" || s.startsWith("ONTARIO_OMI")) return "Licensed data";
   if (s.startsWith("INTERZONA_") || s.startsWith("LIBRARY_DOC_") || s === "COMPANY_FUNDING_ANNOUNCEMENTS") return "Compiled by Interzona";
   if (/^U\.S\. Geological Survey/i.test(publisher)) return "Geological surveys and government agencies";
   if (/IEA|OECD|World Bank|EITI|Bank for International Settlements|International Seabed|European Commission|EGDI|EMODnet|GEMAS|EuroGeoSurveys|Joint Research/i.test(publisher) || /^(IEA_|OECD_|WORLD_BANK|EITI|BIS_|ISA_|JRC_|EU_|EUROPE_|EMODNET)/.test(s))

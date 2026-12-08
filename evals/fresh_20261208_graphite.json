@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the USGS U.S. graphite sites compilation load (8 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-graphite-rank1",
+      "cat": "fresh",
+      "q": "Which are the most significant natural graphite sites in the United States according to the USGS, and what type of graphite do they have?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses core.usgs_graphite_sites (USGS U.S. graphite sites compilation 2026). Names the six USGS rank-1 sites or most of them: Graphite Creek (Alaska), Coosa and Ceylon Graphite (Alabama), Kilbourne / Empire State Mines (New York), Crystal Graphite (Montana), Southwestern Graphite (Texas). Says they are flake graphite (some flake and vein). Explains rank 1 means large reported resources plus production (>1 Mt ore or >100 kt graphite) and does NOT invent tonnages or grades from this table. Credits the USGS release."
+    },
+    {
+      "id": "fresh-graphite-alabama",
+      "cat": "fresh",
+      "q": "How many graphite sites are there in Alabama, how many were past producers, and what kind of graphite is it?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses core.usgs_graphite_sites: Alabama about 68 sites, about 44 past producers, almost all flake graphite (about 64). Close counts acceptable. May mention the Clay-Coosa-Chilton graphite district. Credits the USGS graphite compilation; does not present ranks as resources."
+    }
+  ]
+}

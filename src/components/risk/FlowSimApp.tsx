@@ -220,7 +220,8 @@ export function FlowSimApp() {
                   <select className={sel} value={year} onChange={(e) => setYear(Number(e.target.value))}>{YEARS.map((y) => <option key={y} value={y}>{y === 2025 ? "2025 (IEA base year)" : `${y} (IEA base case)`}</option>)}</select>
                 </label>
                 <button className="rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800" onClick={() => { setPreset(""); setDs((xs) => [...xs, { uid: uidSeq++, country: "CHN", stage: "magnet", kind: "export_cut", pct: 100 }]); }}>+ Add a disruption</button>
-                <Link href={`/tools/risk/simulator/brief?s=${code}`} className="ml-auto rounded border border-amber-700 bg-amber-950/40 px-3 py-1 text-xs text-amber-200 hover:bg-amber-900/40">Scenario brief →</Link>
+                <Link href="/tools/risk/simulator/montecarlo" className="ml-auto rounded border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:bg-gray-800" title="Give disruptions a chance and a range, run hundreds of times">Monte Carlo →</Link>
+                <Link href={`/tools/risk/simulator/brief?s=${code}`} className="rounded border border-amber-700 bg-amber-950/40 px-3 py-1 text-xs text-amber-200 hover:bg-amber-900/40">Scenario brief →</Link>
               </div>
               {ds.length === 0 && <p className="text-sm text-gray-400">No disruption: the baseline network.</p>}
               {ds.map((d) => {

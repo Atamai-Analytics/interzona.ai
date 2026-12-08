@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the USGS historical beryllium mine production load (8 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-be-history",
+      "cat": "fresh",
+      "q": "How has world beryllium mine production changed since 1950, and which countries have produced the most beryllium in total?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      },
+      "judge": "Uses markets.usgs_mine_production_history (USGS historical beryllium release, doi 10.5066/P13NBAUL). Gives contained beryllium in metric tons (not beryl ore): world output around 400+ t around 1960 falling to ~200 t around 2000-2010 and ~364 t in 2024 (approximate figures fine). Cumulative leaders: United States first (~10,000 t), then Brazil and Russia (USSR), with China, Argentina or India following. May note some years are estimates or export proxies. Credits the USGS release."
+    }
+  ]
+}

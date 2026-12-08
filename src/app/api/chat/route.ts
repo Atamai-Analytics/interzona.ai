@@ -9,7 +9,7 @@ import { supplyConcentration } from "@/lib/supply";
 import { tradeComparison } from "@/lib/trade";
 import { facilityList } from "@/lib/facilities";
 import { supplyDisruption } from "@/lib/disruption";
-import { flowSimulation } from "@/lib/flownet";
+import { flowSimulation, flowMonteCarlo } from "@/lib/flownet";
 import { capacityGaps } from "@/lib/capacity";
 import { countryExposure } from "@/lib/exposure-data";
 import { knowledgeGraph } from "@/lib/kg-data";
@@ -45,6 +45,12 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: ICMM Global Mining Dataset Version 2 (November 2026), (c) ICMM 2026, CC BY 4.0." },
   { key: "usgs_porphyry", sql: /core\.usgs_porphyry_deposits/i, mention: /P14CCESQ|porphyry copper deposits and prospects/i,
     line: "Source: USGS, A global database of porphyry copper deposits and prospects (Magnin and others, 2025), doi:10.5066/P14CCESQ (public domain); tonnages are USGS pre-mining totals, not current resources." },
+  { key: "usgs_graphite", sql: /core\.usgs_graphite_sites/i, mention: /P15IUBV6|graphite sites compilation/i,
+    line: "Source: USGS, U.S. graphite sites compilation (Zach, Lederer and Case, 2026), doi:10.5066/P15IUBV6 (CC0); USGS ranks are assessment ranks, not resource estimates." },
+  { key: "usgs_be_history", sql: /markets\.usgs_mine_production_history/i, mention: /P13NBAUL|historical beryllium mine production/i,
+    line: "Source: USGS, Global historical beryllium mine production statistics (Volante and Lederer, 2026), doi:10.5066/P13NBAUL (CC0)." },
+  { key: "usgs_nrm_geochron", sql: /USA_USGS_NRM_GEOCHRON/i, mention: /P14R7XK3|northern Rocky Mountains geochronology/i,
+    line: "Source: USGS, Compilation and recalculation of Cretaceous-Miocene intrusive igneous crystallization geochronology from the northern Rocky Mountains (Gaynor and others, 2026), doi:10.5066/P14R7XK3 (CC0)." },
   { key: "aqueduct", sql: /\bcore\.(water_risk_units|water_risk_future|occurrence_water_risk)\b/i, mention: /\bAqueduct\b/i,
     line: "Source: WRI Aqueduct 4.0 (Kuzma et al. 2023), CC BY 4.0; modelled basin-level indicators (baseline 1979-2019), not site measurements." },
 ];
@@ -417,6 +423,48 @@ const tools: Anthropic.ToolUnion[] = [
         stock_days: { type: "number", description: "Days of stock held by using regions (default 60)." },
       },
       required: ["country"],
+    },
+  },
+  {
+    name: "flow_monte_carlo",
+    description:
+      "MONTE CARLO / PROBABILISTIC STRESS TEST on the magnet rare-earth flow simulator: runs the same day-by-day model hundreds of times, each disruption happening with an ASSUMED chance and with its size, start and length " +
+      "drawn from ranges, and stocks, spare capacity, ramp-up and shipping drawn from ranges too. Returns the chance of any shortfall, the median and 1-in-20 (95th percentile) share of world demand unmet, days below 99% of normal, " +
+      "which regions are short most often, and which inputs drive the result (sensitivity ranking). " +
+      "USE THIS for 'Monte Carlo', 'probabilistic', 'range of outcomes', 'how bad could it get', 'worst case with uncertainty', 'value at risk' or 'what drives the risk' questions about rare-earth supply; " +
+      "for a single fixed scenario use flow_simulation. If the user gives no probabilities, use a preset ('china-controls', 'outages', 'assumptions-only') and SAY its odds are illustrative placeholders. " +
+      "Quote its statements; ALWAYS say the probabilities are assumptions, not measured odds, and the result is conditional on them, not a forecast; give the limits; and give montecarlo_page as a markdown link ('Monte Carlo page') so the user can change the odds and ranges.",
+    input_schema: {
+      type: "object",
+      properties: {
+        commodity: { type: "string", description: "rare earths (the only network so far)." },
+        preset: { type: "string", enum: ["china-controls", "outages", "assumptions-only"], description: "Used when no events are given. china-controls: China magnet export cut (25%) and oxide squeeze (35%); outages: Myanmar mine, Malaysia refinery, Australia mine outages; assumptions-only: a certain China magnet ban with uncertain buffers." },
+        events: {
+          type: "array", description: "Up to 8 events, each with its own assumed chance.",
+          items: {
+            type: "object",
+            properties: {
+              country: { type: "string", description: "China, Myanmar, United States, Australia, Laos, Malaysia, France, Vietnam, Japan, EU, Philippines." },
+              stage: { type: "string", enum: ["mine", "refine", "magnet", "all"] },
+              kind: { type: "string", enum: ["export_cut", "output_cut"] },
+              probability: { type: "number", description: "Chance the event happens during the run, 0-1 (or a percentage)." },
+              cut_pct_min: { type: "number" }, cut_pct_max: { type: "number" },
+              duration_min: { type: "number", description: "days" }, duration_max: { type: "number", description: "days" },
+              start_min: { type: "number", description: "first day, earliest" }, start_max: { type: "number", description: "first day, latest" },
+              exempt: { type: "string", description: "Comma-separated buyers an export cut spares." },
+            },
+            required: ["country", "probability"],
+          },
+        },
+        runs: { type: "number", description: "50-500, default 300." },
+        seed: { type: "number", description: "Random seed (same seed, same answer). Default 1." },
+        days: { type: "number", description: "Length of each run, 30-730 days, default 180." },
+        year: { type: "number", enum: [2025, 2030, 2035, 2040], description: "Network year, default 2025." },
+        stock_factor_min: { type: "number", description: "Stocks as a multiple of the base days, low end (default 0.5)." },
+        stock_factor_max: { type: "number", description: "High end (default 1.5)." },
+        spare_pct_min: { type: "number", description: "Spare capacity elsewhere, % of output, low end (default 5)." },
+        spare_pct_max: { type: "number", description: "High end (default 20)." },
+      },
     },
   },
   {
@@ -990,6 +1038,12 @@ async function executeTool(
     extras.datasets.push(...(out.datasets ?? []));
     return out.content;
   }
+  if (name === "flow_monte_carlo") {
+    const out = await flowMonteCarlo(input);
+    extras.evidence.push(...(out.evidence ?? []));
+    extras.datasets.push(...(out.datasets ?? []));
+    return out.content;
+  }
   if (name === "capacity_gaps") {
     const out = await capacityGaps(input);
     extras.evidence.push(...out.evidence);
@@ -1377,6 +1431,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "flow_simulation": {
       const c = String(input.country ?? "").trim();
       return c ? `Simulating rare-earth flows: ${c} cuts ${String(input.stage ?? "magnet")} supply` : "Simulating rare-earth flows";
+    }
+    case "flow_monte_carlo": {
+      const n = Array.isArray(input.events) ? input.events.length : 0;
+      return n ? `Running the rare-earth Monte Carlo (${n} uncertain event${n > 1 ? "s" : ""})` : "Running the rare-earth Monte Carlo";
     }
     case "capacity_gaps": {
       const m = String(input.commodity ?? "").trim();

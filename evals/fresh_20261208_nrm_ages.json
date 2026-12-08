@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the USGS northern Rocky Mountains geochronology load (8 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-nrm-ages",
+      "cat": "fresh",
+      "q": "What radiometric ages do we have for intrusions in Montana and Idaho, and how old is the Idaho batholith?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10
+      },
+      "judge": "Uses geochem.age_measured with the USGS northern Rocky Mountains compilation (source_system USA_USGS_NRM_GEOCHRON, about 1,042 ages, 16-156 Ma; K-Ar, Ar-Ar and U-Pb). For the Idaho batholith reports about 49 dated samples, mostly Late Cretaceous (median roughly 75-80 Ma; full range about 47-129 Ma including Eocene and older phases) - approximate figures from SQL are fine. Says the ages are USGS-recalculated and credits the USGS release; does not invent ages."
+    }
+  ]
+}

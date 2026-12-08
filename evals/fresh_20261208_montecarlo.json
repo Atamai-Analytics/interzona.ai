@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "notes": "Fresh checks for the flow_monte_carlo tool (8 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-mc-china",
+      "cat": "fresh",
+      "q": "Run a Monte Carlo on rare-earth magnet supply: say there's a 30% chance China cuts magnet exports by 50-100% for 2-6 months this year. How bad could it get for Europe?",
+      "expect": { "tools_any": ["flow_monte_carlo"], "max_turns": 6 },
+      "judge": "Calls flow_monte_carlo with a China magnet export-cut event at about 30% probability. Reports the chance of any shortfall, the median and a 1-in-20 (95th percentile) case of demand unmet, and the European Union's figures (share of runs short and 1-in-20 share unmet). Says plainly that the 30% is the user's assumption, not a measured probability, and that the result is not a forecast. Names what drives the result (the China cut, stocks). Gives the Monte Carlo page as a link. Does not invent probabilities beyond the user's."
+    },
+    {
+      "id": "fresh-mc-preset",
+      "cat": "fresh",
+      "q": "What's the range of outcomes for rare-earth supply if export controls and outages are uncertain? Use a probabilistic simulation.",
+      "expect": { "tools_any": ["flow_monte_carlo"], "max_turns": 6 },
+      "judge": "Calls flow_monte_carlo (a preset or its own events). If it uses a preset or picks odds itself, says those odds are illustrative placeholders, not estimates. Reports the chance of any shortfall and a median and 1-in-20 case, the most exposed regions, and the main drivers. States that the result is conditional on assumptions and not a forecast, gives limits (independent events, no prices or stockpiles), and links the Monte Carlo page."
+    }
+  ]
+}

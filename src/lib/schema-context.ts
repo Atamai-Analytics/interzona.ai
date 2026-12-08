@@ -117,7 +117,8 @@ core.occurrence_ownership (owner_name, ownership_role, share_pct, as_of_year, so
 core.project_ownership first, and give the source and year of the stakes you find; only if neither holds the asset say so plainly
 ("our ownership records do not include X") before any web search. For how much a named mine PRODUCED in a year from 2000 to 2020, or its
 production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search; for national production use
-markets.mcs_world_raw (USGS, 2024-2025 only - for other years say we hold no national figure and offer the web). Use web_search /
+markets.mcs_world_raw (USGS, 2024-2025 only - for other years say we hold no national figure and offer the web), except BERYLLIUM, which has
+a national series for 1915-2024 in markets.usgs_mine_production_history (see USGS HISTORICAL MINE PRODUCTION). Use web_search /
 web_fetch only when (a) the question is about something the database cannot hold (current news, live
 prices, events after the latest data, a company or project not covered), or (b) a geochemical
 interpretation rests on thin data (few samples, few elements, no regional context in the documents) and
@@ -238,7 +239,8 @@ core.mine_production_sites: site_id (text PK), name, other_names, sub_site_name,
 core.mine_footprints / core.occurrence_footprints: satellite-mapped mine outlines (status active/stable/closed to 2022) linked to occurrences
   - see MINE FOOTPRINTS in the occurrences notes. core.icmm_facilities: ICMM global list of non-coal mines, smelters and refineries linked
   to occurrences - see ICMM GLOBAL MINING DATASET. core.usgs_porphyry_deposits: USGS porphyry copper deposits worldwide (2,394)
-  with age, setting and grade-tonnage - see USGS PORPHYRY COPPER DEPOSITS. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
+  with age, setting and grade-tonnage - see USGS PORPHYRY COPPER DEPOSITS. core.usgs_graphite_sites: USGS U.S. graphite sites (516) with
+  graphite type, USGS rank and past production - see USGS U.S. GRAPHITE SITES. core.chile_mining_concessions / core.chile_concession_holders: Chile's concession-fee
   register (companies) - see CHILE MINING CONCESSIONS.
 core.iaea_uranium_deposits (udepo_id, name, deposit_type, deposit_subtype, resources_tu_range, resources_tu_min, resources_tu_max,
   grade_u_pct_range, occurrence_id, link_method): IAEA World Distribution of Uranium Deposits 2018 (permission for the prototype) - ranges, not
@@ -731,6 +733,28 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   created with status UNKNOWN and the USGS citation in comments). Use it for porphyry belts and districts, deposit ages, tectonic settings,
   subtypes (Cu-Mo vs Cu-Au) and grade-tonnage comparisons. Credit: 'Source: USGS global database of porphyry copper deposits and prospects
   (Magnin and others, 2025), doi:10.5066/P14CCESQ'.
+- USGS U.S. GRAPHITE SITES (loaded 8 Dec 2026; Zach, Lederer and Case 2026, 'U.S. graphite sites compilation', USGS data release
+  doi:10.5066/P15IUBV6, CC0): core.usgs_graphite_sites (row_no, site_name, alt_names, state, county, lat, lon, geom, location_comment
+  'MRDS'/'new'/'updated'/'USMIN', past_producer boolean, primary_commodity, other_commodity, geologic_unit, graphite_type 'flake' / 'amorphous' /
+  'vein' (= lump/chip) / combinations / 'unknown', usgs_rank, rank_description, mrds_dep_id, ref_1, occurrence_id, link_method, move_km,
+  coord_suspect) - 516 natural-graphite sites in 30 states (Alabama 68, California 49, New York 49, Virginia 41, Washington 36, Wyoming 28 ...);
+  140 past producers. usgs_rank: 1 = >1 Mt ore or >100 kt contained graphite (6 sites), 2 = reported resources or production below that (28),
+  3 = past producer, no quantity (113), 4 = occurrence, no production/resource information (244), 5 = graphite only noted at a site worked
+  for something else (125). It has NO tonnages or grades - for resources use core.resource_estimates; say 'USGS rank' not 'resource'.
+  flake graphite (386 sites) is the battery-relevant type. Links to core.occurrences: 'mrds_id' (349, same MRDS record; 121 of them were
+  moved to the USGS-checked point), 'name_nearby' (50, same or alternate name within 5 km) and 'new_occurrence' (117 created, status
+  PAST_PRODUCER or OCCURRENCE). coord_suspect = true for 7 rows whose coordinates are shifted in the USGS release file (use the linked
+  occurrence's location instead). Count with SQL, never from memory. Credit: 'Source: USGS U.S. graphite sites compilation (Zach, Lederer
+  and Case, 2026), doi:10.5066/P15IUBV6'.
+- USGS HISTORICAL MINE PRODUCTION (loaded 8 Dec 2026): markets.usgs_mine_production_history (commodity, country, iso3, reported_country e.g.
+  'Belgian Congo' / 'U.S.S.R.', year, ore_quantity, ore_unit 'Mg' metric or 'ton' short tons, ore_t metric tons, ore_description, content_t
+  = contained metal in metric tons, footnote, reference e.g. 'MYB 1950', full_reference, source_system). Holds only BERYLLIUM so far:
+  36 countries, 1915-2024, 1,171 country-years (Volante and Lederer 2026, 'Global historical beryllium mine production statistics', USGS data
+  release doi:10.5066/P13NBAUL, CC0). Use content_t for beryllium output (beryl ore is ~4 % Be). World Be content peaked around 1960 (~435 t)
+  and was ~364 t in 2024 (United States 180 t, Brazil 80, China 77, Mozambique 24); cumulative leaders United States, Brazil, Russia, China,
+  Argentina, India - check with SQL. Footnotes flag years that are estimates, exports, mine shipments or US imports used as proxies - say so when
+  they matter. Its 2024 US figure (180 t) can differ from markets.mcs_world_raw (older MCS edition) - give the source of each. A zero means none
+  reported. Credit: 'Source: USGS global historical beryllium mine production statistics (Volante and Lederer, 2026), doi:10.5066/P13NBAUL'.
 - core.resource_estimates has 284 hand-loaded active rows for 94 occurrences (filter is_active) besides the Australian rows above. 37 of them (created_by
   'claude_report_summaries_20261029') come from company technical-report summaries in the library (source_document_id
   372-383), one row per classification, Measured/Indicated/Inferred AND Proven/Probable reserves: Cinovec (occurrence
@@ -1768,7 +1792,7 @@ COUNTRY EXPOSURE INDEX (built 2026-12-05 by gold_schema/build_country_exposure.p
 RARE-EARTH FLOW NETWORK (built 2026-12-05 by gold_schema/build_flow_network_ree.py): markets.flow_nodes(network 'ree_magnet', year 2025|2030|2035|2040, stage feed|mine|refine|magnet|use,
   node ISO3 or EU/OTH/FEED, name, kt per year of magnet rare-earth oxide Nd+Pr+Dy+Tb, basis recorded|assumed|derived|balance, source) and markets.flow_edges(network, year, from_stage, from_node, to_stage, to_node, kt,
   basis domestic|trade_share|proportional|balance|assumed, note). Mining and refining are IEA GCMO 2026; routes follow BACI 2022-24 trade shares; magnet-making shares by country are an ASSUMPTION (China about 90%).
-  For 'what if' questions use the flow_simulation tool (day-by-day stocks, shipping lag, spare capacity), not SQL; use SQL on these tables only for 'who supplies whom' in the network, and say the basis of each flow.
+  For 'what if' questions use the flow_simulation tool (day-by-day stocks, shipping lag, spare capacity), not SQL; for probabilistic / Monte Carlo / 'range of outcomes' / 'how bad could it get' questions use flow_monte_carlo (events with assumed chances, drawn sizes and buffers; page /tools/risk/simulator/montecarlo) and always say its odds are assumptions, not measured probabilities; use SQL on these tables only for 'who supplies whom' in the network, and say the basis of each flow.
 IEA CRITICAL MINERALS OUTLOOK DATA (tables markets.iea_cm_supply and markets.iea_cm_demand; IEA Global Critical Minerals Outlook 2026 / Critical Minerals Data Explorer, CC BY 4.0 -
   credit "IEA (2026), Critical Minerals Data Explorer / Global Critical Minerals Outlook 2026, Licence: CC BY 4.0"). Use run_sql on these for 'how much lithium / copper / nickel / cobalt / graphite /
   rare earths will be needed', 'demand outlook', 'EV demand for X in 2040', 'who will refine X in 2035', 'how concentrated will refining be'.
@@ -1877,7 +1901,15 @@ geochem.lithology_observations, geochem.age_measured, geochem.age_stratigraphic:
   observations keyed to occurrence_id/sample_id/sampling_line_id.
   geochem.age_measured (age_ma, age_error_ma, age_unit, dating_method_id -> geochem.dating_method_reference,
   age_type_id -> geochem.age_type_reference, age_interpretation, age_quality, material_dated, laboratory, mswd,
-  n_analyses, age_reference_id -> geochem.age_reference citation/doi/url) holds 3,037 radiometric ages. 2,519 are the
+  n_analyses, age_reference_id -> geochem.age_reference citation/doi/url) holds 4,079 radiometric ages. 1,042 are the USGS
+  NORTHERN ROCKY MOUNTAINS intrusive geochronology compilation (loaded 8 Dec 2026; Gaynor and others 2026, doi:10.5066/P14R7XK3, CC0;
+  samples with source_system 'USA_USGS_NRM_GEOCHRON', age-only points with NO chemistry in Montana, Idaho and neighbouring states,
+  sample comments = unit name and rock unit): Cretaceous-Miocene plutons and volcanic plugs (Idaho batholith, Boulder batholith,
+  Challis and others), 16-156 Ma, age_ma = the USGS RECALCULATED age (common decay constants; 2-sigma error incl. decay-constant
+  uncertainty; the original published age is in comments; 3 rows not recalculated say so). Methods: K-Ar 466, Ar-Ar 198 (mineral cooling
+  ages, taken as crystallization for these shallow intrusions), U-Pb LA-ICP-MS 247, U-Pb SHRIMP 86, U-Pb TIMS/CA-TIMS 45. Use it for the timing
+  of magmatism around porphyry, tungsten and precious-metal districts; each age cites its original paper via age_reference_id. Credit:
+  'Source: USGS northern Rocky Mountains geochronology compilation (Gaynor and others, 2026), doi:10.5066/P14R7XK3'. 2,519 are the
   Swedish bedrock age database (SGU, CC0; samples with source_system 'SWEDEN_SGU_BEDROCK_AGE', which are
   age-only points with NO chemistry, a lithology_observations row each and the SGU record id in
   core.external_ids 'SGU_ALDER'). Its errors are SGU's two-standard-deviation (2 sigma) values, and U-Pb (1,525 incl. LA-ICP-MS), Rb-Sr, Ar-Ar,

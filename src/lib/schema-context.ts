@@ -2641,6 +2641,13 @@ markets.trade_flows / markets.trade_flows_named: international TRADE in minerals
   Credit (required, by name - "UN Comtrade" alone is not enough): CEPII BACI (version 202601, HS12), Gaulier and Zignago (2010), Etalab
   Open Licence 2.0.
 
+USGS SUPPLY RISK TO U.S. MANUFACTURING (loaded 8 Dec 2026; public domain): markets.usgs_supply_risk: data_year (2018), commodity (USGS
+  name, e.g. 'Gallium', 'Neodymium', 'Iron Ore'), mineral_key (as markets.risk_minerals; rare-earth elements -> 'rare_earths'), parameter
+  ('DP' disruption potential, 'EV' U.S. economic vulnerability, 'TE' trade exposure, 'SR' overall supply risk; all 0-1), parameter_name,
+  value (numeric; for bounds the bound), qualifier ('<' / '>' = USGS bound protecting company data, else null), value_text (as published).
+  54 commodities. 0 = U.S. net exporter. U.S. perspective only; the input to the 2022 U.S. Critical Minerals List (threshold 0.40
+  recency-weighted). Credit: Nassar and Fortier 2025, USGS data release doi:10.5066/P17VZTQR. Prefer the supply_risk tool, which quotes it.
+
 EU VIEW - JRC Raw Materials Information System (RMIS, loaded 12 Nov 2026; EU-owned figures only, CC BY 4.0). material names as RMIS
   spells them ('Cobalt', 'Lithium', 'Graphite-natural', 'Platinum-Group Metals', 'Light Rare Earth Elements', 'Neodymium' ... - list with
   SELECT DISTINCT material); countries are ISO2 codes (FI, BE, CD, CN ...) - write country names in answers.

@@ -34,6 +34,7 @@ const CREDITS = {
   rmis: "European Commission, Raw Materials Information System (2023 CRM assessment indicators)",
   wgi: "Worldwide Governance Indicators, 2026 Update, World Bank (www.govindicators.org), CC BY 4.0",
   iea: "IEA (2026), Critical Minerals Data Explorer / Global Critical Minerals Outlook 2026, IEA, Paris, Licence: CC BY 4.0",
+  usgs_sr: "Nassar, N.T., and Fortier, S.M., 2025, Data for assessment of mineral commodity supply risk 2018: U.S. Geological Survey data release, doi:10.5066/P17VZTQR (public domain); method Nassar et al. 2020, Science Advances 6, eaay8647",
 };
 
 const HOW_WGI =
@@ -51,6 +52,18 @@ const HOW =
 
 type Row = { id: number; mineral: string; label: string; usgs_commodity: string; usgs_stage: string; hs6: string[]; restriction_commodities: string[]; trade_form: string; flag: string | null };
 const arr = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : typeof x === "string" ? x.replace(/^\{|\}$/g, "").split(",").map((s) => s.replace(/^"|"$/g, "")).filter(Boolean) : []);
+
+// USGS supply risk to the U.S. manufacturing sector (data year 2018, 54 commodities; markets.usgs_supply_risk). A separate, U.S.-only measure:
+// SR combines disruption potential (DP: producer concentration x governance x willingness to supply the U.S.), U.S. economic vulnerability (EV)
+// and trade exposure (TE: net import reliance). Some values are USGS bounds ('>0.40') to protect company data; 0 = U.S. net exporter.
+type SR = { commodity: string; key: string; p: string; v: number; text: string };
+async function usgsSupplyRisk(): Promise<SR[]> {
+  const r = await q(`SELECT commodity, mineral_key, parameter, value::float8 AS v, value_text FROM markets.usgs_supply_risk`, 400).catch(() => [] as Q[]);
+  return r.map((x) => ({ commodity: String(x.commodity), key: String(x.mineral_key), p: String(x.parameter), v: Number(x.v), text: /^[<>]/.test(String(x.value_text)) ? String(x.value_text) : Number(x.v).toFixed(2) }));
+}
+const srRank = (all: SR[], c: string) => { const sr = all.filter((x) => x.p === "SR"); const me = sr.find((x) => x.commodity === c); return me ? 1 + sr.filter((x) => x.v > me.v).length : null; };
+const srText = (all: SR[], key: string) => { const sr = all.filter((x) => x.p === "SR" && x.key === key).sort((a, b) => b.v - a.v); return !sr.length ? null : sr.length === 1 ? sr[0].text : sr.map((x) => `${x.commodity} ${x.text}`).join(", "); };
+const SR_NOTE = "USGS supply risk to the U.S. manufacturing sector (data year 2018; 0-1) is a separate, U.S.-only measure: it combines disruption potential (concentration of producers weighted by governance and their willingness to supply the U.S.), U.S. economic vulnerability and U.S. trade exposure (net import reliance). It fed the 2022 U.S. Critical Minerals List (inclusion at a recency-weighted score of 0.40 or more). Values marked < or > are USGS bounds that protect company data; 0 means the U.S. was a net exporter.";
 
 /** Stage rows with USGS shares, per-producer measures in force in YEAR and new measures 2020-YEAR, for the selected stage ids. */
 async function stageData(ids: number[]) {
@@ -191,6 +204,8 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
     const d = await stageData(rows.map((r) => r.id));
     await addIeaStages(d, rows, null);
     evidence.push({ kind: "data", label: CREDITS.iea, detail: "refining and battery-grade graphite shares by country, 2025 (projection base year)" });
+    const srAll = await usgsSupplyRisk();
+    if (srAll.length) evidence.push({ kind: "data", label: CREDITS.usgs_sr, detail: "supply risk to U.S. manufacturing, data year 2018" });
     const scored = rows.map((r) => ({ r, s: scoreStage(r.id, d) })).filter((x) => x.s) as { r: Row; s: NonNullable<ReturnType<typeof scoreStage>> }[];
     const key = (x: (typeof scored)[number]) => (rankBy === "hhi" ? x.s.hhi : rankBy === "controlled_share" ? x.s.controlled_share_pct ?? 0 : rankBy === "stability_weighted_hhi" ? x.s.stability_weighted_hhi : rankBy === "low_stability_share" ? x.s.low_stability_share_pct ?? 0 : x.s.restriction_weighted_hhi);
     scored.sort((a, b) => key(b) - key(a) || b.s.hhi - a.s.hhi);
@@ -202,6 +217,7 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       `${both.length} of ${scored.length} mineral stages are both highly concentrated (HHI 2,500 or more) and have at least half of world supply from producers with export controls in force in ${YEAR}: ${both.map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage}`).join(", ")}.`,
       ...(licOnly.length ? [`In ${licOnly.map((x) => x.r.label).join(", ")} the export controls counted are licensing only (no ban or quota in force in ${YEAR}); licensing ranges from routine permits to licences that work as bans, so check the documents before treating these as restrictions.`] : []),
       ...(WGI_ENABLED ? [`Political stability (World Bank WGI ${d.govYear}; low = Political Stability estimate below -1, about one standard deviation below the world average: ${d.lowCount} of ${d.scoredCount} countries): the stages with the largest share of supply from low-stability producers are ${[...scored].sort((a, b) => (b.s.low_stability_share_pct ?? 0) - (a.s.low_stability_share_pct ?? 0)).slice(0, 5).map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage} ${x.s.low_stability_share_pct}%`).join(", ")}.`] : []),
+      ...(srAll.length ? [`USGS supply risk to the U.S. manufacturing sector (data year 2018, ${srAll.filter((x) => x.p === "SR").length} commodities; a separate U.S.-only score from 0 to 1): highest ${srAll.filter((x) => x.p === "SR").sort((a, b) => b.v - a.v).slice(0, 10).map((x) => `${x.commodity} ${x.text}`).join(", ")}.`] : []),
       `Least exposed by this measure: ${scored.slice(-4).map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage} (${x.s.controlled_share_pct ?? 0}% under controls, HHI ${x.s.hhi})`).join("; ")}.`,
     ];
     const dataset: Dataset = {
@@ -215,11 +231,11 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       content: JSON.stringify({
         what: "Geopolitical supply-risk league table of critical-mineral stages: concentration of production and the share coming from producers with export controls in force. Recorded behaviour, not a forecast.",
         ranked_by: rankBy, statements,
-        rows: top.map((x) => ({ mineral_key: x.r.mineral, mineral: x.r.label, stage: STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage, year: x.s.group.data_year, top_producer: x.s.top, hhi: x.s.hhi, supply_under_export_controls_pct: x.s.controlled_share_pct, of_which_bans_or_quotas_pct: x.s.bans_or_quotas_share_pct, under_any_measure_incl_taxes_pct: x.s.any_measure_share_pct, restriction_weighted_hhi: x.s.restriction_weighted_hhi, controlled_producers: x.s.controlled_producers.slice(0, 5), new_measures_2020_2024: x.s.new_measures_2020_2024, ...(WGI_ENABLED ? { stability_weighted_hhi: x.s.stability_weighted_hhi, low_stability_share_pct: x.s.low_stability_share_pct, supply_weighted_stability: x.s.supply_weighted_stability } : {}) })),
+        rows: top.map((x) => ({ mineral_key: x.r.mineral, mineral: x.r.label, stage: STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage, year: x.s.group.data_year, top_producer: x.s.top, hhi: x.s.hhi, supply_under_export_controls_pct: x.s.controlled_share_pct, of_which_bans_or_quotas_pct: x.s.bans_or_quotas_share_pct, under_any_measure_incl_taxes_pct: x.s.any_measure_share_pct, restriction_weighted_hhi: x.s.restriction_weighted_hhi, controlled_producers: x.s.controlled_producers.slice(0, 5), new_measures_2020_2024: x.s.new_measures_2020_2024, usgs_us_supply_risk_2018: srText(srAll, x.r.mineral), ...(WGI_ENABLED ? { stability_weighted_hhi: x.s.stability_weighted_hhi, low_stability_share_pct: x.s.low_stability_share_pct, supply_weighted_stability: x.s.supply_weighted_stability } : {}) })),
         stages_covered: scored.length,
-        how_to_read: HOW,
+        how_to_read: HOW + (srAll.length ? " " + SR_NOTE : ""),
         how_to_answer: "Quote the statements and the rows for every number; explain the two dimensions (concentration, export controls in force) and the restriction-weighted HHI in one or two plain sentences; then search the documents for measures since 2024 and cite them. Do not add minerals, producers or measures not listed, and do not turn this into a probability or a price forecast." + (WGI_ENABLED ? " Whenever you quote a political-stability figure, name the source as the World Bank Worldwide Governance Indicators (2026 update) and say in one phrase that the scores are perception-based and, as the World Bank advises, not definitive criteria for investment decisions." : " Political-stability (governance) scores are not available at present: say so, do not supply WGI or other governance scores from memory or from a web search, and point the user to www.govindicators.org if they want them."),
-        credits: [CREDITS.usgs, CREDITS.oecd, ...(WGI_ENABLED ? [CREDITS.wgi] : []), CREDITS.iea],
+        credits: [CREDITS.usgs, CREDITS.oecd, ...(WGI_ENABLED ? [CREDITS.wgi] : []), CREDITS.iea, ...(srAll.length ? [CREDITS.usgs_sr] : [])],
       }),
       evidence,
       datasets: [dataset],
@@ -292,6 +308,15 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       evidence.push({ kind: "data", label: CREDITS.baci, detail: "2022-2024 imports by supplier" });
     }
   }
+  // USGS supply risk to U.S. manufacturing (2018) for this mineral (each rare-earth element separately)
+  const srAll = await usgsSupplyRisk();
+  const srMine = srAll.filter((x) => x.key === String(mm.mineral) && x.p === "SR").sort((a, b) => b.v - a.v);
+  for (const m of srMine) {
+    const g = (p: string) => srAll.find((x) => x.commodity === m.commodity && x.p === p)?.text ?? "n/a";
+    statements.push(`USGS supply risk to the U.S. manufacturing sector, ${m.commodity} (data year 2018; separate U.S.-only score, 0-1): ${m.text}${m.v === 0 ? " (U.S. net exporter)" : `, rank ${srRank(srAll, m.commodity)} of ${srAll.filter((x) => x.p === "SR").length} commodities`}; disruption potential ${g("DP")}, U.S. economic vulnerability ${g("EV")}, trade exposure ${g("TE")}.`);
+  }
+  if (srMine.length) evidence.push({ kind: "data", label: CREDITS.usgs_sr, detail: `${mm.label}: supply risk to U.S. manufacturing, data year 2018` });
+
   // Measures since the OECD inventory ends (2024): counts only from the licensed Stratellar controls data (no record content here).
   const strat = await stratellarSummary(String(mm.mineral).replace(/_/g, " ")).catch(() => null);
   if (strat) {
@@ -308,10 +333,10 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       importer_view: importer,
       iea_outlook: outlook.length ? { note: "IEA base-case projections (Global Critical Minerals Outlook 2026): operating and announced projects weighted by probability of coming online; top six countries named.", rows: outlook } : null,
       notes: flags,
-      how_to_read: HOW,
+      how_to_read: HOW + (srMine.length ? " " + SR_NOTE : ""),
       stratellar_since_2024: strat ? { note: "Counts of control clauses recorded by Stratellar (licensed; selective and historical, legal status as of the date given); not part of the OECD-based scores.", credit: strat.credit } : null,
       how_to_answer: "Quote the statements for every number; explain concentration, the share under export controls and the restriction-weighted HHI in plain words; give the importer view if asked; for measures since 2024 quote the Stratellar statement if present (credit it with its as-of date, say it is selective and not counted in the scores) and offer export_controls for the individual clauses, then search the documents for anything else and cite them. Never give a probability or a price forecast, and do not add producers or measures not listed. For what a cut would do, offer the supply-disruption scenario." + (WGI_ENABLED ? " Whenever you quote a political-stability figure, name the source as the World Bank Worldwide Governance Indicators (2026 update) and say in one phrase that the scores are perception-based and, as the World Bank advises, not definitive criteria for investment decisions." : " Political-stability (governance) scores are not available at present: say so, do not supply WGI or other governance scores from memory or from a web search, and point the user to www.govindicators.org if they want them."),
-      credits: Object.values(CREDITS).filter((c) => WGI_ENABLED || c !== CREDITS.wgi),
+      credits: Object.values(CREDITS).filter((c) => (WGI_ENABLED || c !== CREDITS.wgi) && (srMine.length > 0 || c !== CREDITS.usgs_sr)),
       caveat_wgi: !WGI_ENABLED ? undefined : "World Bank WGI scores are perception-based composites with confidence bands; the World Bank advises they should not serve as definitive criteria for investment or other critical financial decisions.",
     }),
     evidence,

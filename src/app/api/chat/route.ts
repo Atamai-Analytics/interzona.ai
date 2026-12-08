@@ -433,7 +433,7 @@ const tools: Anthropic.ToolUnion[] = [
       "which regions are short most often, and which inputs drive the result (sensitivity ranking). " +
       "USE THIS for 'Monte Carlo', 'probabilistic', 'range of outcomes', 'how bad could it get', 'worst case with uncertainty', 'value at risk' or 'what drives the risk' questions about rare-earth supply; " +
       "for a single fixed scenario use flow_simulation. If the user gives no probabilities, use a preset ('china-controls', 'outages', 'assumptions-only') and SAY its odds are illustrative placeholders. " +
-      "Quote its statements; ALWAYS say the probabilities are assumptions, not measured odds, and the result is conditional on them, not a forecast; give the limits; and give montecarlo_page as a markdown link ('Monte Carlo page') so the user can change the odds and ranges.",
+      "Each run is ONE period of the given number of days (default 180), not a year: say 'N simulated 180-day periods', never 'simulated years'. Report the world median and 1-in-20 case (even when the median is 0%) before regional figures. Quote its statements; ALWAYS say the probabilities are assumptions, not measured odds, and the result is conditional on them, not a forecast; give the limits; and give montecarlo_page as a markdown link ('Monte Carlo page') so the user can change the odds and ranges.",
     input_schema: {
       type: "object",
       properties: {

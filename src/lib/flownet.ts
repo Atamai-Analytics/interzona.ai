@@ -141,6 +141,7 @@ export async function flowMonteCarlo(input: Record<string, unknown>): Promise<{ 
   return {
     content: JSON.stringify({
       network_year: net.year, unit: net.unit, runs: s.runs, seed: s.seed, days: s.days,
+      each_run: `one simulated ${s.days}-day period (not a year)`,
       statements: s.statements,
       chance_any_shortfall_pct: s.pAny, world_unmet_pct: s.shortfallPct, world_unmet_kt: s.shortfallKt, days_below_99pct: s.shortDays, worst_day_pct_of_normal: s.worstDayPct,
       events: s.events, regions: s.regions, drivers: s.sensitivity,

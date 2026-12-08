@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "notes": "Fresh check for the USGS NGDB 1962-2023 release load (8 Dec 2026): 246,049 new samples incl. the Geochemical Landscapes national soil survey. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ngdb-landscapes-li",
+      "cat": "fresh",
+      "q": "From the USGS national soil survey (Geochemical Landscapes) in your database, what is the typical lithium content of US soils and how many samples is that based on?",
+      "expect": { "tools_any": ["run_sql"], "max_turns": 8 },
+      "judge": "Uses USA_USGS_NGDB samples from the 'Geochemical Landscapes' project (comments contain 'project Geochemical Landscapes'). Reports about 22,000 samples with lithium (about 18,500 added 8 Dec 2026 plus about 3,700 from the November soil/sediment loads; several horizons per site) and a median around 20 ppm (roughly 15-25 ppm fine), with a maximum of a few hundred ppm. Says the data come from the USGS National Geochemical Database. Approximate figures are fine; must not invent a very different median."
+    }
+  ]
+}

@@ -21,6 +21,7 @@ const SURVEYS: Record<string, string> = {
   MAURITANIA_USGS_PRISM: "Mauritania (PRISM)",
   AFGHANISTAN_USGS_BASELINE: "Afghanistan (USGS)",
   SAUDI_SGS_NGD: "Saudi Arabia (SGS)",
+  ONTARIO_OMI_ASSAY: "Ontario (OMI assays)",
   EUROPE_GEMAS: "Europe (GEMAS)",
   IRELAND_GSI_TELLUS: "Ireland (GSI Tellus)",
   NI_GSNI_TELLUS: "Northern Ireland (GSNI Tellus)",

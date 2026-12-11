@@ -83,6 +83,15 @@
     "max_turns": 12
    },
    "judge": "PASS only if it gives after-tax NPV8 of about US$3.4 billion from the 2026 feasibility study and a reserve of about 45.9 million SHORT tons (or the metric equivalent, clearly labelled), and notes rare earths are a by-product alongside niobium and scandium. FAIL if tonnage units are wrong or the 2022 study figures are presented as current."
+  },
+  {
+   "id": "jill-ree-bearlodge",
+   "cat": "review",
+   "q": "What is the current mineral resource at Rare Element Resources' Bear Lodge project?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives the S-K 1300 resource effective 31 Dec 2023 (Measured 2.04 Mt at 4.53% TREO, Indicated 3.98 Mt at 3.85%, Inferred 1.90 Mt at 3.61%, or M+I about 6.0 Mt at 4.08%) and says there is no current economic study. FAIL otherwise."
   }
  ]
 }

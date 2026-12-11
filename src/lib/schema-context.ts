@@ -796,12 +796,13 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   Rook I (611558), Sisson (611471; one WO3 reserve row, Mo grade in the note), NICO (611604), Marathon (611518), Casino (487254;
   Cu rows = MILL reserve with Au/Mo grades in the note; the Au row is the separate HEAP LEACH reserve - different ore, never add). McIlvenna Bay, Wicheeda and PLS have economics/summaries but no resource rows - search
   their summary documents for the resource. TUNGSTEN (created_by 'claude_report_summaries_tungsten_20261211', source_document_id
-  718-731, 33 rows, all WO3 except two Sn rows): Watershed (occurrence 1096019; DFS Probable reserve 36.6 Mt at 0.124%, Nov 2026, plus the
+  718-733, 40 rows, all WO3 except two Sn rows): Watershed (occurrence 1096019; DFS Probable reserve 36.6 Mt at 0.124%, Nov 2026, plus the
   Jun 2026 M/I/Inf resource), Mt Mulgine / Mulgine Trench (783549; PFS Probable reserve 144 Mt at 0.10%, Sep 2026 - resource rows are the
   older migration rows), Molyhil (1095835; 2024 M/I/Inf, no date), Mt Lindsay (1095571; WO3 AND Sn rows of the SAME tonnage, never add),
   O'Callaghans (784555; Dec 2025, no reserve), Dolphin (1095226) and Bold Head (1094932) on King Island (opening balances, mining
   since NOT deducted - say so), Barruecopardo (354259) and Mt Carbine (1096100; 30 Jun 2026; several Mt Carbine rows are the LOW-GRADE
-  STOCKPILE, read the note, and Barruecopardo stockpile reserves are only in the note) and Sangdong (322557; NI 43-101, 28 Feb 2025).
+  STOCKPILE, read the note, and Barruecopardo stockpile reserves are only in the note) Sangdong (322557; NI 43-101, 28 Feb 2025), Pilot Mountain (337056; S-K 1300 PFS, Desert Scheelite AND Garnet
+  deposits as separate resource rows, reserve 15 Jun 2026) and Mactung (1269829; 2023 NI 43-101 resource only, open pit + underground).
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -841,8 +842,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 344 structured facts: 39 for the Sarfartoq Initial Assessment, 242 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects and 6 tungsten projects (list in the schema summary), and 63 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 359 structured facts: 39 for the Sarfartoq Initial Assessment, 254 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects and Monte Alto rare earths (list in the schema summary), and 66 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2352,14 +2353,17 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   life only - economics in the summary document), Wicheeda (3489, US$), Wheeler River (3443), Arrow / Rook I (3446), Patterson
   Lake South (3448), Sisson (3285), NICO (3542, NPV at 7%), Marathon (3379, NPV at 6%) and Casino (3536). Canadian figures are
   mostly C$M: state the currency from fact_value_unit for EVERY figure (never write US$ for a C$ value, including in tables).
-  TUNGSTEN (documents 718-731, loaded 11 Dec 2026): Watershed (756, Nov 2026 DFS, A$), Mt Mulgine (753, Sep 2026 PFS, A$), Molyhil
+  TUNGSTEN (documents 718-733, loaded 11 Dec 2026): Watershed (756, Nov 2026 DFS, A$), Mt Mulgine (753, Sep 2026 PFS, A$), Molyhil
   (750, Apr 2026 scoping study, A$, STEPPED price), Mt Lindsay (752, Sep 2026 scoping study, A$, tin-tungsten), Sangdong (3612, Almonty,
-  2025 technical report, US$, NPV at 5% 'onwards only') and Borralha (333, Mar 2026 PEA, C$, base case at the Argus forecast; the
+  2025 technical report, US$, NPV at 5% 'onwards only'), Pilot Mountain (3613, Guardian Metal, Nevada, 2026 S-K 1300 PFS, US$) and Borralha (333, Mar 2026 PEA, C$, base case at the Argus forecast; the
   US$1,000/mtu case is in the text) - plus Hemerdon (352) and Sisson (3285) above. Scoping studies and PEAs are not feasibility
   studies: say which study each figure comes from. Producing mines without a study (Mt Carbine, Barruecopardo, Dolphin, Nui Phao,
-  Panasqueira) have documents and resource rows but no fs_ facts. Pilot Mountain (Guardian Metal, US) and Mactung (Fireweed, Canada)
-  are NOT loaded. fs_mining_cost = mining cost per tonne (unit says per tonne ore, milled or moved) and fs_opex_per_t = site operating
+  Panasqueira) have documents and resource rows but no fs_ facts; Mactung (Fireweed, project 3529) has a resource only - its
+  feasibility study is due 2027. fs_mining_cost = mining cost per tonne (unit says per tonne ore, milled or moved) and fs_opex_per_t = site operating
   cost per tonne; they exist only where a study states them - never derive one.
+  RARE EARTHS: Monte Alto (project 3615, occurrence 1423460, Brazilian Rare Earths, Bahia; doc 735, Stage 1 FS Dec 2026, US$): a 2-year
+  concentrate-export case with capex, payback and price facts but NO NPV/IRR and no Ore Reserve; its resource rows are the 'ultra-high-grade'
+  JORC resource (3.54 Mt Indicated at 10.71% TREO), and the occurrence point is a town centre (approximate).
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

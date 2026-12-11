@@ -65,6 +65,24 @@
     "max_turns": 12
    },
    "judge": "PASS only if it gives capex of about US$87M, first concentrate exports targeted for 2030, and the Indicated resource of about 3.5 Mt at about 10.7% TREO; it should not invent an NPV (the study gives none). FAIL otherwise."
+  },
+  {
+   "id": "jill-ree-pipeline",
+   "cat": "review",
+   "q": "List the advanced rare earth projects outside China with a feasibility or pre-feasibility study, with NPV, capex and currency.",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it lists at least 8 non-China rare earth projects with study figures from the database (e.g. Halleck Creek, Colossus, Caldeira, Yangibana, Nolans, Elk Creek, Phalaborwa, Koppamurra, Kangankunde), keeps each figure's currency and price case, and does not mix pre- and post-tax NPVs without saying so. FAIL otherwise."
+  },
+  {
+   "id": "jill-ree-elkcreek",
+   "cat": "review",
+   "q": "What is the reserve and after-tax NPV of NioCorp's Elk Creek project?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives after-tax NPV8 of about US$3.4 billion from the 2026 feasibility study and a reserve of about 45.9 million SHORT tons (or the metric equivalent, clearly labelled), and notes rare earths are a by-product alongside niobium and scandium. FAIL if tonnage units are wrong or the 2022 study figures are presented as current."
   }
  ]
 }

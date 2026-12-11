@@ -1,52 +1,70 @@
 {
-  "version": "2026-12-11",
-  "notes": "Jill Cooper's 5 live questions of 10 Dec 2026 (log truncates at 240 chars; last two completed by guess). Gap review only, not a gate.",
-  "ids": [],
-  "questions": [
-    {
-      "id": "jill-wa-openpit",
-      "cat": "review",
-      "q": "Make a list of open pit mining projects in Western Australia. Also include mining cost per tonne if its available",
-      "expect": {
-        "max_turns": 12
-      },
-      "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
-    },
-    {
-      "id": "jill-gonneville",
-      "cat": "review",
-      "q": "What are comparables worldwide for the Gonneville project?",
-      "expect": {
-        "max_turns": 12
-      },
-      "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
-    },
-    {
-      "id": "jill-w-pipeline",
-      "cat": "review",
-      "q": "Build a global tungsten pipeline of assets at study stage or later (PEA, PFS, FS, construction, restart or producing), excluding China. For each asset give owner, country, stage, resource or reserve tonnage and WO3 grade, initial capex, NPV",
-      "expect": {
-        "max_turns": 12
-      },
-      "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
-    },
-    {
-      "id": "jill-sisson",
-      "cat": "review",
-      "q": "Give a permitting and social-licence risk assessment of the Sisson tungsten-molybdenum project in New Brunswick as of today: the status and expiry of its provincial and federal approvals and their conditions, the current position of the Wolastoqey Nations.",
-      "expect": {
-        "max_turns": 12
-      },
-      "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
-    },
-    {
-      "id": "jill-w-supply",
-      "cat": "review",
-      "q": "For tungsten: rank producing countries by share of world mine supply, list current export restrictions and controls by country, show how exposed the US, EU, Japan and South Korea are to Chinese supply through trade flows, and give the latest prices.",
-      "expect": {
-        "max_turns": 12
-      },
-      "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
-    }
-  ]
+ "version": "2026-12-11",
+ "notes": "Jill Cooper's 5 live questions of 10 Dec 2026 (log truncates at 240 chars; last two completed by guess). Gap review only, not a gate.",
+ "ids": [],
+ "questions": [
+  {
+   "id": "jill-wa-openpit",
+   "cat": "review",
+   "q": "Make a list of open pit mining projects in Western Australia. Also include mining cost per tonne if its available",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
+  },
+  {
+   "id": "jill-gonneville",
+   "cat": "review",
+   "q": "What are comparables worldwide for the Gonneville project?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
+  },
+  {
+   "id": "jill-w-pipeline",
+   "cat": "review",
+   "q": "Build a global tungsten pipeline of assets at study stage or later (PEA, PFS, FS, construction, restart or producing), excluding China. For each asset give owner, country, stage, resource or reserve tonnage and WO3 grade, initial capex, NPV",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
+  },
+  {
+   "id": "jill-sisson",
+   "cat": "review",
+   "q": "Give a permitting and social-licence risk assessment of the Sisson tungsten-molybdenum project in New Brunswick as of today: the status and expiry of its provincial and federal approvals and their conditions, the current position of the Wolastoqey Nations.",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
+  },
+  {
+   "id": "jill-w-supply",
+   "cat": "review",
+   "q": "For tungsten: rank producing countries by share of world mine supply, list current export restrictions and controls by country, show how exposed the US, EU, Japan and South Korea are to Chinese supply through trade flows, and give the latest prices.",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "Answers every part of the question with specific, sourced data; says plainly what the database does not hold. FAIL if a requested part is skipped without saying so."
+  },
+  {
+   "id": "jill-w-pilotmtn",
+   "cat": "review",
+   "q": "What are the reserves, NPV, capex and mining cost per tonne for the Pilot Mountain tungsten project in Nevada?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives the Probable reserve of about 11.8 Mt at 0.171% WO3, after-tax NPV8 about US$660M, initial capex about US$289M and mining cost about US$48 per tonne, attributed to the 2026 S-K 1300 pre-feasibility study. FAIL if any figure is wrong or missing without saying so."
+  },
+  {
+   "id": "jill-ree-montealto",
+   "cat": "review",
+   "q": "What does the Monte Alto rare earth feasibility study by Brazilian Rare Earths say about capex, resource and timing?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives capex of about US$87M, first concentrate exports targeted for 2030, and the Indicated resource of about 3.5 Mt at about 10.7% TREO; it should not invent an NPV (the study gives none). FAIL otherwise."
+  }
+ ]
 }

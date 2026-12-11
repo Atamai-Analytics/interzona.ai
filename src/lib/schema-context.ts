@@ -842,8 +842,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 588 structured facts: 39 for the Sarfartoq Initial Assessment, 463 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects and 19 rare-earth projects (list in the schema summary), and 86 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 589 structured facts: 39 for the Sarfartoq Initial Assessment, 463 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects and 19 rare-earth projects (list in the schema summary), and 87 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2361,7 +2361,7 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Panasqueira) have documents and resource rows but no fs_ facts; Mactung (Fireweed, project 3529) has a resource only - its
   feasibility study is due 2027. fs_mining_cost = mining cost per tonne (unit says per tonne ore, milled or moved) and fs_opex_per_t = site operating
   cost per tonne; they exist only where a study states them - never derive one.
-  RARE EARTHS (Monte Alto doc 735 + documents 746-765, loaded 11 Dec 2026; primary company studies, each with a full_report_reference):
+  RARE EARTHS (Monte Alto doc 735 + documents 746-766, loaded 11 Dec 2026; primary company studies, each with a full_report_reference):
   Halleck Creek / Cowboy State (3635, American Rare Earths, Wyoming, PFS Nov 2026, US$, S-K 1300 resource + JORC Probable reserve in ppm
   PREO = payable REO), Goschen (735, VHM, DFS refresh Sep 2026, A$, pre-tax only), Colossus (3636, Viridis, DFS Aug 2026, US$, SPOT-price case
   - Western-floor case in the text), Elk Creek (35, NioCorp, FS 2026, US$, Nb-Sc-Ti-REE: REE are by-products; resource and reserve tonnage
@@ -2374,7 +2374,8 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Tardiff (3540, Vital Metals, scoping Jul 2025, US$), Tanbreez (3638, Critical Metals, Agricola PEA Mar 2025, US$, NPV only as a
   12.5-15% range - fs_npv_pretax / fs_npv_posttax), Kangankunde (3639, Lindian, Stage 1 FS Jul 2024, US$), Makuutu (3640, Ionic Rare
   Earths, Stage 1 DFS Mar 2023, US$), Phalaborwa (3642, Rainbow, PFS Dec 2026, US$, phosphogypsum stacks; reserve 30.2 Mt at 0.435%
-  TREO), Araxa (3641, St George Mining, resource only Aug 2026) and Monte Alto (3615, Brazilian Rare Earths, 2-year concentrate-export
+  TREO), Araxa (3641, St George Mining, resource only Aug 2026), Bear Lodge (3644, Rare Element Resources, S-K 1300 resource only,
+  effective 31 Dec 2023, Bull Hill, 4.08% TREO M+I; no economic study) and Monte Alto (3615, Brazilian Rare Earths, 2-year concentrate-export
   Stage 1 FS Dec 2026: capex, payback and price facts but NO NPV/IRR, no Ore Reserve; occurrence point is a town centre). Goschen rows are
   % THM (heavy mineral) per area plus one project-total REE row (% TREO+Y2O3). Halleck Creek (1423465) and Makuutu (1423466) occurrence
   points are REGIONAL approximations. Rare-earth fs_price_assumption units differ (US$/kg NdPr oxide vs basket US$/kg TREO) - always

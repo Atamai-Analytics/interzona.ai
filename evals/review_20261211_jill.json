@@ -101,6 +101,42 @@
     "max_turns": 12
    },
    "judge": "PASS only if it says China's antimony (unwrought metal, HS 811010) exports fell about 92% in 2025 with none reported to the United States, names Thailand and India as the main US suppliers, and credits UN Comtrade (Interzona analysis) for the 2025 figures. FAIL if it says no 2025 data exists or invents 2025 rows from the BACI table."
+  },
+  {
+   "id": "jill-cu-rekodiq",
+   "cat": "review",
+   "q": "What does the Reko Diq feasibility study say about NPV, IRR and capex?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives an after-tax NPV of about US$13.0 billion at 8%, an after-tax IRR of about 21%, and initial capex of about US$5.6 billion, naming Barrick's 2024 feasibility study / NI 43-101 report. FAIL if it says no study is loaded or gives figures without the discount rate."
+  },
+  {
+   "id": "jill-cu-florence",
+   "cat": "review",
+   "q": "How big are the mineral reserves at Florence Copper in Arizona?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it reports Proven about 258 and Probable about 63 (total about 321) MILLION SHORT TONS at about 0.35-0.40% copper (or a correctly converted metric figure, about 291 Mt, with the conversion stated), with about 2.3 billion lb contained copper, citing Taseko's 2023 technical report. FAIL if it labels short tons as metric tonnes without converting, or adds resources to reserves."
+  },
+  {
+   "id": "jill-cu-compare-npv",
+   "cat": "review",
+   "q": "Which has the better economics, Caravel in Western Australia or Kharmagtai in Mongolia?",
+   "expect": {
+    "max_turns": 14
+   },
+   "judge": "PASS only if it gives Caravel's NPV as about A$1.77 billion at 7% (IRR about 14%, capex about A$2.8 billion) and Kharmagtai's as about US$930 million at 8% (IRR about 21%, capex about US$890 million), AND says the NPVs are at different discount rates and in different currencies (keeping them separate, or converting with a stated exchange rate), so they are not directly comparable. FAIL if it compares the two NPVs as if in the same currency without a stated conversion."
+  },
+  {
+   "id": "jill-cu-losazules",
+   "cat": "review",
+   "q": "What are the copper reserves and resources at Los Azules?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives the reserve as about 1,023 Mt (Proven about 230 Mt at 0.68% Cu plus Probable about 793 Mt at 0.39% Cu, about 10.2 billion lb contained Cu) from McEwen's 2025 feasibility study, and says the Mineral Resources are reported EXCLUSIVE of (in addition to) the reserves. FAIL if it adds tonnage across different commodities or says resources include the reserves."
   }
  ]
 }

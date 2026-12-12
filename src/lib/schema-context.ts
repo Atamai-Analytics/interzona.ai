@@ -803,6 +803,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   since NOT deducted - say so), Barruecopardo (354259) and Mt Carbine (1096100; 30 Jun 2026; several Mt Carbine rows are the LOW-GRADE
   STOCKPILE, read the note, and Barruecopardo stockpile reserves are only in the note) Sangdong (322557; NI 43-101, 28 Feb 2025), Pilot Mountain (337056; S-K 1300 PFS, Desert Scheelite AND Garnet
   deposits as separate resource rows, reserve 15 Jun 2026) and Mactung (1269829; 2023 NI 43-101 resource only, open pit + underground).
+  COPPER (created_by 'claude_report_summaries_copper_20261212', source_document_id 769-797, 643 rows, one row per commodity for the
+  same tonnage - Cu, Au, Ag, Mo, Zn, Pb, Co): 24 projects listed with their units in the schema summary (COPPER paragraph).
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -842,8 +844,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 589 structured facts: 39 for the Sarfartoq Initial Assessment, 463 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects and 19 rare-earth projects (list in the schema summary), and 87 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 966 structured facts: 39 for the Sarfartoq Initial Assessment, 811 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects and 24 copper projects (list in the schema summary), and 116 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2381,6 +2383,26 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   points are REGIONAL approximations. Rare-earth fs_price_assumption units differ (US$/kg NdPr oxide vs basket US$/kg TREO) - always
   quote the unit; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or
   sibling occurrences: quote the newest effective date, and say which study a figure comes from.
+  COPPER (documents 769-797, loaded 12 Dec 2026; primary company studies, each with a full_report_reference; created_by
+  'claude_report_summaries_copper_20261212'): Vicuña (3669, Lundin/BHP, Josemaría + Filo del Sol, PEA Feb 2026, US$, resource only - no reserve),
+  Los Azules (3670, McEwen, FS 2025, US$, heap leach; resource rows EXCLUSIVE of reserves, contained Cu in Blb/Mlb), Taca Taca (3671, First
+  Quantum, Dec 2025 technical report, US$), Santo Domingo (3675, Capstone, FS 2024, US$), Vizcachitas (3676, Los Andes, PFS 2023, US$), Costa
+  Fuego (3673, Hot Chili, PFS Mar 2025, US$; Productora, Alice, San Antonio and Cortadera are separate deposit rows), Marimaca (3672, DFS
+  news release Aug 2025, US$, oxide SX-EW), Pebble (3679, Northern Dynasty, PEA 2023, US$, recoverable not contained metal), KSM (3507,
+  Seabridge, PFS 2022, US$; base NPV at 5%), Cascabel / Alpala (3677, SolGold, PFS 2024, US$; costs are TOTAL cash cost, not C1), Warintza
+  (3678, Solaris, PFS Nov 2025, US$), Reko Diq (3680, Barrick, FS 2024, US$; contained Cu in Mt; concentrate output, not annual Cu), Copper
+  World (3681, Hudbay, DFS Sep 2026, US$; METRIC tonnes), Florence (3682, Taseko, ISCR, 2023 report, US$; tonnage in M SHORT TONS - now
+  producing), Santa Cruz (3683, Ivanhoe Electric, S-K 1300 PFS Sep 2026, US$), Eva Copper (3692, Harmony, S-K 1300 FS 2026, A$; base case
+  is 'Harmony Mid' NPV A$361M, the reserve-price case is lower), Kharmagtai (3684, Xanadu/Zijin, Mongolia, PFS Oct 2024, US$), Caravel
+  (3685, DFS Nov 2026, A$, NPV at 7%), Hillside (3686, Rex, OFS Dec 2022, A$, NPV at ~5%), Kalkaroo (3674, Havilah, PFS 2019 economics,
+  resource/reserve from the Mar 2025 clarification, A$, base rate 7.5% stored as fs_npv_posttax), Havieron (3687, Greatland, FS Dec
+  2025, A$ BILLIONS - A$B, gold-copper: primary commodity gold; some Greatland reserve rows are TELFER, occurrence 796993), Winu (3688,
+  Rio Tinto, resource Feb 2025, no study), Motheo (3689, Sandfire, PRODUCER, Aug 2026 statement), Nifty (3690, Cyprium, PFS Nov 2024,
+  A$) and Whim Creek (3691, Anax, DFS update Feb 2026, A$; Cu, Zn, Pb, Au, Ag rows for copper-dominant AND zinc-dominant domains - read the
+  note, never add them). Rows are ONE PER COMMODITY (Cu, Au, Ag, Mo, Zn, Pb, Co) for the same tonnage: never add tonnage across
+  commodity rows. Copper-equivalent grades, soluble/acid-soluble copper and cut-offs are only in comments. Units are as each report states
+  (kt, Mlb, Blb or Mt Cu; koz or Moz Au): always quote contained_metal_unit and convert only with the stated factor (1 t = 2,204.62 lb).
+  Kamoa-Kakula (doc 576) and Neves-Corvo (doc 389) were loaded earlier; Cactus has no study in the library.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

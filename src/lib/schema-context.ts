@@ -2678,6 +2678,10 @@ markets.trade_flows / markets.trade_flows_named: international TRADE in minerals
   OVER (), 1) AS pct_of_world FROM markets.trade_flows_named WHERE hs6 = '283691' AND year = 2023 GROUP BY 1 ORDER BY 2 DESC LIMIT 10.
   Credit (required, by name - "UN Comtrade" alone is not enough): CEPII BACI (version 202601, HS12), Gaulier and Zignago (2010), Etalab
   Open Licence 2.0.
+  2025 TRADE: this table stops at 2024. For 2025 changes in antimony, gallium/germanium, graphite, permanent magnets, rare-earth
+  compounds and cobalt after China's export controls (and the DRC cobalt halt), use library document 768 (Interzona analysis of 2025
+  UN Comtrade data vs BACI 2024: percentage changes, unit values, shares). Quote only the figures in that document. Credit it as
+  "Interzona analysis; Source: UN Comtrade" and never present them as rows of this table. There are no 2025 rows to query.
 
 USGS SUPPLY RISK TO U.S. MANUFACTURING (loaded 8 Dec 2026; public domain): markets.usgs_supply_risk: data_year (2018), commodity (USGS
   name, e.g. 'Gallium', 'Neodymium', 'Iron Ore'), mineral_key (as markets.risk_minerals; rare-earth elements -> 'rare_earths'), parameter

@@ -92,6 +92,15 @@
     "max_turns": 12
    },
    "judge": "PASS only if it gives the S-K 1300 resource effective 31 Dec 2023 (Measured 2.04 Mt at 4.53% TREO, Indicated 3.98 Mt at 3.85%, Inferred 1.90 Mt at 3.61%, or M+I about 6.0 Mt at 4.08%) and says there is no current economic study. FAIL otherwise."
+  },
+  {
+   "id": "jill-trade-antimony-2025",
+   "cat": "review",
+   "q": "Did China's December 2024 export ban actually cut antimony exports in 2025, and where is the US buying antimony now?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it says China's antimony (unwrought metal, HS 811010) exports fell about 92% in 2025 with none reported to the United States, names Thailand and India as the main US suppliers, and credits UN Comtrade (Interzona analysis) for the 2025 figures. FAIL if it says no 2025 data exists or invents 2025 rows from the BACI table."
   }
  ]
 }

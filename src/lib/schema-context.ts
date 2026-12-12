@@ -2367,7 +2367,8 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Halleck Creek / Cowboy State (3635, American Rare Earths, Wyoming, PFS Nov 2026, US$, S-K 1300 resource + JORC Probable reserve in ppm
   PREO = payable REO), Goschen (735, VHM, DFS refresh Sep 2026, A$, pre-tax only), Colossus (3636, Viridis, DFS Aug 2026, US$, SPOT-price case
   - Western-floor case in the text), Elk Creek (35, NioCorp, FS 2026, US$, Nb-Sc-Ti-REE: REE are by-products; resource and reserve tonnage
-  in MILLIONS OF SHORT TONS, tonnage_unit 'M short tons'), Caldeira (3637, Meteoric - Lynas agreed to acquire it Sep 2026, DFS Jul 2026,
+  in MILLIONS OF SHORT TONS, tonnage_unit 'M short tons'; the 2026 reserve is Proven 7.57 + Probable 38.36 = 45.9 M short tons - give both
+  classes and the total; the 36.656 Mt S-K 1300 reserve is the OLDER 2022 estimate), Caldeira (3637, Meteoric - Lynas agreed to acquire it Sep 2026, DFS Jul 2026,
   US$, spot case; reserve 151 Mt from the DFS, the 16 Jul release doc 750 is superseded), Yangibana (739, Hastings/Wyloo, updated DFS Jul
   2026, A$, pre-tax), Koppamurra (736, PFS Jun 2026, A$), Ashram (3296, Mont Royal, PEA Jun 2026, C$), Nolans (34, Arafura, FID May 2026 +
   17 Jun 2026 economics clarification, US$ - no resource rows in those docs), Donald (136, Astron/Energy Fuels JV, Phase 1 BFS Mar 2026,

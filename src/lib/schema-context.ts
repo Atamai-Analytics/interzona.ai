@@ -2470,12 +2470,6 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Mineral Commodities PFS 2020; Skaland since sold), Volt's Tuscaloosa refinery (3813, scoping study Jun 2025, industrial flake purification, not
   battery anode). Resource/reserve only: Balama (26, Syrah, Mar 2023 statement, still current per Syrah), Lac-des-Iles (3331, Northern Graphite,
   2024 report, no reserve) and Mt Dromedary (3814, Lithium Energy). Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
-  COMPANY DISTRESS / STATUS questions (companies 'in trouble', in administration, receivership, delisted, suspended, on care and maintenance):
-  FIRST run_sql on the stored status before any web search - core.companies.name and core.projects.name/description ~* '(administration|
-  receivership|delisted|liquidation|suspended|care and maintenance)' plus core.projects.status = 'CARE_AND_MAINTENANCE'. As of 13 Dec 2026 this finds:
-  Walkabout Resources (Lindi Jumbo graphite, IN RECEIVERSHIP since Nov 2024), Magnis Energy (Nachu graphite, DELISTED Jan 2026), Horizonte Minerals
-  (Araguaia + Vermelho nickel, IN ADMINISTRATION since May 2024), West Musgrave (BHP, construction SUSPENDED). Name every match that fits the
-  question, then add web-search findings, labelled as such.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,
@@ -2512,6 +2506,12 @@ Always answer honestly about data gaps rather than implying full global coverage
 document result, name the source document.
 `,
   financials: `
+  COMPANY DISTRESS / STATUS questions (companies 'in trouble', in administration, receivership, delisted, suspended, on care and maintenance):
+  FIRST run_sql on the stored status before any web search - core.companies.name and core.projects.name/description ~* '(administration|
+  receivership|delisted|liquidation|suspended|care and maintenance)' plus core.projects.status = 'CARE_AND_MAINTENANCE'. As of 13 Dec 2026 this finds:
+  Walkabout Resources (Lindi Jumbo graphite, IN RECEIVERSHIP since Nov 2024), Magnis Energy (Nachu graphite, DELISTED Jan 2026), Horizonte Minerals
+  (Araguaia + Vermelho nickel, IN ADMINISTRATION since May 2024), West Musgrave (BHP, construction SUSPENDED). Name every match that fits the
+  question, then add web-search findings, labelled as such.
 DATA COVERAGE CAVEATS for company financial statements — mention these when relevant:
 STATEMENT ITEMS (table financials.statement_items; company_financials returns them): depreciation_amortisation, finance_costs,
 income_tax_expense, profit_before_tax and weighted_avg_shares_basic taken from the annual reports with their page, plus EBITDA (the company's own Underlying/Adjusted EBITDA where stored: South32 FY2016-26 except FY2024, Kazatomprom 2017-2025; otherwise derived
@@ -2885,9 +2885,9 @@ const TOPIC_PATTERNS: Record<TopicId, RegExp> = {
   geochemistry_scripts:
     /spider|ree pattern|lambda|\btas\b|alteration|box plot|pearce|tectonic|lineament|rose diagram|structural|fault|\bclr\b|correlat|compositional|plot|diagram|chart|normali[sz]|discriminat|analy[sz]e|classif|halley|immobile|fractionat|magmatic|hydrothermal|v\/sc|sr\/y|k\/al|na\/al|ta\/nb|hf.{0,12}zr|scandium|porphyry|ternary|swir/i,
   documents:
-    /document|report|literature|policy|paper|study|filing|presentation|\bsays?\b|according|\biea\b|\bbgs\b|\birena\b|supply chain|technolog|feasib|\bpea\b|prefeasib|factbook|10-k|annual report|investor|newsletter|inventory|sdsg|prospectus|austrade|investment-ready|offtake|bolivia|tungsten|wolfram|deep[- ]sea|seabed|nodule|\bisa\b|moratori|artisanal|\basm\b|parliament|committee|mining code|mining law|legislat|royalt|what do(es)? (the|our)/i,
+    /document|report|literature|policy|paper|stud(?:y|ies)|filing|presentation|\bsays?\b|according|\biea\b|\bbgs\b|\birena\b|supply chain|technolog|feasib|\bpea\b|prefeasib|factbook|10-k|annual report|investor|newsletter|inventory|sdsg|prospectus|austrade|investment-ready|offtake|bolivia|tungsten|wolfram|deep[- ]sea|seabed|nodule|\bisa\b|moratori|artisanal|\basm\b|parliament|committee|mining code|mining law|legislat|royalt|what do(es)? (the|our)/i,
   financials:
-    /financ|revenue|income|profit|margin|who owns|owner(?:ship)?|stake|interest in|joint venture|\bjv\b|which (?:projects|assets|mines)|primary commodity|peer group|sector|produc(?:tion|ed)|sales volume|volumes?|realis|realiz|unit cost|cash cost|aisc|output|\bdebt\b|cash ?flow|balance sheet|ebitda|\beps\b|capex|equity|assets|liabilit|compan|earnings|dividend|\bpeers?\b|\broe\b|\broa\b|turnover|sales|loss|impairment|albemarle|lynas|iluka|sqm|glencore|umicore|cameco|syrah|neo perf|mp materials|energy fuels|south32|rio tinto|sibanye|impala|kazatomprom|northern rare earth|pilbara|\bpls\b|liontown|arafura|paladin|amaroq/i,
+    /financ|distress|in trouble|troubled|administration|receivership|insolven|bankrupt|delist|liquidat|going concern|revenue|income|profit|margin|who owns|owner(?:ship)?|stake|interest in|joint venture|\bjv\b|which (?:projects|assets|mines)|primary commodity|peer group|sector|produc(?:tion|ed)|sales volume|volumes?|realis|realiz|unit cost|cash cost|aisc|output|\bdebt\b|cash ?flow|balance sheet|ebitda|\beps\b|capex|equity|assets|liabilit|compan|earnings|dividend|\bpeers?\b|\broe\b|\broa\b|turnover|sales|loss|impairment|albemarle|lynas|iluka|sqm|glencore|umicore|cameco|syrah|neo perf|mp materials|energy fuels|south32|rio tinto|sibanye|impala|kazatomprom|northern rare earth|pilbara|\bpls\b|liontown|arafura|paladin|amaroq/i,
   markets:
     /\biea\b|\bdemand\b|scenario|\b20[345]0\b|\bprice|pricing|spot|\$ ?\/|usd per|per (tonne|ton|pound|ounce|kg|kilogram)|exchange rate|\bfx\b|currenc|\busd\b|\baud\b|\bcad\b|\beur\b|\bgbp\b|\bzar\b|\bcny\b|\bkzt\b|dollar|convert|world bank|\bimf\b|pink sheet|\bexports?\b[^.?!]{0,40}\b(ban|restrict|tax|dut|quota|control|licen|prohibit|polic|measure)|\b(ban|bans|banned|restrict\w*|quota|duty|duties|prohibit\w*|control\w*)\b[^.?!]{0,40}\bexports?\b|trade restrict|embargo|\boecd\b|\bimport(s|ed|er|ers|ing)?\b|\bexport(s|ed|er|ers|ing)?\b|trade flow|\btrade\b|shipment|who (buys|supplies|sells)|\bbaci\b|comtrade|import relian|import dependen|self-suffic|recycling (input )?rate|eol-rir|\brmis\b|\bjrc\b|(eu|europe\w*|european union)('s)? (sourc|supplier|suppl|import|depend|relian|recycl)|where does (the )?(eu|europe) |end[- ]uses?\b|main uses|\beiti\b|royalt|payments? to (the )?(government|state)|government revenue|tax(es)? paid|paid (in )?tax|fiscal (regime|revenue|take)|extractive (sector|industr)|transparency/i,
   project_economics:

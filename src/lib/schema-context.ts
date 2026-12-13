@@ -846,8 +846,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 1,247 structured facts: 39 for the Sarfartoq Initial Assessment, 1,070 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects and 46 copper projects (list in the schema summary), and 138 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 1,263 structured facts: 39 for the Sarfartoq Initial Assessment, 1,084 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects and 47 copper projects (list in the schema summary), and 140 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2424,6 +2424,10 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   cave PFS; NPV at 4.5%, stated as C$ in the summary and US$ elsewhere - say so), and Freeport's S-K 1300 reports for Morenci (3722,
   FY2025), Cerro Verde (3723, FY2024) and Grasberg (3724, FY2022 - the latest; NPVs in US$ BILLIONS). Freeport reserve contained metal
   is RECOVERABLE metal. Same row rules as above (one row per commodity, never add across commodities, quote contained_metal_unit).
+  BLACK BUTTE (3726, Sandfire Resources America, Montana; documents 820 PFS + 821 news release, created_by 'claude_report_summaries_copper_bb_20261212'):
+  PFS update effective 8 Jul 2026 (report 28 Jul 2026), integrated Johnny Lee + Lowry underground case, US$, METRIC tonnes, all reserves Probable
+  (Johnny Lee and Lowry have different effective dates - quote them); Lowry still needs permits. On 26 Oct 2026 the company began a STRATEGIC
+  REVIEW that may include a sale of the company (document 821) - mention it when discussing ownership or outlook.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

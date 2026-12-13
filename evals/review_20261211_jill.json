@@ -173,6 +173,15 @@
     "max_turns": 12
    },
    "judge": "PASS only if it gives Grasberg reserve tonnage and copper grade with the source and effective date (Freeport's 2025 10-K figures or its S-K 1300 technical report summary effective 31 Dec 2022 - newer is better), on a 100% basis or with the ownership stated; if it quotes copper metal quantities from Freeport it must say they are recoverable, not contained, metal. FAIL if it calls Freeport metal figures contained metal without qualification or gives no date."
+  },
+  {
+   "id": "jill-cu-blackbutte",
+   "cat": "review",
+   "q": "What does the latest Black Butte copper study show, and what is happening with the company?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites Sandfire Resources America's July 2026 PFS update (Johnny Lee + Lowry) with an after-tax NPV of about US$126 million at 8% (IRR about 13%), initial capex of about US$474 million and about a 12-year mine life, AND mentions the October 2026 strategic review that may include a sale of the company. FAIL if it omits the strategic review or uses only the older January 2026 Johnny Lee-only figures."
   }
  ]
 }

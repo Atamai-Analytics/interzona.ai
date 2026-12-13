@@ -807,7 +807,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   same tonnage - Cu, Au, Ag, Mo, Zn, Pb, Co): 24 projects listed with their units in the schema summary (COPPER paragraph). COPPER ROUND 2
   (created_by 'claude_report_summaries_copper2_20261212', source_document_id 798-819, 658 rows incl. Ni/Pt/Pd for NorthMet): 22 more projects
   and producing mines - see the COPPER ROUND 2 paragraph for units (several in M SHORT TONS; Freeport contained = recoverable). NICKEL + COBALT (created_by
-  'claude_report_summaries_nico_20261213', source_document_id 822-850, 753 rows): 25 projects - see the NICKEL + COBALT paragraph.
+  'claude_report_summaries_nico_20261213', source_document_id 822-850, 753 rows): 25 projects - see the NICKEL + COBALT paragraph. GRAPHITE (created_by
+  'claude_report_summaries_graphite_20261213', source_document_id 851-884, 161 rows, % TGC): 31 projects/plants - see the GRAPHITE paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -847,8 +848,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 1,579 structured facts: 39 for the Sarfartoq Initial Assessment, 1,371 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects and 19 nickel/cobalt projects (list in the schema summary), and 169 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 1,991 structured facts: 39 for the Sarfartoq Initial Assessment, 1,749 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects and 28 graphite projects/plants (list in the schema summary), and 203 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2447,6 +2448,28 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   life to 2030), Ravensthorpe (3761, First Quantum, 2022 report; on care and maintenance), Nova-Bollinger (3769, IGO FY26 statement, mining
   ending late 2026), Hengjaya (3770, Nickel Industries 80%, Feb 2026 resource update, 100% basis, limonite/saprolite split), Reid (3762) and
   Mann (3763, 80/20 with Noble) of Canada Nickel, Ferguson Lake (3545) and Iron Creek (3756, cobalt) - resource only, no economics.
+  GRAPHITE (documents 851-884, loaded 13 Dec 2026, created_by 'claude_report_summaries_graphite_20261213', 161 rows, commodity 994 Graphite, grade_unit
+  '% TGC' - comments say when the report uses Cg/graphitic carbon; contained graphite as stated (t, kt or Mt; 'k sh tons' for short-ton reports Coosa
+  and Kilbourne); each document has a full_report_reference). Mine studies: Graphite Creek (3793, Graphite One, FS Apr 2025, INTEGRATED mine + Ohio
+  anode plant - NPV8 US$5.0bn, capex US$4.9bn, price is a weighted anode-product price not a concentrate basket), Molo (3794, NextSource, FS update
+  2026, producing), Kilbourne (3795, Titan Mining, PEA in the Dec 2025 Empire State Mines report, NPV at 7%; zinc rows of that report sit on the
+  Empire State zinc mine), Albany (3377, Zentek, PEA Sep 2026, NPV at 5%, priced as purified 4N-5N graphite), Coosa (3796, Westwater, S-K 1300
+  initial assessment 2023, short tons; Kellyton plant DFS not public), Miller (3310, Canada Carbon, PEA 2016, graphite + marble), Santa Cruz (3797,
+  South Star, PFS 2020), Bissett Creek (3365, Northern Graphite, expansion PEA 2013), Okanjande (3798, Northern Graphite, PEA Jul 2023), Epanko (3799,
+  EcoGraf, updated BFS Feb 2026 - NPVs GEARED (39% debt) and NOMINAL while costs are real 2025), Kasiya (3800, Sovereign, DFS Apr 2026 - RUTILE-led
+  with graphite co-product; the DFS reports PRE-TAX results, the post-tax NPV8 US$1,196M is only in JORC Table 1 and called conceptual), Chilalo
+  (3801, Evolution, DFS update 2023; 16% free-carried government interest), Mahenge (3802, Black Rock, FEED/eDFS update Oct 2022; NPV at 10%; 2019
+  eDFS is document 882), Ancuabe (3803, Triton, DFS Dec 2017 - headline NPV is PRE-TAX US$298M, no post-tax NPV; Jul 2023 update changes only capex
+  and plant size), Nachu (3804, Magnis - DELISTED Jan 2026), Bunyu (3805, Volt, Stage 1 FS update 2023), Lindi Jumbo (3806, Walkabout - IN RECEIVERSHIP
+  since Nov 2024, updated DFS 2019), Montepuez (3807, Battery Minerals, 2017 DFS + spherical graphite PFS, PRE-TAX), Siviour (3808, Renascor,
+  integrated mine + anode study Aug 2023, A$, NPV at 10%; reserves from the Aug 2023 reserve release, document 884), McIntosh (719, GCM 80%, PFS
+  Jun 2025, A$; figures differ between pages), Kookaburra Gully (3809, Lincoln, PFS Oct/Nov 2024, PRE-TAX only), Uley 2 (720, Quantum Graphite,
+  DFS financial update Dec 2023 - tax basis of NPV/IRR NOT STATED), Munglinup (3810, Mineral Commodities, DFS Jan 2020), Springdale-Collie (3811,
+  International Graphite, SCOPING study Jan 2024, uncoated-product case, mine and plant capex stated separately), Vittangi (294, Talga, DFS Jul 2021,
+  pre-tax only). Anode/refinery plants (no resource rows): Vidalia (27, Syrah, DFS Apr 2023, middle price case), Mo i Rana anode plant (3812,
+  Mineral Commodities PFS 2020; Skaland since sold), Volt's Tuscaloosa refinery (3813, scoping study Jun 2025, industrial flake purification, not
+  battery anode). Resource/reserve only: Balama (26, Syrah, Mar 2023 statement, still current per Syrah), Lac-des-Iles (3331, Northern Graphite,
+  2024 report, no reserve) and Mt Dromedary (3814, Lithium Energy). Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

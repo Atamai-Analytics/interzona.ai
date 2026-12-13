@@ -218,6 +218,42 @@
     "max_turns": 12
    },
    "judge": "PASS only if it cites the 2022 OZ Minerals feasibility study (post-tax NPV about A$1.5 billion or more, IRR about 15%, capex about A$1.6-1.7 billion) AND says BHP has suspended or paused the project. FAIL if it says the project is under construction or operating."
+  },
+  {
+   "id": "jill-gr-graphitecreek",
+   "cat": "review",
+   "q": "What does Graphite One's Graphite Creek feasibility study show?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites the April 2025 NI 43-101 feasibility study for the INTEGRATED Graphite Creek mine + Ohio anode plant with an after-tax NPV8 of about US$5.0 billion and initial capex of about US$4.9 billion (IRR about 27% if given). FAIL if it presents these as mine-only figures or gives materially different NPV/capex."
+  },
+  {
+   "id": "jill-gr-epanko",
+   "cat": "review",
+   "q": "What are the latest economics for EcoGraf's Epanko graphite project?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it uses the February 2026 updated BFS (post-tax NPV10 about US$350 million and/or pre-tax NPV about US$516 million, capex about US$181 million) and mentions a caveat that the NPVs are geared/nominal or that costs are in real terms. FAIL if it uses older Epanko figures as the latest."
+  },
+  {
+   "id": "jill-gr-africa-status",
+   "cat": "review",
+   "q": "Which East African graphite projects have studies but companies in trouble?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it names Lindi Jumbo (Walkabout Resources, in receivership/administration) and Nachu (Magnis Energy, delisted). Mentioning others is fine. FAIL if neither is identified."
+  },
+  {
+   "id": "jill-gr-kasiya",
+   "cat": "review",
+   "q": "What does Sovereign Metals' Kasiya DFS say about economics and graphite?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites the April 2026 Kasiya DFS as rutile-led with graphite as a co-product, gives the pre-tax NPV8 of about US$2.2 billion and capex of about US$727 million, and does not present the US$1,196M post-tax figure as a firm DFS headline without a caveat. FAIL otherwise."
   }
  ]
 }

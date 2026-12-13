@@ -810,6 +810,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   'claude_report_summaries_nico_20261213', source_document_id 822-850, 753 rows): 25 projects - see the NICKEL + COBALT paragraph. GRAPHITE (created_by
   'claude_report_summaries_graphite_20261213', source_document_id 851-884, 161 rows, % TGC): 31 projects/plants - see the GRAPHITE paragraph. LITHIUM (created_by
   'claude_report_summaries_lithium_20261213', source_document_id 885-927, 276 rows): 40 projects/plants - see the LITHIUM paragraph.
+  PGM (created_by 'claude_report_summaries_pgm_20261213', source_document_id 928-946, 233 rows, g/t 4E/6E/3E/2E - name the basket): 18 mines/projects -
+  see the PLATINUM-GROUP METALS paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -849,8 +851,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 2,538 structured facts: 39 for the Sarfartoq Initial Assessment, 2,253 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants and 40 lithium projects/plants (list in the schema summary), and 246 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 2,812 structured facts: 39 for the Sarfartoq Initial Assessment, 2,508 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants and 18 PGM mines/projects (list in the schema summary), and 265 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2504,6 +2506,31 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Critical Metals ex-European Lithium, DFS 2023, NPV at 6%), San Jose (3864, Infinity, Spain, updated SCOPING 2023, permitting contested), Guben
   converter (270, Rock Tech, FEL3 engineering study summary May 2023, EUR). Lithium studies loaded EARLIER: Cinovec, Keliber, Barroso, Zinnwald,
   Zero Carbon Lithium, CV5, Moblan, Whabouchi, James Bay, NAL, Georgia Lake, PAK, Rose (plus SQM/Atacama, Mt Holland and Thacker Pass filing summaries).
+  PLATINUM-GROUP METALS (documents 928-946, loaded 13 Dec 2026, created_by 'claude_report_summaries_pgm_20261213', 233 rows; commodity 1126 PGE
+  with grade_unit 'g/t 4E' / 'g/t 6E' / 'g/t 3E' / 'g/t 2E' and contained 'Moz 4E' / 'koz 4E' etc. - ALWAYS name the basket: 4E = Pt+Pd+Rh+Au,
+  6E = Pt+Pd+Rh+Ru+Ir+Au, 3E = Pt+Pd+Au, 2E = Pt+Pd (Stillwater/East Boulder, Thunder Bay North) - never add or compare grades across baskets;
+  reports without a basket (River Valley, Nickel Shaw, Crean Hill, Samapleu-Grata) have separate Pd (1119) and Pt (1120) rows; Ni/Cu/Co rows only for
+  the Ni-Cu-PGM projects (Platreef, Gonneville, Thunder Bay North, River Valley, Nickel Shaw, Crean Hill, Samapleu-Grata); other metal grades are in
+  the comment; chrome rows (1110, % Cr2O3) for PPM, Tharisa and Bengwenyama; resources inclusive of reserves unless the comment says otherwise;
+  South African figures are 100% basis (attributable share in the comment); each document has a full_report_reference). South African NPVs are in
+  ZAR M; the Sibanye-Stillwater S-K 1300 reports discount at ~15.7% real (fs_npv_posttax, rate in the text) - these are operating-mine valuations.
+  SOUTH AFRICA: Platreef (3882, Ivanhoe, PRODUCING Phase 1; IDP25 NI 43-101 928 + results release 946: Phase 2 FS after-tax NPV8 US$1,393M, IRR 19.8%,
+  capex US$1,243M, 432 koz 4E/yr - the Phase 3 PEA figures (NPV8 US$3,195M, 927 koz/yr) carry '(Phase 3 PEA)' in the fact text: never mix the
+  two), Waterberg (3883, Platinum Group Metals Ltd, DFS update Oct 2024, NPV8 US$569M / R11.6bn, IRR 14.2%), Marikana (3884) and Rustenburg incl.
+  former Kroondal (3885) (Sibanye-Stillwater S-K 1300, Dec 2025), PPM-Sedibelo-Magazynskraal (3887, Sedibelo Resources, PFS-level S-K 1300 of 2021
+  - mining was SUSPENDED in Dec 2023 (company news, not in the report)), Bokoni (3888, African Rainbow Minerals, DFS Jul 2026 - SUMMARY ONLY, a
+  4-page JSE announcement: NPV R5.9bn nominal, IRR 28%, restart approved), Tharisa underground (3889, Tharisa, DFS results PRESENTATION Oct 2025:
+  IRR >25%, the US$985M NPV10 on the slides is for the WHOLE mine at spot prices), Bengwenyama (3890, Southern Palladium, updated PFS Oct 2026, NPV8
+  US$1.96bn, peak funding US$329M; position approximate), Volspruit (3892, Sylvania, SCOPING-level CPR Aug 2024 - the posted copy is marked DRAFT),
+  Bakubung (3893, Wesizwe, SAMREC CPR 2021 with a valuation, NPV8 R19.1bn). ZIMBABWE: Karo (3891, Tharisa, CPR Apr 2025 on the FS: company
+  model NPV8 US$83M, IRR 12.7%; the independent valuation is about zero at 14.4% - quote both; the ~US$1bn figure in company media includes
+  underground and is NOT in the report). WEST AFRICA: Samapleu-Grata (3894, Sama Resources / Ivanhoe Electric, Ni-Cu with Pd/Pt credits, PEA 2024,
+  NPV8 US$277M). NORTH AMERICA: Stillwater + East Boulder (3886, Sibanye-Stillwater S-K 1300, Dec 2024, NPV5 US$2,126M - 2E grades), Thunder Bay
+  North (3383, Clean Air Metals, PEA Nov 2025, toll-milled, NPV8 C$157.5M after tax), River Valley (3368, New Age Metals, PEA 2023, NPV5 C$140M),
+  Nickel Shaw ex-Wellgreen (3537, Nickel Creek Platinum, PFS 2023, NPV5 C$143M, IRR 5.8%, capex C$1.7bn), Crean Hill (3371, Magna Mining, PEA 2024,
+  Ni-Cu-PGM restart, NPV8 C$194M). AUSTRALIA: Gonneville (731, Chalice, PFS + maiden reserve Dec 2025, NPV8 A$1.0bn post-tax, 3E basis). PGM
+  material loaded EARLIER: Mogalakwena reserves report (579, 4E), Marathon FS update release (433), NorthMet, Kalkaroo, Impala and Sibanye annual
+  financial statements (212-217, 226-228). NO public study exists for Northam, Impala's mines, Unki, Mimosa, Zimplats, Sakatti, Suhanko or Lac des Iles.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

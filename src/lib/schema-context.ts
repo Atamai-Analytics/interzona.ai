@@ -812,6 +812,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   'claude_report_summaries_lithium_20261213', source_document_id 885-927, 276 rows): 40 projects/plants - see the LITHIUM paragraph.
   PGM (created_by 'claude_report_summaries_pgm_20261213', source_document_id 928-946, 233 rows, g/t 4E/6E/3E/2E - name the basket): 18 mines/projects -
   see the PLATINUM-GROUP METALS paragraph.
+  MANGANESE + VANADIUM + ANTIMONY (created_by 'claude_report_summaries_mvs_20261213', source_document_id 961-981, 160 rows): 19 projects/plants -
+  see that paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -851,8 +853,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 2,812 structured facts: 39 for the Sarfartoq Initial Assessment, 2,508 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants and 18 PGM mines/projects (list in the schema summary), and 265 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 3,083 structured facts: 39 for the Sarfartoq Initial Assessment, 2,758 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects and 19 manganese/vanadium/antimony projects/plants (list in the schema summary), and 286 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2531,6 +2533,29 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Ni-Cu-PGM restart, NPV8 C$194M). AUSTRALIA: Gonneville (731, Chalice, PFS + maiden reserve Dec 2025, NPV8 A$1.0bn post-tax, 3E basis). PGM
   material loaded EARLIER: Mogalakwena reserves report (579, 4E), Marathon FS update release (433), NorthMet, Kalkaroo, Impala and Sibanye annual
   financial statements (212-217, 226-228). NO public study exists for Northam, Impala's mines, Unki, Mimosa, Zimplats, Sakatti, Suhanko or Lac des Iles.
+  MANGANESE + VANADIUM + ANTIMONY (documents 961-981, loaded 13 Dec 2026, created_by 'claude_report_summaries_mvs_20261213', 160 rows;
+  commodity 1112 Mn ('% Mn'; K.Hill resources only in '% MnO' - never compare MnO with Mn grades), 1114 V ('% V2O5' in situ; Mustavaara gives
+  vanadium only in magnetite concentrate, so its rows have NO grade), 1146 Sb ('% Sb') with 1116 Au ('g/t Au') rows for the gold-antimony
+  deposits, 1111 Fe for Wandanya's separate iron resource; resources inclusive of reserves unless the comment says otherwise; each document has
+  a full_report_reference). MANGANESE: K.Hill (3916, Giyani, Botswana, DFS Jul 2026, mine + HPMSM plant, NPV8 US$482M post-tax, ~60 ktpa
+  HPMSM), Battery Hill (3286, Manganese X, PFS Nov 2026 = a 2-page FACT SHEET (doc 962; full report not yet filed): NPV10 US$1.03bn, 128 ktpa
+  HPMSM; the 2022 PEA (963) is superseded but loaded), Butcherbird (728, Element 25, updated expansion study Jan 2025, NPV8 A$380M post-tax,
+  manganese concentrate in US$/dmtu), Louisiana HPMSM refinery (3917, Element 25, FS 2023, NPV8 US$1.16bn post-tax, buys Butcherbird
+  concentrate - no resource; site approximate), Wandanya (3918, Black Canyon, SCOPING Dec 2026, pre-tax only), Hunan HPMSM plant (3919,
+  Firebird, FS 2024 to Chinese standards - NO NPV/IRR, bought-in ore), Oakover (3920, Firebird, updated scoping 2023, pre-tax NPV8 A$741M).
+  Chvaletice (250, Euro Manganese) is the May 2026 PEA loaded EARLIER (doc 384) - still its latest study. VANADIUM: Australian Vanadium
+  Project (757, AVL, BFS 2022, NPV at 7.5% - the 20.6% IRR is a GEARED equity IRR, project IRR 13.7%), Murchison (3922, Technology Metals
+  integration study 2022 - TMT has since merged into AVL; pre-tax NPV8 A$942M), Richmond-Julia Creek (760, RVT, figures from the independent
+  technical report in its 2022 IPO PROSPECTUS summarising the 2021 updated PFS; NPV10 A$613M, tax basis not labelled), Julia Creek (3923, QEM,
+  scoping 2024; ~half the revenue is oil-shale fuel, a contingent resource; later testwork challenged it), Victory Bore (762, Surefire, PFS
+  2023, pre-tax only, offshore processing), Steelpoortdrift (3921, Vanadium Resources, DFS 2022 (doc 969) + V-Iron SCOPING Oct 2026 (doc 981,
+  a different process route) - keep them apart), Maracas Menchen (3925, Largo, PRODUCING; 2024 NI 43-101 life-of-mine plan: NPV7 US$1.1bn
+  covers Largo's whole plan including a proposed TiO2 pigment plant; location approximate), Mustavaara (3924, Strategic Resources, PEA 2021).
+  ANTIMONY: Stibnite (3926, Perpetua, S-K 1300 PFS-level report Mar 2026, NPV5 US$3.46bn at US$3,250/oz Au and US$10/lb Sb; ~106 Mlb Sb
+  recovered over the mine life), Hillgrove (710, Larvotto, DFS May 2025, NPV8 A$280M post-tax base case, now producing), Costerfield (3927,
+  Alkane ex-Mandalay, PRODUCING, Sep 2026 technical report with NO NPV - producing-issuer exemption; prices and costs only), Auld Creek (3928,
+  Rua Gold, NZ, PEA Jun 2026, NPV5 ~US$42M, tax basis unlabelled - SUPERSEDED by a Nov 2026 PFS with a NEGATIVE NPV (about -US$30M) that is
+  not in the library; say so). NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

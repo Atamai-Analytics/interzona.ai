@@ -145,12 +145,12 @@
    "expect": {
     "max_turns": 12
    },
-   "judge": "PASS only if it gives initial/expansion capex of about US$2.0 billion and an after-tax NPV of about US$216 million at 8% (about 10% IRR) at the US$3.00/lb base copper price, says a higher consensus-price case exists, and cites Barrick's 2025 NI 43-101 report. FAIL if it presents the consensus-price case as the base case or omits the discount rate."
+   "judge": "PASS only if it gives expansion capital of about US$2.0 billion (as initial, expansion or construction capital) and an after-tax NPV of about US$216 million at 8% (about 10% IRR) at the US$3.00/lb base copper price, says a higher consensus-price case exists, and cites Barrick's 2025 NI 43-101 report. FAIL if it presents the consensus-price case as the base case or omits the discount rate."
   },
   {
    "id": "jill-cu-cobrepanama",
    "cat": "review",
-   "q": "What is the status and value of Cobre Panama?",
+   "q": "What do Cobre Panama's reserves and NPV look like in First Quantum's technical report, and is the mine running?",
    "expect": {
     "max_turns": 12
    },

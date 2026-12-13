@@ -2470,6 +2470,12 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Mineral Commodities PFS 2020; Skaland since sold), Volt's Tuscaloosa refinery (3813, scoping study Jun 2025, industrial flake purification, not
   battery anode). Resource/reserve only: Balama (26, Syrah, Mar 2023 statement, still current per Syrah), Lac-des-Iles (3331, Northern Graphite,
   2024 report, no reserve) and Mt Dromedary (3814, Lithium Energy). Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
+  COMPANY DISTRESS / STATUS questions (companies 'in trouble', in administration, receivership, delisted, suspended, on care and maintenance):
+  FIRST run_sql on the stored status before any web search - core.companies.name and core.projects.name/description ~* '(administration|
+  receivership|delisted|liquidation|suspended|care and maintenance)' plus core.projects.status = 'CARE_AND_MAINTENANCE'. As of 13 Dec 2026 this finds:
+  Walkabout Resources (Lindi Jumbo graphite, IN RECEIVERSHIP since Nov 2024), Magnis Energy (Nachu graphite, DELISTED Jan 2026), Horizonte Minerals
+  (Araguaia + Vermelho nickel, IN ADMINISTRATION since May 2024), West Musgrave (BHP, construction SUSPENDED). Name every match that fits the
+  question, then add web-search findings, labelled as such.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

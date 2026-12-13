@@ -808,7 +808,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   (created_by 'claude_report_summaries_copper2_20261212', source_document_id 798-819, 658 rows incl. Ni/Pt/Pd for NorthMet): 22 more projects
   and producing mines - see the COPPER ROUND 2 paragraph for units (several in M SHORT TONS; Freeport contained = recoverable). NICKEL + COBALT (created_by
   'claude_report_summaries_nico_20261213', source_document_id 822-850, 753 rows): 25 projects - see the NICKEL + COBALT paragraph. GRAPHITE (created_by
-  'claude_report_summaries_graphite_20261213', source_document_id 851-884, 161 rows, % TGC): 31 projects/plants - see the GRAPHITE paragraph.
+  'claude_report_summaries_graphite_20261213', source_document_id 851-884, 161 rows, % TGC): 31 projects/plants - see the GRAPHITE paragraph. LITHIUM (created_by
+  'claude_report_summaries_lithium_20261213', source_document_id 885-927, 276 rows): 40 projects/plants - see the LITHIUM paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -848,8 +849,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 1,991 structured facts: 39 for the Sarfartoq Initial Assessment, 1,749 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects and 28 graphite projects/plants (list in the schema summary), and 203 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 2,538 structured facts: 39 for the Sarfartoq Initial Assessment, 2,253 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants and 40 lithium projects/plants (list in the schema summary), and 246 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2470,6 +2471,39 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Mineral Commodities PFS 2020; Skaland since sold), Volt's Tuscaloosa refinery (3813, scoping study Jun 2025, industrial flake purification, not
   battery anode). Resource/reserve only: Balama (26, Syrah, Mar 2023 statement, still current per Syrah), Lac-des-Iles (3331, Northern Graphite,
   2024 report, no reserve) and Mt Dromedary (3814, Lithium Energy). Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
+  LITHIUM (documents 885-927, loaded 13 Dec 2026, created_by 'claude_report_summaries_lithium_20261213', 276 rows, commodity 1089 Li; grade_unit
+  '% Li2O' (hard rock), 'ppm Li' (clay), 'mg/L Li' (brine; tonnage_unit 'Mm3 brine' or NULL where the report gives contained LCE only); contained as
+  stated (kt/Mt/t LCE, Li2O or Li - Albemarle Atacama in Li metal); Ta2O5 rows (commodity 1099) and Rhyolite Ridge boron (1144, kt H3BO3); several
+  brine reserves (Kachi, Arizaro, Clearwater) are AFTER process recovery - say so; resources inclusive of reserves unless the comment says otherwise;
+  each document has a full_report_reference). Prices: SC6 = spodumene concentrate at 6% Li2O; some studies use SC5.2-5.5 - read the fact text.
+  AUSTRALIA: Tabba Tabba (727, Wildcat, DFS Oct 2026 - base case US$1,500/t SC6 flat even though the Fastmarkets curve is labelled 'base case' in one
+  table; also petalite/tantalum PFS reserve rows), Mt Ida (3842, Delta, SCOPING Nov 2026), Manna (725, Global Lithium: Dec 2025 DFS 888 + Sep 2026
+  Nova-plant integration study 887 which is now the headline; reserves from 887), Pilgangoora P2000 (726, PLS: FS summary in the Oct 2026 FID release
+  + Jun 2024 PFS - INCREMENTAL expansion economics, not whole-mine), Kathleen Valley (3843, Liontown, PRODUCING: 2021 DFS economics + Sep 2026
+  expansion FID summary with Jun 2026 resources/reserves, no NPV), Finniss (724, Core, restart study May 2025 - no NPV, free cash flow only).
+  AFRICA: Ewoyaa (3844, Atlantic, DFS 2023), Goulamina (3845, now Ganfeng and producing; Firefinch DFS update 2021), Manono (3846, AVZ DFS 2020 -
+  ownership disputed with the DRC/Zijin, AVZ not developing it), Arcadia (3847, now Huayou and producing; Prospect optimised FS 2021), Karibib (3848,
+  Lepidico - IN ADMINISTRATION since Dec 2024; 2023 update with an Abu Dhabi chemical plant).
+  SOUTH AMERICAN BRINES: Cauchari-Olaroz (3849, Minera Exar = Lithium Argentina / Ganfeng, PRODUCING; 2026 S-K 1300 report has NO NPV/IRR - the
+  economic section was not updated), PPG (3850, Lithium Argentina, SCOPING 2026, 3 phases, post-tax NPV10 US$5.8bn with RIGI benefits), Fenix (119),
+  Sal de Vida (123, Stage 1 FS headline), Olaroz (120) and Allkem's own Cauchari (121) - all Rio Tinto (ex-Allkem/Livent/Arcadium) S-K 1300 reports
+  of 2023; Fenix's report is internally inconsistent (payback 1.2 vs 3.6 years, capex US$1,191M vs 1,372M); Olaroz declares no reserves; Albemarle's
+  own Salar de Atacama operation (3851, PFS-level 2026 - separate from SQM's), Kachi (3852, Lake Resources DFS 2023; a 2025 addendum is not loaded),
+  Arizaro (3853, Lithium Chile PFS 2024).
+  USA: Thacker Pass (3854, Lithium Americas - the Dec 2024 S-K 1300 report is an updated PRE-FEASIBILITY study; NPV8 US$8.7bn is the 85-year case,
+  US$5.9bn for years 1-25; Phase 1 capex US$2.93bn), Rhyolite Ridge (3855, ioneer, Apr 2026 report, NPV8 US$2.24bn), South West Arkansas (3856,
+  Standard Lithium/Equinor DFS 2025, Smackover brine), Franklin East Texas (3857, same JV, PEA 2026, Inferred-heavy), Angel Island / Clayton Valley
+  (3858, Century, FS Jan 2026; NPV covers 40 of 62 years), Tonopah Flats (3859, ABTC, PFS 2025; capex US$2.0bn vs 1.6bn between sections), McDermitt
+  (3860, Jindalee, JORC PFS 2024), Carolina Lithium (3861, Elevra ex-Piedmont, ON HOLD; DFS TRS amended 2023 - NPV US$1,183M in the tables vs 1,310M
+  in the summary text). CANADA: Clearwater (3471, E3 Lithium, Alberta brine PFS 2024; reserves at saleable-product point), Lake Superior Lithium
+  refinery (3414, Avalon, PEA 2024 - an INTERNAL DRA study, not a filed NI 43-101), Root (3862) and Seymour (3382) (Green Technology Metals optimised
+  PEAs 2025), Adina (3301, Winsome, scoping 2024, ASX release).
+  BRAZIL + EUROPE: Grota do Cirilo (3867, Sigma, PRODUCING; Mar 2025 NI 43-101 filed with the SEC - new resources, reserves/economics carried over;
+  combined NPV8 US$5.73bn; capex/price tables were images and are missing), Bandeira (3866, Lithium Ionic, DFS update Oct 2025), Neves (3868, Atlas
+  Lithium, FS-level S-K 1300 2025, NPV at 7%), Colina (3863, PLS ex-Latin Resources, PEA 2023 - PLS targets an FS in late 2027), Wolfsberg (3865,
+  Critical Metals ex-European Lithium, DFS 2023, NPV at 6%), San Jose (3864, Infinity, Spain, updated SCOPING 2023, permitting contested), Guben
+  converter (270, Rock Tech, FEL3 engineering study summary May 2023, EUR). Lithium studies loaded EARLIER: Cinovec, Keliber, Barroso, Zinnwald,
+  Zero Carbon Lithium, CV5, Moblan, Whabouchi, James Bay, NAL, Georgia Lake, PAK, Rose (plus SQM/Atacama, Mt Holland and Thacker Pass filing summaries).
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,
@@ -2510,7 +2544,8 @@ document result, name the source document.
   FIRST run_sql on the stored status before any web search - core.companies.name and core.projects.name/description ~* '(administration|
   receivership|delisted|liquidation|suspended|care and maintenance)' plus core.projects.status = 'CARE_AND_MAINTENANCE'. As of 13 Dec 2026 this finds:
   Walkabout Resources (Lindi Jumbo graphite, IN RECEIVERSHIP since Nov 2024), Magnis Energy (Nachu graphite, DELISTED Jan 2026), Horizonte Minerals
-  (Araguaia + Vermelho nickel, IN ADMINISTRATION since May 2024), West Musgrave (BHP, construction SUSPENDED). Name every match that fits the
+  (Araguaia + Vermelho nickel, IN ADMINISTRATION since May 2024), Lepidico (Karibib lithium, IN ADMINISTRATION since Dec 2024), West Musgrave (BHP,
+  construction SUSPENDED); also AVZ (Manono lithium, ownership dispute, shares suspended) and Carolina Lithium (Elevra, ON HOLD). Name every match that fits the
   question, then add web-search findings, labelled as such.
 DATA COVERAGE CAVEATS for company financial statements — mention these when relevant:
 STATEMENT ITEMS (table financials.statement_items; company_financials returns them): depreciation_amortisation, finance_costs,

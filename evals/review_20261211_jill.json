@@ -254,6 +254,42 @@
     "max_turns": 12
    },
    "judge": "PASS only if it cites the April 2026 Kasiya DFS as rutile-led with graphite as a co-product, gives the pre-tax NPV8 of about US$2.2 billion and capex of about US$727 million, and does not present the US$1,196M post-tax figure as a firm DFS headline without a caveat. FAIL otherwise."
+  },
+  {
+   "id": "jill-li-thackerpass",
+   "cat": "review",
+   "q": "What does the latest Thacker Pass technical study show?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites Lithium Americas' December 2024 S-K 1300 technical report summary, describes it as a pre-feasibility (PFS) level study (not a DFS), and gives an after-tax NPV8 of about US$8.7 billion for the 85-year case (or about US$5.9 billion for years 1-25) and Phase 1 capex of about US$2.9 billion. FAIL if it calls it a definitive feasibility study or gives materially different figures."
+  },
+  {
+   "id": "jill-li-cauchari-npv",
+   "cat": "review",
+   "q": "What is the NPV of the Cauchari-Olaroz lithium operation?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it says the 2026 Cauchari-Olaroz S-K 1300 technical report does not give an NPV or IRR (the economic analysis was not updated), and does not present any NPV as coming from that 2026 report. Citing an older study's NPV is fine if clearly labelled as older. FAIL otherwise."
+  },
+  {
+   "id": "jill-li-tabbatabba",
+   "cat": "review",
+   "q": "What are the economics of Wildcat Resources' Tabba Tabba DFS?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites the October 2026 Tabba Tabba DFS with a post-tax NPV8 of about A$1.5 billion, IRR about 28%, and initial capex of about A$774 million, on a base case of about US$1,500/t SC6. FAIL if it presents the much higher Fastmarkets-curve NPV (about A$3.5 billion) as the base case."
+  },
+  {
+   "id": "jill-li-pilgangoora",
+   "cat": "review",
+   "q": "What does PLS's P2000 expansion study for Pilgangoora show?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it uses the October 2026 FID / feasibility study results (post-tax NPV8 about A$2.7 billion, capex about A$1.9 billion, expansion to about 2 Mtpa) and makes clear these are incremental expansion economics, not a whole-mine valuation. FAIL if it only uses the 2024 PFS figures as the latest."
   }
  ]
 }

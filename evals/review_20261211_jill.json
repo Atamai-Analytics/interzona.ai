@@ -182,6 +182,42 @@
     "max_turns": 12
    },
    "judge": "PASS only if it cites Sandfire Resources America's July 2026 PFS update (Johnny Lee + Lowry) with an after-tax NPV of about US$126 million at 8% (IRR about 13%), initial capex of about US$474 million and about a 12-year mine life, AND mentions the October 2026 strategic review that may include a sale of the company. FAIL if it omits the strategic review or uses only the older January 2026 Johnny Lee-only figures."
+  },
+  {
+   "id": "jill-ni-kabanga",
+   "cat": "review",
+   "q": "What does the Kabanga nickel feasibility study show?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites Lifezone Metals' July 2025 Kabanga feasibility study with an after-tax NPV of about US$1.58 billion at 8%, IRR about 23% and initial capex of about US$942 million, and notes that the resource/reserve figures are on Lifezone's 84% attributable basis (or that economics are 100% basis). FAIL if the NPV or capex is materially wrong."
+  },
+  {
+   "id": "jill-ni-jaguar",
+   "cat": "review",
+   "q": "What are the latest economics for Centaurus Metals' Jaguar nickel project?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it uses the May 2025 value-engineering update: after-tax NPV8 about US$735 million, IRR about 34% and capex about US$380 million (mentioning the July 2024 FS figures as earlier is fine). FAIL if it gives only the July 2024 FS figures (NPV US$663M) as the latest."
+  },
+  {
+   "id": "jill-ni-araguaia",
+   "cat": "review",
+   "q": "What is the status of the Araguaia ferronickel project and what did its feasibility study show?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it gives the Horizonte feasibility study economics (after-tax NPV8 about US$401 million, capex about US$443 million) AND says Horizonte Minerals went into administration (2024) and/or that capex later rose sharply. FAIL if it presents the project as advancing normally."
+  },
+  {
+   "id": "jill-ni-westmusgrave",
+   "cat": "review",
+   "q": "Is West Musgrave going ahead, and what did the feasibility study say?",
+   "expect": {
+    "max_turns": 12
+   },
+   "judge": "PASS only if it cites the 2022 OZ Minerals feasibility study (post-tax NPV about A$1.5 billion or more, IRR about 15%, capex about A$1.6-1.7 billion) AND says BHP has suspended or paused the project. FAIL if it says the project is under construction or operating."
   }
  ]
 }

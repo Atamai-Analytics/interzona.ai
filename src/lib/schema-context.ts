@@ -806,7 +806,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   COPPER (created_by 'claude_report_summaries_copper_20261212', source_document_id 769-797, 643 rows, one row per commodity for the
   same tonnage - Cu, Au, Ag, Mo, Zn, Pb, Co): 24 projects listed with their units in the schema summary (COPPER paragraph). COPPER ROUND 2
   (created_by 'claude_report_summaries_copper2_20261212', source_document_id 798-819, 658 rows incl. Ni/Pt/Pd for NorthMet): 22 more projects
-  and producing mines - see the COPPER ROUND 2 paragraph for units (several in M SHORT TONS; Freeport contained = recoverable).
+  and producing mines - see the COPPER ROUND 2 paragraph for units (several in M SHORT TONS; Freeport contained = recoverable). NICKEL + COBALT (created_by
+  'claude_report_summaries_nico_20261213', source_document_id 822-850, 753 rows): 25 projects - see the NICKEL + COBALT paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -846,8 +847,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 1,263 structured facts: 39 for the Sarfartoq Initial Assessment, 1,084 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects and 47 copper projects (list in the schema summary), and 140 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 1,579 structured facts: 39 for the Sarfartoq Initial Assessment, 1,371 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects and 19 nickel/cobalt projects (list in the schema summary), and 169 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2428,6 +2429,24 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   PFS update effective 8 Jul 2026 (report 28 Jul 2026), integrated Johnny Lee + Lowry underground case, US$, METRIC tonnes, all reserves Probable
   (Johnny Lee and Lowry have different effective dates - quote them); Lowry still needs permits. On 26 Oct 2026 the company began a STRATEGIC
   REVIEW that may include a sale of the company (document 821) - mention it when discussing ownership or outlook.
+  NICKEL + COBALT (documents 822-850, loaded 13 Dec 2026, created_by 'claude_report_summaries_nico_20261213', 753 rows, each document with a
+  full_report_reference; rows ONE PER COMMODITY - Ni, Co, Cu, Pt, Pd, Au, Sc - never add across commodities; laterite tonnes are DRY, wet in comments).
+  Development studies: Kabanga (3754, Lifezone, S-K 1300 FS Jul 2025, US$, NPV8; resources/reserves on Lifezone's 84% ATTRIBUTABLE basis,
+  economics 100%), Baptiste (3494, FPX, PFS 2023, US$, awaruite), Turnagain (3504, Giga Metals, PFS 2023, US$, NPV at 7%), Shakespeare (3375,
+  Magna, FS 2022, C$, NPV rate 6%), Kenbridge (3387, Tartisan, PEA 2022, C$, NPV at 5%, costs per lb NiEq), Idaho Cobalt (3755, Jervois, BFS
+  2020, US$; construction suspended 2023), Araguaia (3757, Horizonte - IN ADMINISTRATION since May 2024; FS dated Nov 2018, amended 2021,
+  ferronickel, capex since rose to about US$1bn) and Vermelho (3758, Horizonte, PFS Oct 2019, amended 2021), Tamarack (3759, Talon, PEA 2021,
+  three scenarios - Ni powder case used, NPV at 7%; document 847 is the Nov 2022 resource update that REPLACES the PEA resource; an FS is
+  due), NiWest (714, Alliance, DFS Nov 2024, A$; project 768 is the separate midstream prospectus entry), Jaguar (3764, Centaurus, May 2025
+  value-engineering update, US$ - quote it over the Jul 2024 FS, document 848), Kalgoorlie Nickel / Goongarrie Hub (713, Ardea, PFS Jul 2023,
+  A$, NPV at 7%; DFS delayed), Wingellina (715, Nico Resources, PFS Dec 2022, A$; 2016 Metals X resource), West Musgrave (3765, OZ Minerals
+  FS Sep 2022, A$, NPV at 6.5% real given as a RANGE - low end stored; BHP has SUSPENDED it), Sunrise (3766, 2018 DFS + Sep 2020 execution
+  plan document 849 which REPLACES the DFS resource; Ni-Co plan shelved, company now leads with scandium), Kambalda / Cassini (3767, Mincor
+  DFS Mar 2020, A$, NPV at 7%; Wyloo-owned, on care and maintenance; reserves in document 850), Mt Thirsty (3768, Conico/Greenstone, PFS
+  Feb 2020, A$, cobalt-led, NPV rate not stated). Operations and resource-only: Eagle (3760, Talon since Jan 2026, Apr 2026 report, mine
+  life to 2030), Ravensthorpe (3761, First Quantum, 2022 report; on care and maintenance), Nova-Bollinger (3769, IGO FY26 statement, mining
+  ending late 2026), Hengjaya (3770, Nickel Industries 80%, Feb 2026 resource update, 100% basis, limonite/saprolite split), Reid (3762) and
+  Mann (3763, 80/20 with Noble) of Canada Nickel, Ferguson Lake (3545) and Iron Creek (3756, cobalt) - resource only, no economics.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

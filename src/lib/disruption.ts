@@ -208,6 +208,17 @@ export async function supplyDisruption(input: Record<string, unknown>): Promise<
     evidence.push({ kind: "data", label: "Worldwide Governance Indicators, 2026 Update, World Bank (www.govindicators.org), CC BY 4.0", detail: `${C.name} political stability ${gv.year}` });
   }
 
+  // ---- 1c. recorded organised violence in the country (UCDP, event counts - not a forecast) ------------------------------------------
+  const cv = (await q(`SELECT count(*)::int AS ev, coalesce(sum(best),0)::int AS deaths, count(*) FILTER (WHERE is_candidate)::int AS cand, max(date_start)::text AS last
+     FROM core.ucdp_events WHERE iso3 = '${esc(C.iso3)}' AND date_start >= (SELECT max(date_start) FROM core.ucdp_events) - interval '3 years'`))[0];
+  if (cv) {
+    const ev = Number(cv.ev);
+    statements.push(ev
+      ? `Organised violence recorded in ${C.name} over the last 3 years (UCDP): ${ev.toLocaleString("en-US")} events, about ${Number(cv.deaths).toLocaleString("en-US")} deaths (best estimate), latest ${cv.last}${Number(cv.cand) ? `; ${Number(cv.cand).toLocaleString("en-US")} of the events are from UCDP's preliminary 2026 candidate releases` : ""}. This is past conflict anywhere in the country, not a forecast and not a measure of risk at any one site; per-site figures are in core.project_conflict / core.occurrence_conflict.`
+      : `UCDP records no organised-violence events in ${C.name} in the last 3 years.`);
+    evidence.push({ kind: "data", label: "UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026 (Uppsala Conflict Data Program), CC BY 4.0", detail: `${C.name} events, last 3 years` });
+  }
+
   // ---- 2. trade exposure -------------------------------------------------------------------------------------------------------------
   let trade: Q | null = null;
   if (!stage.hs6.length) caveats.push("No trade codes are loaded for this mineral and stage, so importer exposure cannot be computed.");

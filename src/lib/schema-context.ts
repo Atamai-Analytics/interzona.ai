@@ -705,6 +705,17 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   them; bws_raw is the ratio of water withdrawals to available renewable supply (2.2 = 220%); 'Arid and Low Water Use' (cat -1) is its own
   class, not low risk (Escondida and Salar de Atacama are in it; Thacker Pass and Mountain Pass are 'Extremely High (>80%)'); when counting
   projects by risk class, count distinct occurrences or projects, and use the baseline unless the user asks about the future.
+- CONFLICT NEAR SITES (loaded 14 Dec 2026; UCDP Georeferenced Event Dataset 26.1 for 1989-2025 plus UCDP Candidate Events 2026 to early Nov 2026,
+  Uppsala Conflict Data Program, CC BY 4.0 - credit "UCDP GED 26.1 / Candidate 2026"): core.ucdp_events (one row per organised-violence event:
+  date_start, year, country, iso3, adm_1, lat, lon, where_prec 1-7 location precision, type_of_violence 1 state-based / 2 non-state / 3 one-sided,
+  violence_type, conflict_name, side_a, side_b, best/low/high deaths, is_candidate = preliminary 2026 release). core.occurrence_conflict and
+  core.project_conflict (site_type, site_id, occurrence_id, name, country, location_precision, as_of; events_/deaths_ 50km|100km _3y|_10y,
+  deaths_100km_10y_state_based|non_state|one_sided, candidate_events_100km_3y, nearest_event_km_10y, last_event_date_100km). site_id is the
+  occurrence_id or project_id. 50 km counts use events placed exactly or within 25 km; 100 km counts add district-centre events; events known
+  only to province or country are never counted. RULES: always give the radius and the time window; say 2026 events are preliminary; this is
+  RECORDED PAST VIOLENCE (organised violence with at least one death), not a forecast, a safety rating or a measure of crime or protest; zero
+  events does not mean safe. When one mine has several occurrence rows at different positions, prefer the project row or the best-placed row
+  and say figures differ by position. For a country total use core.ucdp_events by iso3; supply_disruption quotes the country's last 3 years.
 - MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
   status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726
   polygons; status 'active' / 'stable' / 'closed' = satellite trend in bare soil, vegetation and night lights over the five years to 2022, NOT an

@@ -2387,11 +2387,12 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   12.5-15% range - fs_npv_pretax / fs_npv_posttax), Kangankunde (3639, Lindian, Stage 1 FS Jul 2024, US$), Makuutu (3640, Ionic Rare
   Earths, Stage 1 DFS Mar 2023, US$), Phalaborwa (3642, Rainbow, PFS Dec 2026, US$, phosphogypsum stacks; reserve 30.2 Mt at 0.435%
   TREO), Araxa (3641, St George Mining, resource only Aug 2026), Bear Lodge (3644, Rare Element Resources, S-K 1300 resource only,
-  effective 31 Dec 2023, Bull Hill, 4.08% TREO M+I; no economic study) and Monte Alto (3615, Brazilian Rare Earths, 2-year concentrate-export
+  effective 31 Dec 2023, Bull Hill, 4.08% TREO M+I; NO current economic study - say so in any Bear Lodge answer) and Monte Alto (3615, Brazilian Rare Earths, 2-year concentrate-export
   Stage 1 FS Dec 2026: capex, payback and price facts but NO NPV/IRR, no Ore Reserve; occurrence point is a town centre). Goschen rows are
   % THM (heavy mineral) per area plus one project-total REE row (% TREO+Y2O3). Halleck Creek (1423465) and Makuutu (1423466) occurrence
   points are REGIONAL approximations. Rare-earth fs_price_assumption units differ (US$/kg NdPr oxide vs basket US$/kg TREO) - always
-  quote the unit; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or
+  quote the unit; in any LIST of rare-earth study NPVs give each project's price case in its own column (its fs_price_assumption,
+  e.g. 'NdPr US$110/kg', or 'spot'/'consensus' as the study says), not one general caveat; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or
   sibling occurrences: quote the newest effective date, and say which study a figure comes from.
   COPPER (documents 769-797, loaded 12 Dec 2026; primary company studies, each with a full_report_reference; created_by
   'claude_report_summaries_copper_20261212'): Vicuña (3669, Lundin/BHP, Josemaría + Filo del Sol, PEA Feb 2026, US$, resource only - no reserve),
@@ -2551,8 +2552,9 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   2023, pre-tax only, offshore processing), Steelpoortdrift (3921, Vanadium Resources, DFS 2022 (doc 969) + V-Iron SCOPING Oct 2026 (doc 981,
   a different process route) - keep them apart), Maracas Menchen (3925, Largo, PRODUCING; 2024 NI 43-101 life-of-mine plan: NPV7 US$1.1bn
   covers Largo's whole plan including a proposed TiO2 pigment plant; location approximate), Mustavaara (3924, Strategic Resources, PEA 2021).
-  ANTIMONY: Stibnite (3926, Perpetua, S-K 1300 PFS-level report Mar 2026, NPV5 US$3.46bn at US$3,250/oz Au and US$10/lb Sb; ~106 Mlb Sb
-  recovered over the mine life), Hillgrove (710, Larvotto, DFS May 2025, NPV8 A$280M post-tax base case, now producing), Costerfield (3927,
+  ANTIMONY: Stibnite (3926, Perpetua, S-K 1300 PFS-level report Mar 2026, NPV5 US$3.46bn at US$3,250/oz Au and US$10/lb Sb; antimony
+  RECOVERED to concentrate 106 Mlb over the mine life (69 Mlb in years 1-4), payable 90.5 Mlb - the report's Table 19-10 'total production'
+  148.7 Mlb (10.4 Mlb/yr) is Sb CONTAINED in mill feed, not recovered: say so if you quote it), Hillgrove (710, Larvotto, DFS May 2025, NPV8 A$280M post-tax base case, now producing), Costerfield (3927,
   Alkane ex-Mandalay, PRODUCING, Sep 2026 technical report with NO NPV - producing-issuer exemption; prices and costs only), Auld Creek (3928,
   Rua Gold, NZ, PEA Jun 2026, NPV5 ~US$42M, tax basis unlabelled - SUPERSEDED by a Nov 2026 PFS with a NEGATIVE NPV (about -US$30M) that is
   not in the library; say so). NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.

@@ -814,6 +814,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   see the PLATINUM-GROUP METALS paragraph.
   MANGANESE + VANADIUM + ANTIMONY (created_by 'claude_report_summaries_mvs_20261213', source_document_id 961-981, 160 rows): 19 projects/plants -
   see that paragraph.
+  TIN (created_by 'claude_report_summaries_tin_20261214', source_document_id 985-1000, 74 rows): 13 mines/projects - see that paragraph.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -853,8 +854,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 3,083 structured facts: 39 for the Sarfartoq Initial Assessment, 2,758 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects and 19 manganese/vanadium/antimony projects/plants (list in the schema summary), and 286 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 3,217 structured facts: 39 for the Sarfartoq Initial Assessment, 2,876 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects, 19 manganese/vanadium/antimony projects/plants and 9 tin projects (list in the schema summary), and 302 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2558,6 +2559,30 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Alkane ex-Mandalay, PRODUCING, Sep 2026 technical report with NO NPV - producing-issuer exemption; prices and costs only), Auld Creek (3928,
   Rua Gold, NZ, PEA Jun 2026, NPV5 ~US$42M, tax basis unlabelled - SUPERSEDED by a Nov 2026 PFS with a NEGATIVE NPV (about -US$30M) that is
   not in the library; say so). NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.
+  TIN (documents 985-1000, loaded 14 Dec 2026, created_by 'claude_report_summaries_tin_20261214', 74 rows; commodity 1097 Sn ('% Sn'), with
+  1103 W ('% WO3'), 1106 Cu, 1109 Zn and 1115 Ag rows only for Redmoor, Tallebung and Oropesa's separate zinc estimate; resources inclusive of
+  reserves unless the comment says otherwise; figures 100% basis; each document has a full_report_reference). PRODUCING: Bisie (3949,
+  Alphamin 84.14%, DRC; resources/reserves from the Apr 2022 NI 43-101 (doc 985) - Mpama North figures date from 2019 and much has been
+  mined since, so say they are old; that report is a PEA on Mpama South with NO NPV/IRR; the Q3 2026 MD&A (doc 997) gives current output,
+  AISC and guidance and says an updated resource is due late Q4 2026; location approximate), Renison (3955, Tasmania Tin JV, Metals X 50%;
+  resource 31 Mar 2026 Renison Bell 21.8 Mt at 1.38% Sn plus Rentails tailings 27.5 Mt at 0.43%; reserve 8.28 Mt at 1.34% Sn for 111.2 kt,
+  about 9.5 years, released 8 Dec 2026 (doc 1000 holds only the first two pages); OLDER GA rows sit on the same occurrence), Uis (3956,
+  Andrada, Namibia; FY2026 annual report (year to Feb 2026) has NO tabulated resource or reserve - operating figures only), PT Timah (3957,
+  Indonesia; 2025 annual report gives tin TONNES only - resource 799,592 t Sn and reserve 313,000 t Sn split onshore/offshore, no ore
+  tonnage, grade, class or reporting code; rows carry class 'Measured+Indicated+Inferred'/'Proven+Probable' only as totals - say so),
+  San Rafael (3958, Minsur, Peru; 4Q25 results - production and costs only, no reserves; Minsur sold Taboca/Pitinga in 2025).
+  Producers' period figures (production, AISC, C1, realised price) are in the document text, not in fs_ facts. DEVELOPMENT: Oropesa (3953,
+  Elementos, Spain, DFS Apr 2025, NPV8 A$215.9M post-tax at US$30,000/t Sn - capex is in EUR (149.3M), costs in US$; maiden reserve 15.9 Mt
+  at 0.36% Sn; location = Fuente Obejuna town), Taronga (3952, First Tin, NSW, DFS May 2024, NPV8 A$98.3M post-tax at US$26,000/t; Metals X
+  made a cash offer for First Tin in Nov 2026), Tallebung (755, Sky Metals, NSW, PFS Aug 2026, Sn-W-Ag, NPV8 A$309.3M post-tax at
+  US$45,000/t Sn, US$1,500/mtu WO3, US$50/oz Ag; no Ore Reserve and about a third of the production target is Inferred), Heemskirk (3954,
+  Stellar, Tasmania; latest economics = Sep 2024 SCOPING study, pre-tax NPV8 A$122M at US$28,000/t, which PRE-DATES the Feb 2026 Queen Hill
+  and Jul 2026 Severn resource updates; current resource rows come from the Jul 2026 release (doc 999) and sit on the Queen Hill (1125936),
+  Severn (1095681) and Heemskirk (1094875; Montana, St Dizier) occurrences; the PFS had not been released at load time), South Crofty (3950,
+  Cornish Metals, Cornwall, PEA Sep 2025, base NPV at 6% GBP180M post-tax (US$235M) at US$33,900/t; no reserve; Upper Mine contained metal
+  only as tin-equivalent), Redmoor (3951, Strategic Minerals, Cornwall; Mar 2026 economic SENSITIVITY RNS, NOT a study, on a 100% Inferred
+  resource; NPV8 US$1.54bn base case driven mainly by tungsten at US$1,200/mtu WO3 - say so), East Kemptville (3279, Avalon, Nova Scotia,
+  PEA Aug 2018 - old; NPV8 C$5.6M post-tax at US$21,038/t). Earlier tin documents: Mt Lindsay (doc 723), Manono (doc 895).
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

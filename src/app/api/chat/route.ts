@@ -630,9 +630,8 @@ const tools: Anthropic.ToolUnion[] = [
     name: "project_brief",
     description:
       "ONE MINING PROJECT from the library in one call: the project record, ownership, PROJECT NOTES (study status - e.g. 'no current economic study', superseded studies, reporting basis, price-case warnings), every study in the library newest first with NPV / IRR / capex / price case, the newest resource and reserve rows, and its documents. " +
-      "PILOT (Dec 2026): project notes exist so far for TIN and RARE-EARTH projects. USE THIS FIRST for any question about a named tin or rare-earth project's study, NPV, IRR, capex, resource, reserve or status (e.g. 'What does the Oropesa DFS show?', 'current resource at Bear Lodge'), before run_sql or search_documents, and state every project note that bears on the answer. " +
-      "With commodity tin or rare earths and no project it lists the projects with study economics (latest study each, NPV with tax basis and discount rate, capex, price case, notes) - use it for 'advanced tin projects with NPV and capex', 'rare-earth projects with a feasibility study'. " +
-      "For projects of OTHER commodities, follow the reference notes (documents topic) as before; this tool may still be used for their figures, but their warnings are in the reference notes, not here. Then search_documents for detail it does not hold.",
+      "USE THIS FIRST for any question about a named mining project's study, NPV, IRR, capex, resource, reserve, ownership or status (e.g. 'What does the Oropesa DFS show?', 'current resource at Bear Lodge', 'Cobre Panama reserves and NPV'), before run_sql or search_documents, and state every project note that bears on the answer. " +
+      "With a commodity and no project it lists the projects with study economics (latest study each, NPV with tax basis and discount rate, capex, price case, notes) - use it for 'advanced tin projects with NPV and capex', 'copper projects with a feasibility study'. Then search_documents for detail it does not hold.",
     input_schema: {
       type: "object",
       properties: {

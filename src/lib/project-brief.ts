@@ -10,7 +10,21 @@ import type { Evidence, ToolOutput } from "@/lib/finance-tools";
 const esc = (s: string) => s.replace(/'/g, "''");
 const REE = /\b(rare[ -]?earths?|ree|ndpr|neodymium|praseodymium|dysprosium|terbium)\b/i;
 
+// core.commodities names are mostly element symbols, so map common names to symbols first.
+const NAMES: Record<string, string[]> = {
+  copper: ["Cu"], nickel: ["Ni"], cobalt: ["Co"], lithium: ["Li"], tin: ["Sn"], tungsten: ["W"], zinc: ["Zn"], lead: ["Pb"], silver: ["Ag"],
+  gold: ["Au"], antimony: ["Sb"], vanadium: ["V"], manganese: ["Mn", "Manganese Ore"], graphite: ["Graphite", "C"], molybdenum: ["Mo"],
+  niobium: ["Nb"], tantalum: ["Ta"], scandium: ["Sc"], titanium: ["Ti"], uranium: ["U"], gallium: ["Ga"], germanium: ["Ge"], indium: ["In"],
+  platinum: ["PGE", "Pt"], palladium: ["PGE", "Pd"], pgm: ["PGE"], pgms: ["PGE"], "platinum-group metals": ["PGE"], "platinum group metals": ["PGE"],
+  bismuth: ["Bi"], magnesium: ["Mg"], fluorspar: ["F", "Fluorspar"], phosphate: ["P"], potash: ["K"], beryllium: ["Be"], chromium: ["Cr"],
+};
+
 async function commodityIds(c: string): Promise<number[]> {
+  const syms = NAMES[c.toLowerCase().trim()];
+  if (syms && !REE.test(c)) {
+    const r = await runReadOnlyQuery(`SELECT commodity_id FROM core.commodities WHERE commodity_symbol IN (${syms.map((x) => `'${esc(x)}'`).join(",")}) OR commodity_name IN (${syms.map((x) => `'${esc(x)}'`).join(",")})`, 50);
+    if (r.rows.length) return r.rows.map((x) => Number(x.commodity_id));
+  }
   const where = REE.test(c)
     ? `commodity_symbol IN ('REE','LREE','HREE','Nd','Pr','Dy','Tb','NdPr')`
     : `lower(commodity_symbol) = lower('${esc(c)}') OR commodity_name ILIKE '${esc(c)}%'`;
@@ -79,7 +93,7 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
                              string_agg(f.fact_type || ' ' || f.fact_value_numeric || ' ' || coalesce(f.fact_value_unit,''), '; ' ORDER BY f.fact_type)
                                FILTER (WHERE f.fact_type ~ '^fs_(npv|irr|initial_capex|price_assumption|payback|mine_life|annual_production|aisc|c1_cost)') AS key_figures,
                              left(string_agg(f.fact_type || ': ' || f.fact_value_text, ' || ' ORDER BY f.fact_type)
-                               FILTER (WHERE f.fact_type ~ '^fs_(npv|irr|initial_capex|price_assumption)'), 1800) AS basis_text
+                               FILTER (WHERE f.fact_type ~ '^fs_(npv|irr|initial_capex|price_assumption|annual_production|mine_life)'), 2400) AS basis_text
                       FROM docs.extracted_facts f JOIN docs.documents d ON d.document_id = f.document_id AND d.is_active
                       WHERE f.project_id = ${pid} AND f.fact_type LIKE 'fs\\_%'
                       GROUP BY 1, 2, 3 ORDER BY d.publication_date DESC NULLS LAST`, 20),
@@ -100,7 +114,7 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
     content: JSON.stringify({
       how_to_read: "Give the project's status in the record's own terms (PRODUCER = producing, DEVELOPMENT, EXPLORATION, CARE_AND_MAINTENANCE = on care and maintenance). PROJECT NOTES come first: state every note that bears on the question (no current study, superseded study, basis, price case) in the answer. Studies are newest first - quote the newest unless asked for history, with its date, currency, tax basis and discount rate (in the fact label) and price case; basis_text is the extractor's note on each figure (base case, real or nominal, geared or ungeared, sunk capital, page) - carry its qualifiers into the answer. Resource rows are the newest per occurrence; reserves are part of, not additional to, resources unless the comment says otherwise. Read the documents (search_documents) for anything not here.",
       project: p,
-      project_notes: notes.rows.length ? notes.rows : "NONE STORED for this project yet (the pilot covers tin and rare earths). Its warnings - study status, discount rate, tax and cash-flow basis, units, superseded studies - are in the reference notes for its commodity (documents topic; get_reference_notes if not loaded): read and apply them before answering.",
+      project_notes: notes.rows.length ? notes.rows : "NONE STORED for this project. Any warnings - study status, discount rate, tax and cash-flow basis, units, superseded studies - are in the reference notes for its commodity (documents topic; get_reference_notes if not loaded): read and apply them before answering.",
       ownership: own.rows,
       studies_newest_first: studies.rows.map((s) => ({ ...s, key_figures: String(s.key_figures ?? "").replace(/(\d+\.\d{6,})/g, (m) => num(m)) })),
       newest_resource_rows: res.rows, documents: docs.rows,

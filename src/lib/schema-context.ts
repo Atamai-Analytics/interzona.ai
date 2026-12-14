@@ -2351,28 +2351,22 @@ docs.document_chunks: chunk_id, document_id, domain, content, page_number, secti
   DISCLAIMER, HEADER_FOOTER, REFERENCES).
 docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id, company_id,
   fact_type, fact_value_text, fact_value_numeric, fact_value_unit, fact_data (jsonb), extraction_confidence.
-  FEASIBILITY ECONOMICS (fact_type starting 'fs_'): headline study economics for 6 EU CRMA projects, from the
-  technical-report summaries in the library: Cinovec (project 251, DFS Dec 2025), Barroso (279, Phase 1 DFS Jul
-  2026), Songwe Hill (351, updated DFS Mar 2026), Hemerdon / Tungsten West (352, May 2025 plan), Keliber (254, S-K
-  1300 TRS effective 31 Dec 2024) and Dumont (343, 2019 feasibility study); plus, from later batches, Chvaletice (250,
-  2026 PEA - not a feasibility study), Zinnwald (316, 2025 PFS), Vulcan Lionheart (268, 2023 Bridging Engineering Study),
-  Rovina (283, 2022 DFS), Skouries (319, 2022 FS - Eldorado has since revised capex), Aguablanca (289, 2024 PFS), Maniry
-  (346, 2022 DFS), Sarytogan (350, Oct 2026 upstream DFS), Viscaria (340, May 2025 FS, MSEK), Touro / Cobre San Rafael
-  (339, 2018 PFS), Cobre Las Cruces PMR (290, PRE-TAX figures only) and Hautalampi (300, 2023 PFS, EUR, NPV at 5%).
-  CANADA (documents 415-434, project_id): Shaakichiuwaanaan (3304), Whabouchi / Nemaska (3316), Rose (3554), Moblan (3313),
-  James Bay / Galaxy (3318), Georgia Lake (3381, PRE-TAX, US$), PAK / Pakeagama Lake (3386), Matawinie (3303), Lac Knife (3294),
-  Crawford (3372; NPV in US$M but capex in C$M - mixed currencies), North American Lithium (3333), McIlvenna Bay (3431, mine
-  life only - economics in the summary document), Wicheeda (3489, US$), Wheeler River (3443), Arrow / Rook I (3446), Patterson
-  Lake South (3448), Sisson (3285), NICO (3542, NPV at 7%), Marathon (3379, NPV at 6%) and Casino (3536). Canadian figures are
-  mostly C$M: state the currency from fact_value_unit for EVERY figure (never write US$ for a C$ value, including in tables).
-  TUNGSTEN (documents 718-733, loaded 11 Dec 2026): Watershed (756, Nov 2026 DFS, A$), Mt Mulgine (753, Sep 2026 PFS, A$), Molyhil
-  (750, Apr 2026 scoping study, A$, STEPPED price), Mt Lindsay (752, Sep 2026 scoping study, A$, tin-tungsten), Sangdong (3612, Almonty,
-  2025 technical report, US$, NPV at 5% 'onwards only'), Pilot Mountain (3613, Guardian Metal, Nevada, 2026 S-K 1300 PFS, US$) and Borralha (333, Mar 2026 PEA, C$, base case at the Argus forecast; the
-  US$1,000/mtu case is in the text) - plus Hemerdon (352) and Sisson (3285) above. Scoping studies and PEAs are not feasibility
-  studies: say which study each figure comes from. Producing mines without a study (Mt Carbine, Barruecopardo, Dolphin, Nui Phao,
-  Panasqueira) have documents and resource rows but no fs_ facts; Mactung (Fireweed, project 3529) has a resource only - its
-  feasibility study is due 2027. fs_mining_cost = mining cost per tonne (unit says per tonne ore, milled or moved) and fs_opex_per_t = site operating
-  cost per tonne; they exist only where a study states them - never derive one.
+  FEASIBILITY ECONOMICS (fact_type starting 'fs_'): headline study economics for EU CRMA projects, from the technical-report summaries in
+  the library: Cinovec, Barroso, Songwe Hill, Hemerdon / Tungsten West, Keliber and Dumont; plus, from later batches, Chvaletice,
+  Zinnwald, Vulcan Lionheart, Rovina, Skouries, Aguablanca, Maniry, Sarytogan, Viscaria, Touro / Cobre San Rafael, Cobre Las Cruces PMR
+  and Hautalampi.
+  CANADA (documents 415-434, project_id): Shaakichiuwaanaan, Whabouchi / Nemaska, Rose, Moblan, James Bay / Galaxy, Georgia Lake,
+  PAK / Pakeagama Lake, Matawinie, Lac Knife, Crawford, North American Lithium, McIlvenna Bay, Wicheeda, Wheeler River, Arrow / Rook I,
+  Patterson Lake South, Sisson, NICO, Marathon and Casino. Canadian figures are mostly C$M: state the currency from fact_value_unit for
+  EVERY figure (never write US$ for a C$ value, including in tables).
+  TUNGSTEN (documents 718-733, loaded 11 Dec 2026): Watershed, Mt Mulgine, Molyhil, Mt Lindsay, Sangdong, Pilot Mountain and Borralha -
+  plus Hemerdon and Sisson above; Mactung has a resource only. Producing mines without a study (Mt Carbine, Barruecopardo, Dolphin,
+  Nui Phao, Panasqueira) have documents and resource rows but no fs_ facts.
+  Each project's study status, reporting basis, price case and warnings are PROJECT NOTES (core.project_notes): call project_brief - with
+  the project for one, or commodity 'tungsten' for the list - and state every note that bears on the answer. General rules: scoping
+  studies and PEAs are not feasibility studies: say which study each figure comes from. fs_mining_cost = mining cost per tonne (unit says
+  per tonne ore, milled or moved) and fs_opex_per_t = site operating cost per tonne; they exist only where a study states them - never
+  derive one.
   RARE EARTHS (Monte Alto doc 735 + documents 746-766, loaded 11 Dec 2026; primary company studies, each with a full_report_reference;
   about 20 projects). Each project's study status, reporting basis, price case and warnings are PROJECT NOTES (core.project_notes):
   call project_brief - with the project for one, or commodity 'rare earths' for the list (latest study, NPV with tax basis and discount
@@ -2382,120 +2376,53 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   caveat; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or sibling
   occurrences: quote the newest effective date, and say which study a figure comes from.
   COPPER (documents 769-797, loaded 12 Dec 2026; primary company studies, each with a full_report_reference; created_by
-  'claude_report_summaries_copper_20261212'): Vicuña (3669, Lundin/BHP, Josemaría + Filo del Sol, PEA Feb 2026, US$, resource only - no reserve),
-  Los Azules (3670, McEwen, FS 2025, US$, heap leach; resource rows EXCLUSIVE of reserves, contained Cu in Blb/Mlb), Taca Taca (3671, First
-  Quantum, Dec 2025 technical report, US$), Santo Domingo (3675, Capstone, FS 2024, US$), Vizcachitas (3676, Los Andes, PFS 2023, US$), Costa
-  Fuego (3673, Hot Chili, PFS Mar 2025, US$; Productora, Alice, San Antonio and Cortadera are separate deposit rows), Marimaca (3672, DFS
-  news release Aug 2025, US$, oxide SX-EW), Pebble (3679, Northern Dynasty, PEA 2023, US$, recoverable not contained metal), KSM (3507,
-  Seabridge, PFS 2022, US$; base NPV at 5%), Cascabel / Alpala (3677, SolGold, PFS 2024, US$; costs are TOTAL cash cost, not C1), Warintza
-  (3678, Solaris, PFS Nov 2025, US$), Reko Diq (3680, Barrick, FS 2024, US$; contained Cu in Mt; concentrate output, not annual Cu), Copper
-  World (3681, Hudbay, DFS Sep 2026, US$; METRIC tonnes), Florence (3682, Taseko, ISCR, 2023 report, US$; tonnage in M SHORT TONS - now
-  producing), Santa Cruz (3683, Ivanhoe Electric, S-K 1300 PFS Sep 2026, US$), Eva Copper (3692, Harmony, S-K 1300 FS 2026, A$; base case
-  is 'Harmony Mid' NPV A$361M, the reserve-price case is lower), Kharmagtai (3684, Xanadu/Zijin, Mongolia, PFS Oct 2024, US$), Caravel
-  (3685, DFS Nov 2026, A$, NPV at 7%), Hillside (3686, Rex, OFS Dec 2022, A$, NPV at ~5%), Kalkaroo (3674, Havilah, PFS 2019 economics,
-  resource/reserve from the Mar 2025 clarification, A$, base rate 7.5% stored as fs_npv_posttax), Havieron (3687, Greatland, FS Dec
-  2025, A$ BILLIONS - A$B, gold-copper: primary commodity gold; some Greatland reserve rows are TELFER, occurrence 796993), Winu (3688,
-  Rio Tinto, resource Feb 2025, no study), Motheo (3689, Sandfire, PRODUCER, Aug 2026 statement), Nifty (3690, Cyprium, PFS Nov 2024,
-  A$) and Whim Creek (3691, Anax, DFS update Feb 2026, A$; Cu, Zn, Pb, Au, Ag rows for copper-dominant AND zinc-dominant domains - read the
-  note, never add them). Rows are ONE PER COMMODITY (Cu, Au, Ag, Mo, Zn, Pb, Co) for the same tonnage: never add tonnage across
-  commodity rows. Copper-equivalent grades, soluble/acid-soluble copper and cut-offs are only in comments. Units are as each report states
-  (kt, Mlb, Blb or Mt Cu; koz or Moz Au): always quote contained_metal_unit and convert only with the stated factor (1 t = 2,204.62 lb).
-  Kamoa-Kakula (doc 576) and Neves-Corvo (doc 389) were loaded earlier; Cactus has no study in the library.
+  'claude_report_summaries_copper_20261212'): Vicuña, Los Azules, Taca Taca, Santo Domingo, Vizcachitas, Costa Fuego, Marimaca, Pebble,
+  KSM, Cascabel / Alpala, Warintza, Reko Diq, Copper World, Florence, Santa Cruz, Eva Copper, Kharmagtai, Caravel, Hillside, Kalkaroo,
+  Havieron, Winu, Motheo, Nifty and Whim Creek. Kamoa-Kakula (doc 576) and Neves-Corvo (doc 389) were loaded earlier; Cactus has no study
+  in the library.
   COPPER ROUND 2 (documents 798-819, loaded 12 Dec 2026, created_by 'claude_report_summaries_copper2_20261212'; each with a
-  full_report_reference). Development: Sulphur Springs (3713, Develop, updated DFS Oct 2025, A$, ZINC-copper - primary commodity zinc,
-  PRE-TAX only), Jervois (3720, KGL, FS update Feb 2025, A$; headline reserve metal differs from the reserve table - quote the table),
-  Yerington (3718, Lion Copper, PFS 2025, US$, NPV at 7%, Scenario 1 'acid sold'; tonnage in M SHORT TONS), Altar (3719, Aldebaran, PEA
-  Sep 2025, US$), Elizabeth Creek (3717, Coda, SCOPING-level economics Mar 2026, A$, NPV at 7%; Cu-Co-Ag), NorthMet (3721, NewRange /
-  PolyMet-Teck, 2018 FS, US$, NPV at 7%, Phase I+II case; Cu-Ni-Co-Pt-Pd-Au rows in M SHORT TONS; Pt/Pd/Au grades converted from ppb to
-  g/t), Yellowhead (3486, Taseko/Trekor, 2025 update, C$), Kwanika-Stardust (3493, NorthWest, PEA 2023, C$, NPV at 7%; an updated PEA is
-  pending), Schaft Creek (3509, Teck/Copper Fox, PEA 2021, US$). Producers (operating-mine reports, not new-project studies): Lumwana
-  (3709, Barrick, Super Pit expansion FS Dec 2024, US$, base price US$3.00/lb - NPV8 US$216M; the consensus-price case is in the text),
-  Kansanshi (3710, First Quantum, Dec 2023 report incl. S3, NPV at 10%), Cobre Panama (3711, First Quantum, March 2019 report - mine now on
-  CARE AND MAINTENANCE; the only NPV is PRE-TAX at 8.5% with spent capital treated as sunk), Khoemacau (3712, MMG; an HKEX Competent
-  Person Report for MMG's 2024 acquisition - reserve is the consultant's estimate, NPVs per mine area), Mantoverde (3714, Capstone, FS
-  Jul 2024, operating so no IRR; capex is expansion capex), Pinto Valley (3715, Capstone, 2021), Constancia (3716, Hudbay, 2021; resources
-  EXCLUSIVE of reserves), Copper Mountain (3515, Hudbay, Dec 2023; capex in C$, cash costs in US$), Gibraltar (3518, Taseko/Trekor, 2022;
-  tonnage in M SHORT TONS; after-tax NPV is Taseko's 75% share), Red Chris (3523, Newcrest-now-Newmont 70% / Imperial 30%, 2021 block
-  cave PFS; NPV at 4.5%, stated as C$ in the summary and US$ elsewhere - say so), and Freeport's S-K 1300 reports for Morenci (3722,
-  FY2025), Cerro Verde (3723, FY2024) and Grasberg (3724, FY2022 - the latest; NPVs in US$ BILLIONS). Freeport reserve contained metal
-  is RECOVERABLE metal. Same row rules as above (one row per commodity, never add across commodities, quote contained_metal_unit).
-  BLACK BUTTE (3726, Sandfire Resources America, Montana; documents 820 PFS + 821 news release, created_by 'claude_report_summaries_copper_bb_20261212'):
-  PFS update effective 8 Jul 2026 (report 28 Jul 2026), integrated Johnny Lee + Lowry underground case, US$, METRIC tonnes, all reserves Probable
-  (Johnny Lee and Lowry have different effective dates - quote them); Lowry still needs permits. On 26 Oct 2026 the company began a STRATEGIC
-  REVIEW that may include a sale of the company (document 821) - mention it when discussing ownership or outlook.
+  full_report_reference). Development: Sulphur Springs, Jervois, Yerington, Altar, Elizabeth Creek, NorthMet, Yellowhead,
+  Kwanika-Stardust, Schaft Creek. Producers (operating-mine reports, not new-project studies): Lumwana, Kansanshi, Cobre Panama,
+  Khoemacau, Mantoverde, Pinto Valley, Constancia, Copper Mountain, Gibraltar, Red Chris, and Freeport's S-K 1300 reports for Morenci,
+  Cerro Verde and Grasberg.
+  BLACK BUTTE (Sandfire Resources America, Montana; documents 820 PFS + 821 news release, created_by
+  'claude_report_summaries_copper_bb_20261212').
+  Each project's study status, reporting basis, price case and warnings are PROJECT NOTES (core.project_notes): call project_brief - with
+  the project for one, or commodity 'copper' for the list - and state every note that bears on the answer. General rules: rows are ONE
+  PER COMMODITY (Cu, Au, Ag, Mo, Zn, Pb, Co) for the same tonnage: never add tonnage across commodity rows. Copper-equivalent grades,
+  soluble/acid-soluble copper and cut-offs are only in comments. Units are as each report states (kt, Mlb, Blb or Mt Cu; koz or Moz Au):
+  always quote contained_metal_unit and convert only with the stated factor (1 t = 2,204.62 lb).
   NICKEL + COBALT (documents 822-850, loaded 13 Dec 2026, created_by 'claude_report_summaries_nico_20261213', 753 rows, each document with a
   full_report_reference; rows ONE PER COMMODITY - Ni, Co, Cu, Pt, Pd, Au, Sc - never add across commodities; laterite tonnes are DRY, wet in comments).
-  Development studies: Kabanga (3754, Lifezone, S-K 1300 FS Jul 2025, US$, NPV8; resources/reserves on Lifezone's 84% ATTRIBUTABLE basis,
-  economics 100%), Baptiste (3494, FPX, PFS 2023, US$, awaruite), Turnagain (3504, Giga Metals, PFS 2023, US$, NPV at 7%), Shakespeare (3375,
-  Magna, FS 2022, C$, NPV rate 6%), Kenbridge (3387, Tartisan, PEA 2022, C$, NPV at 5%, costs per lb NiEq), Idaho Cobalt (3755, Jervois, BFS
-  2020, US$; construction suspended 2023), Araguaia (3757, Horizonte - IN ADMINISTRATION since May 2024; FS dated Nov 2018, amended 2021,
-  ferronickel, capex since rose to about US$1bn) and Vermelho (3758, Horizonte, PFS Oct 2019, amended 2021), Tamarack (3759, Talon, PEA 2021,
-  three scenarios - Ni powder case used, NPV at 7%; document 847 is the Nov 2022 resource update that REPLACES the PEA resource; an FS is
-  due), NiWest (714, Alliance, DFS Nov 2024, A$; project 768 is the separate midstream prospectus entry), Jaguar (3764, Centaurus, May 2025
-  value-engineering update, US$ - quote it over the Jul 2024 FS, document 848), Kalgoorlie Nickel / Goongarrie Hub (713, Ardea, PFS Jul 2023,
-  A$, NPV at 7%; DFS delayed), Wingellina (715, Nico Resources, PFS Dec 2022, A$; 2016 Metals X resource), West Musgrave (3765, OZ Minerals
-  FS Sep 2022, A$, NPV at 6.5% real given as a RANGE - low end stored; BHP has SUSPENDED it), Sunrise (3766, 2018 DFS + Sep 2020 execution
-  plan document 849 which REPLACES the DFS resource; Ni-Co plan shelved, company now leads with scandium), Kambalda / Cassini (3767, Mincor
-  DFS Mar 2020, A$, NPV at 7%; Wyloo-owned, on care and maintenance; reserves in document 850), Mt Thirsty (3768, Conico/Greenstone, PFS
-  Feb 2020, A$, cobalt-led, NPV rate not stated). Operations and resource-only: Eagle (3760, Talon since Jan 2026, Apr 2026 report, mine
-  life to 2030), Ravensthorpe (3761, First Quantum, 2022 report; on care and maintenance), Nova-Bollinger (3769, IGO FY26 statement, mining
-  ending late 2026), Hengjaya (3770, Nickel Industries 80%, Feb 2026 resource update, 100% basis, limonite/saprolite split), Reid (3762) and
-  Mann (3763, 80/20 with Noble) of Canada Nickel, Ferguson Lake (3545) and Iron Creek (3756, cobalt) - resource only, no economics.
+  Projects covered - development studies: Kabanga, Baptiste, Turnagain, Shakespeare, Kenbridge, Idaho Cobalt, Araguaia, Vermelho, Tamarack,
+  NiWest, Jaguar, Kalgoorlie Nickel / Goongarrie Hub, Wingellina, West Musgrave, Sunrise, Kambalda / Cassini, Mt Thirsty; operations and
+  resource-only: Eagle, Ravensthorpe, Nova-Bollinger, Hengjaya, Reid, Mann, Ferguson Lake, Iron Creek. Each project's study status, reporting
+  basis (currency, discount rate, attributable vs 100%), price case and warnings (administration, suspension, care and maintenance, superseded
+  documents) are PROJECT NOTES (core.project_notes): call project_brief - with the project for one, or commodity 'nickel' / 'cobalt' for the
+  list - and state every note that bears on the answer. Discount rates and currencies differ between studies - always quote them.
   GRAPHITE (documents 851-884, loaded 13 Dec 2026, created_by 'claude_report_summaries_graphite_20261213', 161 rows, commodity 994 Graphite, grade_unit
   '% TGC' - comments say when the report uses Cg/graphitic carbon; contained graphite as stated (t, kt or Mt; 'k sh tons' for short-ton reports Coosa
-  and Kilbourne); each document has a full_report_reference). Mine studies: Graphite Creek (3793, Graphite One, FS Apr 2025, INTEGRATED mine + Ohio
-  anode plant - NPV8 US$5.0bn, capex US$4.9bn, price is a weighted anode-product price not a concentrate basket), Molo (3794, NextSource, FS update
-  2026, producing), Kilbourne (3795, Titan Mining, PEA in the Dec 2025 Empire State Mines report, NPV at 7%; zinc rows of that report sit on the
-  Empire State zinc mine), Albany (3377, Zentek, PEA Sep 2026, NPV at 5%, priced as purified 4N-5N graphite), Coosa (3796, Westwater, S-K 1300
-  initial assessment 2023, short tons; Kellyton plant DFS not public), Miller (3310, Canada Carbon, PEA 2016, graphite + marble), Santa Cruz (3797,
-  South Star, PFS 2020), Bissett Creek (3365, Northern Graphite, expansion PEA 2013), Okanjande (3798, Northern Graphite, PEA Jul 2023), Epanko (3799,
-  EcoGraf, updated BFS Feb 2026 - NPVs GEARED (39% debt) and NOMINAL while costs are real 2025), Kasiya (3800, Sovereign, DFS Apr 2026 - RUTILE-led
-  with graphite co-product; the DFS reports PRE-TAX results, the post-tax NPV8 US$1,196M is only in JORC Table 1 and called conceptual), Chilalo
-  (3801, Evolution, DFS update 2023; 16% free-carried government interest), Mahenge (3802, Black Rock, FEED/eDFS update Oct 2022; NPV at 10%; 2019
-  eDFS is document 882), Ancuabe (3803, Triton, DFS Dec 2017 - headline NPV is PRE-TAX US$298M, no post-tax NPV; Jul 2023 update changes only capex
-  and plant size), Nachu (3804, Magnis - DELISTED Jan 2026), Bunyu (3805, Volt, Stage 1 FS update 2023), Lindi Jumbo (3806, Walkabout - IN RECEIVERSHIP
-  since Nov 2024, updated DFS 2019), Montepuez (3807, Battery Minerals, 2017 DFS + spherical graphite PFS, PRE-TAX), Siviour (3808, Renascor,
-  integrated mine + anode study Aug 2023, A$, NPV at 10%; reserves from the Aug 2023 reserve release, document 884), McIntosh (719, GCM 80%, PFS
-  Jun 2025, A$; figures differ between pages), Kookaburra Gully (3809, Lincoln, PFS Oct/Nov 2024, PRE-TAX only), Uley 2 (720, Quantum Graphite,
-  DFS financial update Dec 2023 - tax basis of NPV/IRR NOT STATED), Munglinup (3810, Mineral Commodities, DFS Jan 2020), Springdale-Collie (3811,
-  International Graphite, SCOPING study Jan 2024, uncoated-product case, mine and plant capex stated separately), Vittangi (294, Talga, DFS Jul 2021,
-  pre-tax only). Anode/refinery plants (no resource rows): Vidalia (27, Syrah, DFS Apr 2023, middle price case), Mo i Rana anode plant (3812,
-  Mineral Commodities PFS 2020; Skaland since sold), Volt's Tuscaloosa refinery (3813, scoping study Jun 2025, industrial flake purification, not
-  battery anode). Resource/reserve only: Balama (26, Syrah, Mar 2023 statement, still current per Syrah), Lac-des-Iles (3331, Northern Graphite,
-  2024 report, no reserve) and Mt Dromedary (3814, Lithium Energy). Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
+  and Kilbourne); each document has a full_report_reference). Projects covered - mine studies: Graphite Creek, Molo, Kilbourne, Albany, Coosa,
+  Miller, Santa Cruz, Bissett Creek, Okanjande, Epanko, Kasiya, Chilalo, Mahenge, Ancuabe, Nachu, Bunyu, Lindi Jumbo, Montepuez, Siviour,
+  McIntosh, Kookaburra Gully, Uley 2, Munglinup, Springdale-Collie, Vittangi; anode/refinery plants (no resource rows): Vidalia, Mo i Rana
+  anode plant, Volt's Tuscaloosa refinery; resource/reserve only: Balama, Lac-des-Iles, Mt Dromedary. Each project's study status, reporting
+  basis (pre-tax vs post-tax, geared/nominal, discount rate), price case (concentrate vs purified or anode-product prices) and warnings are
+  PROJECT NOTES (core.project_notes): call project_brief - with the project for one, or commodity 'graphite' for the list - and state every
+  note that bears on the answer. Graphite studies loaded EARLIER: Maniry, Sarytogan, Matawinie, Lac Knife.
   LITHIUM (documents 885-927, loaded 13 Dec 2026, created_by 'claude_report_summaries_lithium_20261213', 276 rows, commodity 1089 Li; grade_unit
   '% Li2O' (hard rock), 'ppm Li' (clay), 'mg/L Li' (brine; tonnage_unit 'Mm3 brine' or NULL where the report gives contained LCE only); contained as
-  stated (kt/Mt/t LCE, Li2O or Li - Albemarle Atacama in Li metal); Ta2O5 rows (commodity 1099) and Rhyolite Ridge boron (1144, kt H3BO3); several
-  brine reserves (Kachi, Arizaro, Clearwater) are AFTER process recovery - say so; resources inclusive of reserves unless the comment says otherwise;
-  each document has a full_report_reference). Prices: SC6 = spodumene concentrate at 6% Li2O; some studies use SC5.2-5.5 - read the fact text.
-  AUSTRALIA: Tabba Tabba (727, Wildcat, DFS Oct 2026 - base case US$1,500/t SC6 flat even though the Fastmarkets curve is labelled 'base case' in one
-  table; also petalite/tantalum PFS reserve rows), Mt Ida (3842, Delta, SCOPING Nov 2026), Manna (725, Global Lithium: Dec 2025 DFS 888 + Sep 2026
-  Nova-plant integration study 887 which is now the headline; reserves from 887), Pilgangoora P2000 (726, PLS: FS summary in the Oct 2026 FID release
-  + Jun 2024 PFS - INCREMENTAL expansion economics, not whole-mine), Kathleen Valley (3843, Liontown, PRODUCING: 2021 DFS economics + Sep 2026
-  expansion FID summary with Jun 2026 resources/reserves, no NPV), Finniss (724, Core, restart study May 2025 - no NPV, free cash flow only).
-  AFRICA: Ewoyaa (3844, Atlantic, DFS 2023), Goulamina (3845, now Ganfeng and producing; Firefinch DFS update 2021), Manono (3846, AVZ DFS 2020 -
-  ownership disputed with the DRC/Zijin, AVZ not developing it), Arcadia (3847, now Huayou and producing; Prospect optimised FS 2021), Karibib (3848,
-  Lepidico - IN ADMINISTRATION since Dec 2024; 2023 update with an Abu Dhabi chemical plant).
-  SOUTH AMERICAN BRINES: Cauchari-Olaroz (3849, Minera Exar = Lithium Argentina / Ganfeng, PRODUCING; 2026 S-K 1300 report has NO NPV/IRR - the
-  economic section was not updated), PPG (3850, Lithium Argentina, SCOPING 2026, 3 phases, post-tax NPV10 US$5.8bn with RIGI benefits), Fenix (119),
-  Sal de Vida (123, Stage 1 FS headline), Olaroz (120) and Allkem's own Cauchari (121) - all Rio Tinto (ex-Allkem/Livent/Arcadium) S-K 1300 reports
-  of 2023; Fenix's report is internally inconsistent (payback 1.2 vs 3.6 years, capex US$1,191M vs 1,372M); Olaroz declares no reserves; Albemarle's
-  own Salar de Atacama operation (3851, PFS-level 2026 - separate from SQM's), Kachi (3852, Lake Resources DFS 2023; a 2025 addendum is not loaded),
-  Arizaro (3853, Lithium Chile PFS 2024).
-  USA: Thacker Pass (3854, Lithium Americas - the Dec 2024 S-K 1300 report is an updated PRE-FEASIBILITY study; NPV8 US$8.7bn is the 85-year case,
-  US$5.9bn for years 1-25; Phase 1 capex US$2.93bn), Rhyolite Ridge (3855, ioneer, Apr 2026 report, NPV8 US$2.24bn), South West Arkansas (3856,
-  Standard Lithium/Equinor DFS 2025, Smackover brine), Franklin East Texas (3857, same JV, PEA 2026, Inferred-heavy), Angel Island / Clayton Valley
-  (3858, Century, FS Jan 2026; NPV covers 40 of 62 years), Tonopah Flats (3859, ABTC, PFS 2025; capex US$2.0bn vs 1.6bn between sections), McDermitt
-  (3860, Jindalee, JORC PFS 2024), Carolina Lithium (3861, Elevra ex-Piedmont, ON HOLD; DFS TRS amended 2023 - NPV US$1,183M in the tables vs 1,310M
-  in the summary text). CANADA: Clearwater (3471, E3 Lithium, Alberta brine PFS 2024; reserves at saleable-product point), Lake Superior Lithium
-  refinery (3414, Avalon, PEA 2024 - an INTERNAL DRA study, not a filed NI 43-101), Root (3862) and Seymour (3382) (Green Technology Metals optimised
-  PEAs 2025), Adina (3301, Winsome, scoping 2024, ASX release).
-  BRAZIL + EUROPE: Grota do Cirilo (3867, Sigma, PRODUCING; Mar 2025 NI 43-101 filed with the SEC - new resources, reserves/economics carried over;
-  combined NPV8 US$5.73bn; capex/price tables were images and are missing), Bandeira (3866, Lithium Ionic, DFS update Oct 2025), Neves (3868, Atlas
-  Lithium, FS-level S-K 1300 2025, NPV at 7%), Colina (3863, PLS ex-Latin Resources, PEA 2023 - PLS targets an FS in late 2027), Wolfsberg (3865,
-  Critical Metals ex-European Lithium, DFS 2023, NPV at 6%), San Jose (3864, Infinity, Spain, updated SCOPING 2023, permitting contested), Guben
-  converter (270, Rock Tech, FEL3 engineering study summary May 2023, EUR). Lithium studies loaded EARLIER: Cinovec, Keliber, Barroso, Zinnwald,
-  Zero Carbon Lithium, CV5, Moblan, Whabouchi, James Bay, NAL, Georgia Lake, PAK, Rose (plus SQM/Atacama, Mt Holland and Thacker Pass filing summaries).
+  stated (kt/Mt/t LCE, Li2O or Li); Ta2O5 rows (commodity 1099) and Rhyolite Ridge boron (1144, kt H3BO3); some brine reserves are AFTER process
+  recovery - say so; resources inclusive of reserves unless the comment says otherwise; each document has a full_report_reference). Prices: SC6 =
+  spodumene concentrate at 6% Li2O; some studies use SC5.2-5.5 - read the fact text. Projects covered - AUSTRALIA: Tabba Tabba, Mt Ida, Manna,
+  Pilgangoora P2000, Kathleen Valley, Finniss. AFRICA: Ewoyaa, Goulamina, Manono, Arcadia, Karibib. SOUTH AMERICAN BRINES: Cauchari-Olaroz, PPG,
+  Fenix, Sal de Vida, Olaroz, Allkem's Cauchari, Albemarle's Salar de Atacama, Kachi, Arizaro. USA: Thacker Pass, Rhyolite Ridge, South West
+  Arkansas, Franklin East Texas, Angel Island / Clayton Valley, Tonopah Flats, McDermitt, Carolina Lithium. CANADA: Clearwater, Lake Superior
+  Lithium refinery, Root, Seymour, Adina. BRAZIL + EUROPE: Grota do Cirilo, Bandeira, Neves, Colina, Wolfsberg, San Jose, Guben converter. Each
+  project's study status, reporting basis (study type, currency, discount rate, incremental vs whole-mine), price case and warnings (ownership
+  changes, administration, on-hold, internal inconsistencies, superseded documents) are PROJECT NOTES (core.project_notes): call project_brief -
+  with the project for one, or commodity 'lithium' for the list - and state every note that bears on the answer. Lithium studies loaded EARLIER:
+  Cinovec, Keliber, Barroso, Zinnwald, Zero Carbon Lithium, CV5, Moblan, Whabouchi, James Bay, NAL, Georgia Lake, PAK, Rose (plus SQM/Atacama,
+  Mt Holland and Thacker Pass filing summaries).
   PLATINUM-GROUP METALS (documents 928-946, loaded 13 Dec 2026, created_by 'claude_report_summaries_pgm_20261213', 233 rows; commodity 1126 PGE
   with grade_unit 'g/t 4E' / 'g/t 6E' / 'g/t 3E' / 'g/t 2E' and contained 'Moz 4E' / 'koz 4E' etc. - ALWAYS name the basket: 4E = Pt+Pd+Rh+Au,
   6E = Pt+Pd+Rh+Ru+Ir+Au, 3E = Pt+Pd+Au, 2E = Pt+Pd (Stillwater/East Boulder, Thunder Bay North) - never add or compare grades across baskets;
@@ -2503,48 +2430,23 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   the Ni-Cu-PGM projects (Platreef, Gonneville, Thunder Bay North, River Valley, Nickel Shaw, Crean Hill, Samapleu-Grata); other metal grades are in
   the comment; chrome rows (1110, % Cr2O3) for PPM, Tharisa and Bengwenyama; resources inclusive of reserves unless the comment says otherwise;
   South African figures are 100% basis (attributable share in the comment); each document has a full_report_reference). South African NPVs are in
-  ZAR M; the Sibanye-Stillwater S-K 1300 reports discount at ~15.7% real (fs_npv_posttax, rate in the text) - these are operating-mine valuations.
-  SOUTH AFRICA: Platreef (3882, Ivanhoe, PRODUCING Phase 1; IDP25 NI 43-101 928 + results release 946: Phase 2 FS after-tax NPV8 US$1,393M, IRR 19.8%,
-  capex US$1,243M, 432 koz 4E/yr - the Phase 3 PEA figures (NPV8 US$3,195M, 927 koz/yr) carry '(Phase 3 PEA)' in the fact text: never mix the
-  two), Waterberg (3883, Platinum Group Metals Ltd, DFS update Oct 2024, NPV8 US$569M / R11.6bn, IRR 14.2%), Marikana (3884) and Rustenburg incl.
-  former Kroondal (3885) (Sibanye-Stillwater S-K 1300, Dec 2025), PPM-Sedibelo-Magazynskraal (3887, Sedibelo Resources, PFS-level S-K 1300 of 2021
-  - mining was SUSPENDED in Dec 2023 (company news, not in the report)), Bokoni (3888, African Rainbow Minerals, DFS Jul 2026 - SUMMARY ONLY, a
-  4-page JSE announcement: NPV R5.9bn nominal, IRR 28%, restart approved), Tharisa underground (3889, Tharisa, DFS results PRESENTATION Oct 2025:
-  IRR >25%, the US$985M NPV10 on the slides is for the WHOLE mine at spot prices), Bengwenyama (3890, Southern Palladium, updated PFS Oct 2026, NPV8
-  US$1.96bn, peak funding US$329M; position approximate), Volspruit (3892, Sylvania, SCOPING-level CPR Aug 2024 - the posted copy is marked DRAFT),
-  Bakubung (3893, Wesizwe, SAMREC CPR 2021 with a valuation, NPV8 R19.1bn). ZIMBABWE: Karo (3891, Tharisa, CPR Apr 2025 on the FS: company
-  model NPV8 US$83M, IRR 12.7%; the independent valuation is about zero at 14.4% - quote both; the ~US$1bn figure in company media includes
-  underground and is NOT in the report). WEST AFRICA: Samapleu-Grata (3894, Sama Resources / Ivanhoe Electric, Ni-Cu with Pd/Pt credits, PEA 2024,
-  NPV8 US$277M). NORTH AMERICA: Stillwater + East Boulder (3886, Sibanye-Stillwater S-K 1300, Dec 2024, NPV5 US$2,126M - 2E grades), Thunder Bay
-  North (3383, Clean Air Metals, PEA Nov 2025, toll-milled, NPV8 C$157.5M after tax), River Valley (3368, New Age Metals, PEA 2023, NPV5 C$140M),
-  Nickel Shaw ex-Wellgreen (3537, Nickel Creek Platinum, PFS 2023, NPV5 C$143M, IRR 5.8%, capex C$1.7bn), Crean Hill (3371, Magna Mining, PEA 2024,
-  Ni-Cu-PGM restart, NPV8 C$194M). AUSTRALIA: Gonneville (731, Chalice, PFS + maiden reserve Dec 2025, NPV8 A$1.0bn post-tax, 3E basis). PGM
-  material loaded EARLIER: Mogalakwena reserves report (579, 4E), Marathon FS update release (433), NorthMet, Kalkaroo, Impala and Sibanye annual
-  financial statements (212-217, 226-228). NO public study exists for Northam, Impala's mines, Unki, Mimosa, Zimplats, Sakatti, Suhanko or Lac des Iles.
+  ZAR M. Projects: SOUTH AFRICA Platreef, Waterberg, Marikana, Rustenburg incl. former Kroondal, PPM-Sedibelo-Magazynskraal, Bokoni, Tharisa
+  underground, Bengwenyama, Volspruit, Bakubung; ZIMBABWE Karo; WEST AFRICA Samapleu-Grata; NORTH AMERICA Stillwater + East Boulder, Thunder Bay
+  North, River Valley, Nickel Shaw (ex-Wellgreen), Crean Hill; AUSTRALIA Gonneville. Each project's study status, reporting basis, price case and
+  warnings are PROJECT NOTES (core.project_notes): call project_brief - with the project for one, or commodity 'platinum-group metals' for the
+  list - and state every note that bears on the answer. PGM material loaded EARLIER: Mogalakwena reserves report (579, 4E), Marathon FS update
+  release (433), NorthMet, Kalkaroo, Impala and Sibanye annual financial statements (212-217, 226-228). NO public study exists for Northam,
+  Impala's mines, Unki, Mimosa, Zimplats, Sakatti, Suhanko or Lac des Iles.
   MANGANESE + VANADIUM + ANTIMONY (documents 961-981, loaded 13 Dec 2026, created_by 'claude_report_summaries_mvs_20261213', 160 rows;
   commodity 1112 Mn ('% Mn'; K.Hill resources only in '% MnO' - never compare MnO with Mn grades), 1114 V ('% V2O5' in situ; Mustavaara gives
   vanadium only in magnetite concentrate, so its rows have NO grade), 1146 Sb ('% Sb') with 1116 Au ('g/t Au') rows for the gold-antimony
   deposits, 1111 Fe for Wandanya's separate iron resource; resources inclusive of reserves unless the comment says otherwise; each document has
-  a full_report_reference). MANGANESE: K.Hill (3916, Giyani, Botswana, DFS Jul 2026, mine + HPMSM plant, NPV8 US$482M post-tax, ~60 ktpa
-  HPMSM), Battery Hill (3286, Manganese X, PFS Nov 2026 = a 2-page FACT SHEET (doc 962; full report not yet filed): NPV10 US$1.03bn, 128 ktpa
-  HPMSM; the 2022 PEA (963) is superseded but loaded), Butcherbird (728, Element 25, updated expansion study Jan 2025, NPV8 A$380M post-tax,
-  manganese concentrate in US$/dmtu), Louisiana HPMSM refinery (3917, Element 25, FS 2023, NPV8 US$1.16bn post-tax, buys Butcherbird
-  concentrate - no resource; site approximate), Wandanya (3918, Black Canyon, SCOPING Dec 2026, pre-tax only), Hunan HPMSM plant (3919,
-  Firebird, FS 2024 to Chinese standards - NO NPV/IRR, bought-in ore), Oakover (3920, Firebird, updated scoping 2023, pre-tax NPV8 A$741M).
-  Chvaletice (250, Euro Manganese) is the May 2026 PEA loaded EARLIER (doc 384) - still its latest study. VANADIUM: Australian Vanadium
-  Project (757, AVL, BFS 2022, NPV at 7.5% - the 20.6% IRR is a GEARED equity IRR, project IRR 13.7%), Murchison (3922, Technology Metals
-  integration study 2022 - TMT has since merged into AVL; pre-tax NPV8 A$942M), Richmond-Julia Creek (760, RVT, figures from the independent
-  technical report in its 2022 IPO PROSPECTUS summarising the 2021 updated PFS; NPV10 A$613M, tax basis not labelled), Julia Creek (3923, QEM,
-  scoping 2024; ~half the revenue is oil-shale fuel, a contingent resource; later testwork challenged it), Victory Bore (762, Surefire, PFS
-  2023, pre-tax only, offshore processing), Steelpoortdrift (3921, Vanadium Resources, DFS 2022 (doc 969) + V-Iron SCOPING Oct 2026 (doc 981,
-  a different process route) - keep them apart), Maracas Menchen (3925, Largo, PRODUCING; 2024 NI 43-101 life-of-mine plan: NPV7 US$1.1bn
-  covers Largo's whole plan including a proposed TiO2 pigment plant; location approximate), Mustavaara (3924, Strategic Resources, PEA 2021).
-  ANTIMONY: Stibnite (3926, Perpetua, S-K 1300 PFS-level report Mar 2026, NPV5 US$3.46bn at US$3,250/oz Au and US$10/lb Sb; antimony
-  RECOVERED to concentrate 106 Mlb over the mine life (69 Mlb in years 1-4), payable 90.5 Mlb - the report's Table 19-10 'total production'
-  148.7 Mlb (10.4 Mlb/yr) is Sb CONTAINED in mill feed, not recovered: say so if you quote it), Hillgrove (710, Larvotto, DFS May 2025, NPV8 A$280M post-tax base case, now producing), Costerfield (3927,
-  Alkane ex-Mandalay, PRODUCING, Sep 2026 technical report with NO NPV - producing-issuer exemption; prices and costs only), Auld Creek (3928,
-  Rua Gold, NZ, PEA Jun 2026, NPV5 ~US$42M, tax basis unlabelled - SUPERSEDED by a Nov 2026 PFS with a NEGATIVE NPV (about -US$30M) that is
-  not in the library; say so). NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.
+  a full_report_reference). Projects: MANGANESE K.Hill, Battery Hill, Butcherbird, Louisiana HPMSM refinery, Wandanya, Hunan HPMSM plant,
+  Oakover, Chvaletice; VANADIUM Australian Vanadium Project, Murchison, Richmond-Julia Creek, Julia Creek, Victory Bore, Steelpoortdrift,
+  Maracas Menchen, Mustavaara; ANTIMONY Stibnite, Hillgrove, Costerfield, Auld Creek. Each project's study status, reporting basis, price case
+  and warnings are PROJECT NOTES (core.project_notes): call project_brief - with the project for one, or commodity 'manganese', 'vanadium' or
+  'antimony' for the list - and state every note that bears on the answer.
+  NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.
   TIN (documents 985-1000, loaded 14 Dec 2026, created_by 'claude_report_summaries_tin_20261214', 74 rows; 13 mines/projects: Bisie,
   Renison, Uis, PT Timah, San Rafael (producing); Oropesa, Taronga, Tallebung, Heemskirk, South Crofty, Redmoor, East Kemptville; commodity
   1097 Sn ('% Sn'), with 1103 W ('% WO3'), 1106 Cu, 1109 Zn and 1115 Ag rows only where they carry value; resources inclusive of reserves
@@ -2560,7 +2462,8 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   (US$M, C$M, EUR M, MSEK, US$/t, US$/mtu, US$/lb, C$/t, EUR/t LHM),
   fact_value_text (case notes, e.g. Cinovec ex-grant vs incl. grant) and fact_data->>'study' (study name and date)
   and quote them; never compare NPVs at different discount rates or currencies as if equal. For any question about
-  these projects' NPV, IRR, capex, costs, price assumptions or mine life, query these facts first:
+  these projects' NPV, IRR, capex, costs, price assumptions or mine life, call project_brief first (it returns the facts
+  and the project notes); for facts it does not list, query:
   SELECT fact_type, fact_value_numeric, fact_value_unit, fact_value_text, fact_data->>'study' FROM docs.extracted_facts
   WHERE project_id = <id> AND fact_type LIKE 'fs_%', then search the project's summary documents for context the facts
   lack (production rate, throughput, staging, sensitivities). fact_type 'full_report_reference' (one per summary document, 49

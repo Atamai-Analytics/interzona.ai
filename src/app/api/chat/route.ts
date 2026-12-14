@@ -77,6 +77,7 @@ import { documentsNamed } from "@/lib/citations";
 import { IAEA_CREDIT, IAEA_DATA_LABEL, IAEA_POPUP, IAEA_SQL, IAEA_URL, iaeaOccurrenceIds, isIaeaRow } from "@/lib/iaea";
 import { OMI_DATA_LABEL, OMI_POPUP, OMI_SQL, isOmiRow, omiOccurrenceIds, textUsesOmi } from "@/lib/ontario";
 import { companyAssets } from "@/lib/assets";
+import { projectBrief, notesForDocuments } from "@/lib/project-brief";
 import type { MapData } from "@/lib/types";
 import { makeSanitizer, wantsTechnicalDetail } from "@/lib/sanitize";
 import { companyFinancials, peerComparison, priceHistory, priceSensitivity, operatingData, OPERATING_METRIC_NAMES, SENSITIVITY_METRICS, FINANCIAL_METRICS, type Dataset, type Evidence } from "@/lib/finance-tools";
@@ -626,6 +627,23 @@ const tools: Anthropic.ToolUnion[] = [
     },
   },
   {
+    name: "project_brief",
+    description:
+      "ONE MINING PROJECT from the library in one call: the project record, ownership, PROJECT NOTES (study status - e.g. 'no current economic study', superseded studies, reporting basis, price-case warnings), every study in the library newest first with NPV / IRR / capex / price case, the newest resource and reserve rows, and its documents. " +
+      "PILOT (Dec 2026): project notes exist so far for TIN and RARE-EARTH projects. USE THIS FIRST for any question about a named tin or rare-earth project's study, NPV, IRR, capex, resource, reserve or status (e.g. 'What does the Oropesa DFS show?', 'current resource at Bear Lodge'), before run_sql or search_documents, and state every project note that bears on the answer. " +
+      "With commodity tin or rare earths and no project it lists the projects with study economics (latest study each, NPV with tax basis and discount rate, capex, price case, notes) - use it for 'advanced tin projects with NPV and capex', 'rare-earth projects with a feasibility study'. " +
+      "For projects of OTHER commodities, follow the reference notes (documents topic) as before; this tool may still be used for their figures, but their warnings are in the reference notes, not here. Then search_documents for detail it does not hold.",
+    input_schema: {
+      type: "object",
+      properties: {
+        project: { type: "string", description: "Project name or part of it (e.g. 'Oropesa', 'Bear Lodge', 'Renison'), or a project_id." },
+        commodity: { type: "string", description: "For the list: commodity name or symbol, e.g. tin, Sn, lithium, copper, rare earths." },
+        country: { type: "string", description: "Optional, list mode only: country name to narrow the list." },
+      },
+      required: [],
+    },
+  },
+  {
     name: "company_assets",
     description:
       "A company's mines, plants and projects with the company's ownership interest in each (from its annual report), plus a map of those that have a position. " +
@@ -1102,6 +1120,11 @@ async function executeTool(
     extras.datasets.push(...(out.datasets ?? []));
     return out.content;
   }
+  if (name === "project_brief") {
+    const out = await projectBrief(input);
+    extras.evidence.push(...(out.evidence ?? []));
+    return out.content;
+  }
   if (name === "company_assets") {
     const out = await companyAssets(input);
     extras.evidence.push(...(out.evidence ?? []));
@@ -1186,7 +1209,8 @@ async function executeTool(
       limit
     );
     const q = input.query as string;
-    return JSON.stringify(rows.map((r) => ({ ...r, content: excerptFor(String(r.content ?? ""), q) })));
+    const pnotes = await notesForDocuments(rows.map((r) => Number(r.document_id))).catch(() => new Map<number, string>());
+    return JSON.stringify(rows.map((r) => ({ ...r, content: excerptFor(String(r.content ?? ""), q), ...(pnotes.has(Number(r.document_id)) ? { project_notes: pnotes.get(Number(r.document_id)) } : {}) })));
   }
   if (name === "read_document") {
     const id = Math.floor(Number(input.chunk_id));
@@ -1205,7 +1229,8 @@ async function executeTool(
       3
     );
     if (rows.length === 0) return JSON.stringify({ error: "No passage with that chunk_id." });
-    return JSON.stringify(rows.map((r) => ({ chunk_id: r.chunk_id, document_id: r.document_id, title: r.title, source_url: r.source_url ?? undefined, page_number: r.page_number, content: String(r.content ?? "").slice(0, 9000) })));
+    const pnotes = await notesForDocuments(rows.map((r) => Number(r.document_id))).catch(() => new Map<number, string>());
+    return JSON.stringify(rows.map((r) => ({ ...(pnotes.has(Number(r.document_id)) ? { project_notes: pnotes.get(Number(r.document_id)) } : {}), chunk_id: r.chunk_id, document_id: r.document_id, title: r.title, source_url: r.source_url ?? undefined, page_number: r.page_number, content: String(r.content ?? "").slice(0, 9000) })));
   }
   if (name === "run_geochem_analysis") {
     const options: Record<string, string | number> = {};
@@ -1417,6 +1442,10 @@ function stepLabel(name: string, input: Record<string, unknown>): string {
     case "price_history": {
       const c = String(input.commodity ?? "").trim();
       return c ? `Pulling price history: ${c}` : "Pulling price history";
+    }
+    case "project_brief": {
+      const pr = String(input.project ?? "").trim(), cm = String(input.commodity ?? "").trim();
+      return pr ? `Looking up the project: ${pr}` : `Listing ${cm || ""} projects with studies`.replace("  ", " ");
     }
     case "company_assets": {
       const c = Array.isArray(input.companies) ? (input.companies as unknown[]).map(String).slice(0, 3).join(", ") : String(input.company ?? input.peer_group ?? "").trim();

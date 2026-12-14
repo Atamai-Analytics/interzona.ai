@@ -814,7 +814,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   see the PLATINUM-GROUP METALS paragraph.
   MANGANESE + VANADIUM + ANTIMONY (created_by 'claude_report_summaries_mvs_20261213', source_document_id 961-981, 160 rows): 19 projects/plants -
   see that paragraph.
-  TIN (created_by 'claude_report_summaries_tin_20261214', source_document_id 985-1000, 74 rows): 13 mines/projects - see that paragraph.
+  TIN (created_by 'claude_report_summaries_tin_20261214', source_document_id 985-1000, 74 rows): 13 mines/projects - project_brief gives each one's rows and notes.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -2373,28 +2373,14 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Panasqueira) have documents and resource rows but no fs_ facts; Mactung (Fireweed, project 3529) has a resource only - its
   feasibility study is due 2027. fs_mining_cost = mining cost per tonne (unit says per tonne ore, milled or moved) and fs_opex_per_t = site operating
   cost per tonne; they exist only where a study states them - never derive one.
-  RARE EARTHS (Monte Alto doc 735 + documents 746-766, loaded 11 Dec 2026; primary company studies, each with a full_report_reference):
-  Halleck Creek / Cowboy State (3635, American Rare Earths, Wyoming, PFS Nov 2026, US$, S-K 1300 resource + JORC Probable reserve in ppm
-  PREO = payable REO), Goschen (735, VHM, DFS refresh Sep 2026, A$, pre-tax only), Colossus (3636, Viridis, DFS Aug 2026, US$, SPOT-price case
-  - Western-floor case in the text), Elk Creek (35, NioCorp, FS 2026, US$, Nb-Sc-Ti-REE: REE are by-products; resource and reserve tonnage
-  in MILLIONS OF SHORT TONS, tonnage_unit 'M short tons'; the 2026 reserve is Proven 7.57 + Probable 38.36 = 45.9 M short tons - give both
-  classes and the total; the 36.656 Mt S-K 1300 reserve is the OLDER 2022 estimate), Caldeira (3637, Meteoric - Lynas agreed to acquire it Sep 2026, DFS Jul 2026,
-  US$, spot case; reserve 151 Mt from the DFS, the 16 Jul release doc 750 is superseded), Yangibana (739, Hastings/Wyloo, updated DFS Jul
-  2026, A$, pre-tax), Koppamurra (736, PFS Jun 2026, A$), Ashram (3296, Mont Royal, PEA Jun 2026, C$), Nolans (34, Arafura, FID May 2026 +
-  17 Jun 2026 economics clarification, US$ - no resource rows in those docs), Donald (136, Astron/Energy Fuels JV, Phase 1 BFS Mar 2026,
-  A$; mineral sands - resource/reserve rows are commodity 'Heavy Mineral Sand' in % HM, the product is a REE concentrate), Browns Range /
-  Wolverine (732, Northern Minerals, DFS Sep 2025, A$), Dubbo (733, ASM now Energy Fuels, heap-leach scoping Jul 2025, A$), Nechalacho
-  Tardiff (3540, Vital Metals, scoping Jul 2025, US$), Tanbreez (3638, Critical Metals, Agricola PEA Mar 2025, US$, NPV only as a
-  12.5-15% range - fs_npv_pretax / fs_npv_posttax), Kangankunde (3639, Lindian, Stage 1 FS Jul 2024, US$), Makuutu (3640, Ionic Rare
-  Earths, Stage 1 DFS Mar 2023, US$), Phalaborwa (3642, Rainbow, PFS Dec 2026, US$, phosphogypsum stacks; reserve 30.2 Mt at 0.435%
-  TREO), Araxa (3641, St George Mining, resource only Aug 2026), Bear Lodge (3644, Rare Element Resources, S-K 1300 resource only,
-  effective 31 Dec 2023, Bull Hill, 4.08% TREO M+I; NO current economic study - say so in any Bear Lodge answer) and Monte Alto (3615, Brazilian Rare Earths, 2-year concentrate-export
-  Stage 1 FS Dec 2026: capex, payback and price facts but NO NPV/IRR, no Ore Reserve; occurrence point is a town centre). Goschen rows are
-  % THM (heavy mineral) per area plus one project-total REE row (% TREO+Y2O3). Halleck Creek (1423465) and Makuutu (1423466) occurrence
-  points are REGIONAL approximations. Rare-earth fs_price_assumption units differ (US$/kg NdPr oxide vs basket US$/kg TREO) - always
-  quote the unit; in any LIST of rare-earth study NPVs give each project's price case in its own column (its fs_price_assumption,
-  e.g. 'NdPr US$110/kg', or 'spot'/'consensus' as the study says), not one general caveat; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or
-  sibling occurrences: quote the newest effective date, and say which study a figure comes from.
+  RARE EARTHS (Monte Alto doc 735 + documents 746-766, loaded 11 Dec 2026; primary company studies, each with a full_report_reference;
+  about 20 projects). Each project's study status, reporting basis, price case and warnings are PROJECT NOTES (core.project_notes):
+  call project_brief - with the project for one, or commodity 'rare earths' for the list (latest study, NPV with tax basis and discount
+  rate, capex, price case, notes) - and state every note that bears on the answer. General rules: rare-earth fs_price_assumption units
+  differ (US$/kg NdPr oxide vs basket US$/kg TREO) - always quote the unit; in any LIST of rare-earth study NPVs give each project's price
+  case in its own column (its fs_price_assumption, e.g. 'NdPr US$110/kg', or 'spot'/'consensus' as the study says), not one general
+  caveat; fs_annual_production = stated steady-state output (unit names the product). Older GA / SDSG rows sit on the same or sibling
+  occurrences: quote the newest effective date, and say which study a figure comes from.
   COPPER (documents 769-797, loaded 12 Dec 2026; primary company studies, each with a full_report_reference; created_by
   'claude_report_summaries_copper_20261212'): Vicuña (3669, Lundin/BHP, Josemaría + Filo del Sol, PEA Feb 2026, US$, resource only - no reserve),
   Los Azules (3670, McEwen, FS 2025, US$, heap leach; resource rows EXCLUSIVE of reserves, contained Cu in Blb/Mlb), Taca Taca (3671, First
@@ -2559,30 +2545,13 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   Alkane ex-Mandalay, PRODUCING, Sep 2026 technical report with NO NPV - producing-issuer exemption; prices and costs only), Auld Creek (3928,
   Rua Gold, NZ, PEA Jun 2026, NPV5 ~US$42M, tax basis unlabelled - SUPERSEDED by a Nov 2026 PFS with a NEGATIVE NPV (about -US$30M) that is
   not in the library; say so). NO public study: Woodie Woodie, Kalahari mines, Saint Elmo, Windimurra, Lac Dore, Sunday Creek, Nova's antimony.
-  TIN (documents 985-1000, loaded 14 Dec 2026, created_by 'claude_report_summaries_tin_20261214', 74 rows; commodity 1097 Sn ('% Sn'), with
-  1103 W ('% WO3'), 1106 Cu, 1109 Zn and 1115 Ag rows only for Redmoor, Tallebung and Oropesa's separate zinc estimate; resources inclusive of
-  reserves unless the comment says otherwise; figures 100% basis; each document has a full_report_reference). PRODUCING: Bisie (3949,
-  Alphamin 84.14%, DRC; resources/reserves from the Apr 2022 NI 43-101 (doc 985) - Mpama North figures date from 2019 and much has been
-  mined since, so say they are old; that report is a PEA on Mpama South with NO NPV/IRR; the Q3 2026 MD&A (doc 997) gives current output,
-  AISC and guidance and says an updated resource is due late Q4 2026; location approximate), Renison (3955, Tasmania Tin JV, Metals X 50%;
-  resource 31 Mar 2026 Renison Bell 21.8 Mt at 1.38% Sn plus Rentails tailings 27.5 Mt at 0.43%; reserve 8.28 Mt at 1.34% Sn for 111.2 kt,
-  about 9.5 years, released 8 Dec 2026 (doc 1000 holds only the first two pages); OLDER GA rows sit on the same occurrence), Uis (3956,
-  Andrada, Namibia; FY2026 annual report (year to Feb 2026) has NO tabulated resource or reserve - operating figures only), PT Timah (3957,
-  Indonesia; 2025 annual report gives tin TONNES only - resource 799,592 t Sn and reserve 313,000 t Sn split onshore/offshore, no ore
-  tonnage, grade, class or reporting code; rows carry class 'Measured+Indicated+Inferred'/'Proven+Probable' only as totals - say so),
-  San Rafael (3958, Minsur, Peru; 4Q25 results - production and costs only, no reserves; Minsur sold Taboca/Pitinga in 2025).
-  Producers' period figures (production, AISC, C1, realised price) are in the document text, not in fs_ facts. DEVELOPMENT: Oropesa (3953,
-  Elementos, Spain, DFS Apr 2025, NPV8 A$215.9M post-tax at US$30,000/t Sn - capex is in EUR (149.3M), costs in US$; maiden reserve 15.9 Mt
-  at 0.36% Sn; location = Fuente Obejuna town), Taronga (3952, First Tin, NSW, DFS May 2024, NPV8 A$98.3M post-tax at US$26,000/t; Metals X
-  made a cash offer for First Tin in Nov 2026), Tallebung (755, Sky Metals, NSW, PFS Aug 2026, Sn-W-Ag, NPV8 A$309.3M post-tax at
-  US$45,000/t Sn, US$1,500/mtu WO3, US$50/oz Ag; no Ore Reserve and about a third of the production target is Inferred), Heemskirk (3954,
-  Stellar, Tasmania; latest economics = Sep 2024 SCOPING study, pre-tax NPV8 A$122M at US$28,000/t, which PRE-DATES the Feb 2026 Queen Hill
-  and Jul 2026 Severn resource updates; current resource rows come from the Jul 2026 release (doc 999) and sit on the Queen Hill (1125936),
-  Severn (1095681) and Heemskirk (1094875; Montana, St Dizier) occurrences; the PFS had not been released at load time), South Crofty (3950,
-  Cornish Metals, Cornwall, PEA Sep 2025, base NPV at 6% GBP180M post-tax (US$235M) at US$33,900/t; no reserve; Upper Mine contained metal
-  only as tin-equivalent), Redmoor (3951, Strategic Minerals, Cornwall; Mar 2026 economic SENSITIVITY RNS, NOT a study, on a 100% Inferred
-  resource; NPV8 US$1.54bn base case driven mainly by tungsten at US$1,200/mtu WO3 - say so), East Kemptville (3279, Avalon, Nova Scotia,
-  PEA Aug 2018 - old; NPV8 C$5.6M post-tax at US$21,038/t). Earlier tin documents: Mt Lindsay (doc 723), Manono (doc 895).
+  TIN (documents 985-1000, loaded 14 Dec 2026, created_by 'claude_report_summaries_tin_20261214', 74 rows; 13 mines/projects: Bisie,
+  Renison, Uis, PT Timah, San Rafael (producing); Oropesa, Taronga, Tallebung, Heemskirk, South Crofty, Redmoor, East Kemptville; commodity
+  1097 Sn ('% Sn'), with 1103 W ('% WO3'), 1106 Cu, 1109 Zn and 1115 Ag rows only where they carry value; resources inclusive of reserves
+  unless the comment says otherwise; figures 100% basis; each document has a full_report_reference). Each project's study status, basis,
+  ownership, price case and warnings are PROJECT NOTES: call project_brief (the project, or commodity 'tin' for the list) and state every
+  note that bears on the answer. Producers' period figures (production, AISC, C1, realised price) are in the document text, not fs_ facts.
+  Earlier tin documents: Mt Lindsay (doc 723), Manono (doc 895).
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

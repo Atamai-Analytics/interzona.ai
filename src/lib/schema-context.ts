@@ -816,6 +816,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   see that paragraph.
   TIN (created_by 'claude_report_summaries_tin_20261214', source_document_id 985-1000, 74 rows): 13 mines/projects - project_brief gives each one's rows and notes.
   ZINC (created_by 'claude_report_summaries_zinc_20261214', source_document_id 1001-1013, 237 rows): 11 mines/projects - project_brief gives each one's rows and notes.
+  LEAD (created_by 'claude_report_summaries_lead_20261214', source_document_id 1031-1047, 258 rows): 15 mines/projects - project_brief gives each one's rows and notes.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -2462,6 +2463,14 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   status, basis, ownership, price case and warnings are PROJECT NOTES: call project_brief (the project, or commodity 'zinc' for the list) and
   state every note that bears on the answer. Producers' period figures are in the document text, not fs_ facts. Earlier zinc documents:
   Sulphur Springs (doc 802); ILZSG market summaries (docs 496-497).
+  LEAD (documents 1031-1047, loaded 14 Dec 2026, created_by 'claude_report_summaries_lead_20261214', 258 rows; producing mines Cannington,
+  McArthur River, Mount Isa zinc-lead (George Fisher, Lady Loretta, Black Star, Handlebar Hill), Federation, Peak, Lucky Friday, Greens Creek,
+  Galena Complex, Woodlawn and Hindustan Zinc's Rampura Agucha, Kayad, Sindesar Khurd, Rajpura Dariba, Zawar plus Bamnia Kalan; commodity 1108 Pb
+  ('% Pb') with 1109 Zn, 1115 Ag, 1106 Cu and 1116 Au rows for the same tonnage (never add them up as separate ore). Hecla reports SHORT TONS and
+  oz/ton (silver grade in the comment): quote Lucky Friday and Greens Creek reserves from the FY2025 10-K documents (31 Dec 2025); their Feb 2022
+  technical reports hold the latest NPVs, which are historical. Hindustan Zinc gives reserves only as Proven+Probable and resources as
+  Measured+Indicated. Red Dog (doc 1011) and Rosebery/Dugald River/Tara/Aripuana (zinc paragraph) are also major lead producers. Each project's
+  notes: call project_brief (the project, or commodity 'lead' for the list) and state every note that bears on the answer.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

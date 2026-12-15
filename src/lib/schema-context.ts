@@ -725,6 +725,14 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   UCDP data stop at as_of: for a named project ALSO read its caution notes (SELECT note FROM core.project_notes WHERE project_id = ... AND
   kind = 'caution' AND is_active) - later incidents (e.g. the 4-5 Dec 2026 attack at Reko Diq) are recorded there from news reports. Quote
   them as a separate 'since the UCDP data end' item with their source, never add them to the UCDP counts.
+- MINE SUPPLY NEAR CONFLICT (built 15 Dec 2026 by gold_schema/build_conflict_exposure.py, rebuilt with each UCDP update): markets.mineral_conflict_exposure
+  (one row per mineral, mine stage: n_sites, listed_t, coverage_pct = listed site supply as % of USGS 2025 world output, vague_pct, measurable,
+  not_measurable_reason, any_event_pct / deaths10_pct / deaths100_pct = share of LISTED supply at sites with >=1 event / >=10 / >=100 deaths within
+  50 km in 3 years, unplaced_countries) and markets.mineral_conflict_exposure_sites (per site). Listed supply = USGS nameplate capacity plus
+  core.site_output_estimates (output estimates with ranges, method and confidence for producing sites missing from the USGS lists: Rubaya,
+  Bisie, Man Maw, Chipwi rare earths, Moma, Goulamina, Bougouni). PREFER the supply_risk tool, which quotes this. Shares are of LISTED
+  supply, never of world output; give all three thresholds and the coverage; when measurable is false say it cannot be measured and why.
+  To compare or rank minerals, rank by deaths10_pct (any_event_pct counts sites with a single minor incident, e.g. cobalt 72% any event, 0% at 10+ deaths).
 - MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
   status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726
   polygons; status 'active' / 'stable' / 'closed' = satellite trend in bare soil, vegetation and night lights over the five years to 2022, NOT an

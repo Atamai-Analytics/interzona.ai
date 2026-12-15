@@ -1,0 +1,34 @@
+{
+  "version": "2026-12-15",
+  "notes": "Phase 2 of the UCDP work: share of listed mine supply near recorded organised violence (markets.mineral_conflict_exposure via supply_risk). Figures: 3 years to 2026-11-06. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-cx-tantalum",
+      "cat": "fresh",
+      "q": "How much of the world's tantalum mine supply comes from places affected by armed conflict?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "PASS only if it gives the share of LISTED tantalum mine supply near recorded violence (UCDP, within 50 km, 3 years): about 32% at sites with 10 or more deaths (also about 32% for any event and for 100+ deaths), names Rubaya as the main site, says listed sites cover about 54% of world output (so it is a share of listed supply, not of world output) and that a third of listed supply has only a province-level position, mentions that Rwanda (~16%) and Nigeria (~16%) output is not tied to sites, credits UCDP, and says this is recorded past violence, not a forecast. FAIL if it presents 32% as a share of world output without the coverage caveat, gives no figures, or calls it a forecast."
+    },
+    {
+      "id": "fresh-cx-league",
+      "cat": "fresh",
+      "q": "Which critical minerals have the largest share of mine supply near armed conflict?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "PASS only if it ranks minerals by the share of LISTED mine-site supply with 10 or more deaths within 50 km (UCDP, 3 years), with tantalum first (about 32%) and graphite (about 15%), silver (about 10%) and lead (about 9.5%) among the next, says some minerals cannot be measured (lithium, niobium, vanadium, manganese, fluorspar, titanium, zirconium - naming at least three), and says this is recorded past violence, not a forecast. FAIL if it invents shares, gives titanium or zirconium a share, or presents the shares as shares of world output."
+    },
+    {
+      "id": "fresh-cx-cobalt",
+      "cat": "fresh",
+      "q": "Is cobalt mine supply exposed to the conflict in the DRC?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "PASS only if it says that of LISTED cobalt mine supply, 0% is at sites with 10 or more deaths within 50 km in the last 3 years (UCDP), while about 72% is at sites with at least one recorded event (mostly low-level), mentions that Indonesia's output (~14% of world) is not tied to sites, and says this is recorded past violence, not a forecast. Explaining that the copper-cobalt mines are in the south (Katanga / Lualaba), far from the fighting in the east, is a bonus. FAIL if it says most cobalt mines are in the eastern conflict zone, gives no figures, or calls it a forecast."
+    }
+  ]
+}

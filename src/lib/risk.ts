@@ -34,6 +34,7 @@ const CREDITS = {
   rmis: "European Commission, Raw Materials Information System (2023 CRM assessment indicators)",
   wgi: "Worldwide Governance Indicators, 2026 Update, World Bank (www.govindicators.org), CC BY 4.0",
   iea: "IEA (2026), Critical Minerals Data Explorer / Global Critical Minerals Outlook 2026, IEA, Paris, Licence: CC BY 4.0",
+  ucdp: "UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026, Uppsala Conflict Data Program (CC BY 4.0); site supply from USGS facility lists and Interzona output estimates",
   usgs_sr: "Nassar, N.T., and Fortier, S.M., 2025, Data for assessment of mineral commodity supply risk 2018: U.S. Geological Survey data release, doi:10.5066/P17VZTQR (public domain); method Nassar et al. 2020, Science Advances 6, eaay8647",
 };
 
@@ -49,6 +50,31 @@ const HOW =
   "USGS shares are estimates and count named countries only; production location is not ownership. " +
   "Stages marked (IEA 2025) are refining shares from the IEA Global Critical Minerals Outlook 2026 (base year 2025 of its projections; top six countries named, so HHI is a lower bound; export measures matched on any product of the mineral); USGS has no refining table for cobalt, lithium, nickel, graphite or rare earths. IEA projections for 2030-2040 are scenarios built from announced projects, not forecasts of policy." +
   (WGI_ENABLED ? HOW_WGI : " Political-stability (governance) scores are not available in this tool at present.");
+
+// ---- Mine supply near recorded organised violence (Phase 2 of the UCDP work) ------------------------------------------------------------
+// markets.mineral_conflict_exposure, built by gold_schema/build_conflict_exposure.py: share of LISTED mine-stage site supply (USGS nameplate
+// capacity + core.site_output_estimates) within 50 km of UCDP events over 3 years, at three thresholds. Not shares of world output.
+const fmtN = (x: unknown) => Number(x).toLocaleString("en-US");
+async function conflictExposure(mineral?: string): Promise<Q[]> {
+  return q(`SELECT * FROM markets.mineral_conflict_exposure${mineral ? ` WHERE mineral = '${esc(mineral)}'` : ""} ORDER BY mineral`, 100).catch(() => [] as Q[]);
+}
+async function exposureSentence(x: Q): Promise<{ statement: string; sites: Q[] }> {
+  const label = String(x.label).toLowerCase(), asOf = String(x.conflict_as_of ?? "").slice(0, 10);
+  if (!x.measurable) return { statement: `Mine supply near recorded violence cannot be measured for ${label}: ${x.not_measurable_reason} (UCDP events against listed mine sites), so no share is given.`, sites: [] };
+  const sites = await q(`SELECT name, country, source, listed_t, share_of_listed_pct, location_precision, events_50km_3y, deaths_50km_3y, events_100km_3y, deaths_100km_3y
+    FROM markets.mineral_conflict_exposure_sites WHERE mineral = '${esc(String(x.mineral))}' AND NOT vague AND deaths_50km_3y >= 10 ORDER BY share_of_listed_pct DESC, deaths_50km_3y DESC LIMIT 15`, 15).catch(() => [] as Q[]);
+  const unplaced = (Array.isArray(x.unplaced_countries) ? x.unplaced_countries : JSON.parse(String(x.unplaced_countries ?? "[]"))) as { country: string; share_of_world_pct: number }[];
+  const est = Number(x.estimates_t) > 0;
+  const cov = Number(x.coverage_pct);
+  const s = [
+    `Mine supply near recorded violence (UCDP, within 50 km, 3 years to ${asOf}): ${x.any_event_pct}% of listed ${label} mine supply is at sites with at least one organised-violence event, ${x.deaths10_pct}% at sites with 10 or more deaths and ${x.deaths100_pct}% at sites with 100 or more deaths.${Number(x.any_event_pct) - Number(x.deaths10_pct) >= 20 ? ` Most of the first figure is low-level violence: ${r1(Number(x.any_event_pct) - Number(x.deaths10_pct))}% of listed supply is at sites with at least one event but fewer than 10 deaths, so the 10-death share is the better measure of exposure to serious violence.` : ""}`,
+    `Listed supply is ${x.n_sites} sites (USGS nameplate capacity${est ? " plus Interzona output estimates for producing sites missing from the USGS lists" : ""}; ${x.basis}) adding up to ${cov}% of world mine output in ${x.world_year}${cov > 110 ? " (capacity exceeds output)" : ""}, so these are shares of listed supply, not of world output${Number(x.vague_pct) > 0 ? `; ${x.vague_pct}% of listed supply has only a province-level position and is not judged` : ""}.`,
+    sites.length ? `Largest listed supply at sites with 10 or more deaths within 50 km: ${sites.slice(0, 5).map((t) => `${t.name} (${t.country}; ${t.share_of_listed_pct}% of listed supply; ${fmtN(t.events_50km_3y)} events / ${fmtN(t.deaths_50km_3y)} deaths within 50 km${String(t.source).startsWith("Interzona") ? "; output is an Interzona estimate" : ""})`).join("; ")}.` : "",
+    unplaced.length ? `Producers whose output is mostly not tied to listed sites, so its exposure is unknown: ${unplaced.slice(0, 6).map((u) => `${u.country} (${u.share_of_world_pct}% of world output)`).join(", ")}.` : "",
+    "This is recorded past violence, not a forecast or a safety rating.",
+  ].filter(Boolean);
+  return { statement: s.join(" "), sites };
+}
 
 type Row = { id: number; mineral: string; label: string; usgs_commodity: string; usgs_stage: string; hs6: string[]; restriction_commodities: string[]; trade_form: string; flag: string | null };
 const arr = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : typeof x === "string" ? x.replace(/^\{|\}$/g, "").split(",").map((s) => s.replace(/^"|"$/g, "")).filter(Boolean) : []);
@@ -218,6 +244,14 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       ...(licOnly.length ? [`In ${licOnly.map((x) => x.r.label).join(", ")} the export controls counted are licensing only (no ban or quota in force in ${YEAR}); licensing ranges from routine permits to licences that work as bans, so check the documents before treating these as restrictions.`] : []),
       ...(WGI_ENABLED ? [`Political stability (World Bank WGI ${d.govYear}; low = Political Stability estimate below -1, about one standard deviation below the world average: ${d.lowCount} of ${d.scoredCount} countries): the stages with the largest share of supply from low-stability producers are ${[...scored].sort((a, b) => (b.s.low_stability_share_pct ?? 0) - (a.s.low_stability_share_pct ?? 0)).slice(0, 5).map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage} ${x.s.low_stability_share_pct}%`).join(", ")}.`] : []),
       ...(srAll.length ? [`USGS supply risk to the U.S. manufacturing sector (data year 2018, ${srAll.filter((x) => x.p === "SR").length} commodities; a separate U.S.-only score from 0 to 1): highest ${srAll.filter((x) => x.p === "SR").sort((a, b) => b.v - a.v).slice(0, 10).map((x) => `${x.commodity} ${x.text}`).join(", ")}.`] : []),
+      ...(await (async () => {
+        const cx = await conflictExposure();
+        const ok = cx.filter((x) => x.measurable).sort((a, b) => Number(b.deaths10_pct) - Number(a.deaths10_pct) || Number(b.any_event_pct) - Number(a.any_event_pct));
+        if (!ok.length) return [];
+        evidence.push({ kind: "data", label: CREDITS.ucdp, detail: "share of listed mine supply within 50 km of organised violence, 3 years" });
+        const no = cx.filter((x) => !x.measurable).map((x) => String(x.label));
+        return [`Mine supply near serious recorded violence, ranked by the share of LISTED mine-site supply at sites with 10 or more deaths within 50 km (UCDP, 3 years to ${String(ok[0].conflict_as_of).slice(0, 10)}; lead with this ranking - shares near 'any event' count single minor incidents): ${ok.slice(0, 8).map((x) => `${x.label} ${x.deaths10_pct}%`).join(", ")}; ${ok.filter((x) => Number(x.deaths10_pct) === 0).map((x) => x.label).join(", ")} 0%.${no.length ? ` Not measurable (too little of world output tied to placed sites): ${no.join(", ")}.` : ""} Recorded past violence, not a forecast; ask about one mineral for the sites and the three thresholds.`];
+      })()),
       `Least exposed by this measure: ${scored.slice(-4).map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage} (${x.s.controlled_share_pct ?? 0}% under controls, HHI ${x.s.hhi})`).join("; ")}.`,
     ];
     const dataset: Dataset = {
@@ -235,7 +269,7 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
         stages_covered: scored.length,
         how_to_read: HOW + (srAll.length ? " " + SR_NOTE : ""),
         how_to_answer: "Quote the statements and the rows for every number; explain the two dimensions (concentration, export controls in force) and the restriction-weighted HHI in one or two plain sentences; then search the documents for measures since 2024 and cite them. Do not add minerals, producers or measures not listed, and do not turn this into a probability or a price forecast." + (WGI_ENABLED ? " Whenever you quote a political-stability figure, name the source as the World Bank Worldwide Governance Indicators (2026 update) and say in one phrase that the scores are perception-based and, as the World Bank advises, not definitive criteria for investment decisions." : " Political-stability (governance) scores are not available at present: say so, do not supply WGI or other governance scores from memory or from a web search, and point the user to www.govindicators.org if they want them."),
-        credits: [CREDITS.usgs, CREDITS.oecd, ...(WGI_ENABLED ? [CREDITS.wgi] : []), CREDITS.iea, ...(srAll.length ? [CREDITS.usgs_sr] : [])],
+        credits: [CREDITS.usgs, CREDITS.oecd, ...(WGI_ENABLED ? [CREDITS.wgi] : []), CREDITS.iea, ...(srAll.length ? [CREDITS.usgs_sr] : []), ...(evidence.some((e) => e.kind === "data" && e.label === CREDITS.ucdp) ? [CREDITS.ucdp] : [])],
       }),
       evidence,
       datasets: [dataset],
@@ -317,6 +351,16 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
   }
   if (srMine.length) evidence.push({ kind: "data", label: CREDITS.usgs_sr, detail: `${mm.label}: supply risk to U.S. manufacturing, data year 2018` });
 
+  // Mine supply near recorded violence (Phase 2 of the UCDP work)
+  const cx = (await conflictExposure(String(mm.mineral)))[0];
+  let conflict: { statement: string; sites: Q[] } | null = null;
+  if (cx) {
+    conflict = await exposureSentence(cx);
+    statements.push(conflict.statement);
+    evidence.push({ kind: "data", label: CREDITS.ucdp, detail: `${mm.label}: listed mine supply within 50 km of organised violence, 3 years to ${String(cx.conflict_as_of).slice(0, 10)}` });
+    if (conflict.sites.length) datasets.push({ id: `risk-conflict-${mm.mineral}`, title: `${mm.label} mine sites with 10 or more deaths from organised violence within 50 km (UCDP, 3 years to ${String(cx.conflict_as_of).slice(0, 10)})`, columns: ["Site", "Country", "Supply figure", "Listed supply (t)", "Share of listed supply (%)", "Events 50 km", "Deaths 50 km", "Events 100 km", "Deaths 100 km", "Position"], rows: conflict.sites.map((t) => [String(t.name), String(t.country), String(t.source), Number(t.listed_t), Number(t.share_of_listed_pct), Number(t.events_50km_3y), Number(t.deaths_50km_3y), Number(t.events_100km_3y), Number(t.deaths_100km_3y), String(t.location_precision ?? "point")]) });
+  }
+
   // Measures since the OECD inventory ends (2024): counts only from the licensed Stratellar controls data (no record content here).
   const strat = await stratellarSummary(String(mm.mineral).replace(/_/g, " ")).catch(() => null);
   if (strat) {
@@ -334,9 +378,10 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
       iea_outlook: outlook.length ? { note: "IEA base-case projections (Global Critical Minerals Outlook 2026): operating and announced projects weighted by probability of coming online; top six countries named.", rows: outlook } : null,
       notes: flags,
       how_to_read: HOW + (srMine.length ? " " + SR_NOTE : ""),
+      conflict_exposure: cx ? { note: "Share of LISTED mine-site supply (USGS nameplate capacity plus Interzona output estimates) within 50 km of UCDP organised-violence events in the 3 years to the date given; quote the statement as given with all three thresholds, the coverage and the unplaced producers; recorded past violence, not a forecast.", measurable: cx.measurable, coverage_pct: cx.coverage_pct } : null,
       stratellar_since_2024: strat ? { note: "Counts of control clauses recorded by Stratellar (licensed; selective and historical, legal status as of the date given); not part of the OECD-based scores.", credit: strat.credit } : null,
-      how_to_answer: "Quote the statements for every number; explain concentration, the share under export controls and the restriction-weighted HHI in plain words; give the importer view if asked; for measures since 2024 quote the Stratellar statement if present (credit it with its as-of date, say it is selective and not counted in the scores) and offer export_controls for the individual clauses, then search the documents for anything else and cite them. Never give a probability or a price forecast, and do not add producers or measures not listed. For what a cut would do, offer the supply-disruption scenario." + (WGI_ENABLED ? " Whenever you quote a political-stability figure, name the source as the World Bank Worldwide Governance Indicators (2026 update) and say in one phrase that the scores are perception-based and, as the World Bank advises, not definitive criteria for investment decisions." : " Political-stability (governance) scores are not available at present: say so, do not supply WGI or other governance scores from memory or from a web search, and point the user to www.govindicators.org if they want them."),
-      credits: Object.values(CREDITS).filter((c) => (WGI_ENABLED || c !== CREDITS.wgi) && (srMine.length > 0 || c !== CREDITS.usgs_sr)),
+      how_to_answer: "Quote the statements for every number; explain concentration, the share under export controls and the restriction-weighted HHI in plain words; give the importer view if asked; for measures since 2024 quote the Stratellar statement if present (credit it with its as-of date, say it is selective and not counted in the scores) and offer export_controls for the individual clauses, then search the documents for anything else and cite them. Never give a probability or a price forecast, and do not add producers or measures not listed. For what a cut would do, offer the supply-disruption scenario. If a 'Mine supply near recorded violence' statement is present, quote it as given (all three thresholds, the coverage and the unplaced producers; never call it a share of world output), credit UCDP, and say it is recorded past violence, not a forecast." + (WGI_ENABLED ? " Whenever you quote a political-stability figure, name the source as the World Bank Worldwide Governance Indicators (2026 update) and say in one phrase that the scores are perception-based and, as the World Bank advises, not definitive criteria for investment decisions." : " Political-stability (governance) scores are not available at present: say so, do not supply WGI or other governance scores from memory or from a web search, and point the user to www.govindicators.org if they want them."),
+      credits: Object.values(CREDITS).filter((c) => (WGI_ENABLED || c !== CREDITS.wgi) && (srMine.length > 0 || c !== CREDITS.usgs_sr) && (cx || c !== CREDITS.ucdp)),
       caveat_wgi: !WGI_ENABLED ? undefined : "World Bank WGI scores are perception-based composites with confidence bands; the World Bank advises they should not serve as definitive criteria for investment or other critical financial decisions.",
     }),
     evidence,

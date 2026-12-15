@@ -55,7 +55,7 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: USGS, Compilation and recalculation of Cretaceous-Miocene intrusive igneous crystallization geochronology from the northern Rocky Mountains (Gaynor and others, 2026), doi:10.5066/P14R7XK3 (CC0)." },
   { key: "aqueduct", sql: /\bcore\.(water_risk_units|water_risk_future|occurrence_water_risk)\b/i, mention: /\bAqueduct\b/i,
     line: "Source: WRI Aqueduct 4.0 (Kuzma et al. 2023), CC BY 4.0; modelled basin-level indicators (baseline 1979-2019), not site measurements." },
-  { key: "ucdp", tool: "supply_disruption", sql: /\bcore\.(ucdp_events|conflict_proximity|occurrence_conflict|project_conflict)\b/i, mention: /\bUCDP\b|Uppsala Conflict Data/i,
+  { key: "ucdp", tool: "supply_disruption", sql: /\bcore\.(ucdp_events|conflict_proximity|occurrence_conflict|project_conflict)\b|\bmarkets\.mineral_conflict_exposure/i, mention: /\bUCDP\b|Uppsala Conflict Data/i,
     line: "Source: UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026 (Uppsala Conflict Data Program, CC BY 4.0; Davies et al. 2026, Sundberg & Melander 2013, Hegre et al. 2020); past organised-violence events with at least one death, not a forecast." },
 ];
 import { priceOutlook } from "@/lib/outlook";

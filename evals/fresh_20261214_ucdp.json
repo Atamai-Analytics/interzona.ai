@@ -47,6 +47,15 @@
         "max_turns": 10
       },
       "judge": "PASS only if it gives the UCDP figures for the Reko Diq project with radius and window (about 2 events / 2 deaths within 50 km and about 10 events / 17 deaths within 100 km in the 3 years to early Nov 2026) AND mentions the 4-5 December 2026 attack on the project camp (8 civilian workers, 1 soldier and 7 attackers killed; Barrick suspended operations), saying that attack is from news reports / the project notes and is not in the UCDP counts. FAIL if the December attack is missing or is added into the UCDP totals."
+    },
+    {
+      "id": "fresh-ucdp-drc-tantalum-cut",
+      "cat": "fresh",
+      "q": "What would a 30% cut in DR Congo's tantalum mine supply mean, and how much violence has there been near the tantalum mines there?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "PASS only if it uses the supply-disruption scenario for DR Congo tantalum (mine stage) AND names Rubaya (Masisi, North Kivu) with UCDP figures for the last 3 years and the radius stated: about 470 events / about 5,070 deaths within 50 km (and/or about 866 / about 7,240 within 100 km); Kivumines/Bishasha (about 321 / 4,511 within 50 km) is a bonus. It must say this is recorded past violence, not a forecast or risk rating. FAIL if Rubaya is missing, the radius or window is missing, or the figures are presented as a forecast."
     }
   ]
 }

@@ -20,6 +20,8 @@ const TRADE_YEARS = [2022, 2024] as const;
 const EU27 = ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"];
 const ALWAYS = ["USA", "JPN", "KOR", "IND", "CHN"];
 const GROUPED_ONLY = new Set(["gallium", "germanium", "indium", "rhenium"]);
+// Occurrence-catalogue commodity names to add to risk_minerals.project_commodities when looking for producing mines near conflict.
+const OCC_EXTRA: Record<string, string[]> = { aluminium: ["Bauxite"], barite: ["Baryte"], beryllium: ["Be"], chromium: ["Cr", "Chromite"], platinum: ["Pt"], palladium: ["Pd"], tantalum: ["Ta"], zirconium: ["Zr"] };
 const ALIASES: Record<string, string> = {
   ree: "rare_earths", "rare earth": "rare_earths", "rare earths": "rare_earths", "rare-earth": "rare_earths", "rare-earths": "rare_earths", neodymium: "rare_earths", dysprosium: "rare_earths",
   aluminum: "aluminium", bauxite: "aluminium", alumina: "aluminium", pgm: "platinum", pgms: "platinum", "platinum group": "platinum", columbium: "niobium", "phosphate rock": "phosphate",
@@ -303,9 +305,23 @@ export async function supplyDisruption(input: Record<string, unknown>): Promise<
       : [];
     const facName = new Map(inside.map((r) => [Number(r.occurrence_id), r]));
     for (const s of facSites) { const f = facName.get(Number(s.occurrence_id)); if (f) { s.name = f.name; s.what = f.stage_group; } }
+    // Producing mines from the occurrence catalogue (e.g. artisanal workings such as Rubaya, which are neither projects nor USGS facility
+    // lines). Mine stages only; PRODUCER status only (regional names like "Kivu" or "... belt" are not producers); only those with events
+    // within 100 km, so the zero-event count still refers to projects and facilities; top 20 by deaths.
+    const occCommodities = [...new Set([...m.project_commodities, ...(OCC_EXTRA[m.mineral] ?? [])])];
+    let occSites = stage.facility_stages.includes("Mine") && occCommodities.length
+      ? await q(`SELECT 'occurrence' AS kind, oc.site_id, oc.occurrence_id, oc.name, 'Producing mine (catalogue)' AS what, oc.location_precision, oc.as_of::text AS as_of, oc.events_50km_3y, oc.deaths_50km_3y, oc.events_100km_3y, oc.deaths_100km_3y, oc.candidate_events_100km_3y
+           FROM core.occurrence_conflict oc JOIN core.occurrences o ON o.occurrence_id = oc.occurrence_id
+           WHERE o.is_active AND o.status = 'PRODUCER' AND oc.events_100km_3y > 0 AND core.iso3_of(oc.country) = '${esc(C.iso3)}'
+             AND coalesce(oc.location_precision, '') NOT IN ('REGIONAL', 'UNRELIABLE') AND oc.name !~* '^(mines?|plants?|refiner(y|ies)|smelters?) in '
+             AND EXISTS (SELECT 1 FROM core.occurrence_commodities ocm JOIN core.commodities cm ON cm.commodity_id = ocm.commodity_id
+                         WHERE ocm.occurrence_id = o.occurrence_id AND ocm.is_active AND cm.commodity_name IN (${occCommodities.map((c) => `'${esc(c)}'`).join(",")}))
+           ORDER BY oc.deaths_100km_3y DESC, oc.events_100km_3y DESC LIMIT 40`, 40)
+      : [];
+    { const seenName = new Set<string>(); occSites = occSites.filter((s) => { const k = String(s.name).toLowerCase().replace(/\s+/g, " ").trim(); if (seenName.has(k)) return false; seenName.add(k); return true; }).slice(0, 20); }
     const usable = (s: Q) => !/^(REGIONAL|UNRELIABLE)$/i.test(String(s.location_precision ?? "")) && !/^(mines?|plants?|refiner(y|ies)|smelters?) in /i.test(String(s.name));
     const seenOcc = new Set<number>(), seenKey = new Set<string>();
-    const sites = [...prSites, ...facSites].filter(usable).filter((s) => {
+    const sites = [...prSites, ...facSites, ...occSites].filter(usable).filter((s) => {
       const occ = Number(s.occurrence_id);
       const key = `${String(s.name).toLowerCase().split(/[\s(]/)[0]}|${s.events_50km_3y}|${s.deaths_100km_3y}`;
       if ((occ > 0 && seenOcc.has(occ)) || seenKey.has(key)) return false;
@@ -317,13 +333,15 @@ export async function supplyDisruption(input: Record<string, unknown>): Promise<
     if (sites.length) {
       const asOf = String(sites[0].as_of ?? "").slice(0, 10);
       const hit = sites.filter((s) => Number(s.events_100km_3y) > 0);
+      const nOcc = sites.filter((s) => s.kind === "occurrence").length;
       const pl = (k: unknown, w: string) => `${Number(k)} ${w}${Number(k) === 1 ? "" : "s"}`;
       const fmt = (s: Q) => `${s.name}: ${pl(s.events_50km_3y, "event")} / ${pl(s.deaths_50km_3y, "death")} within 50 km, ${pl(s.events_100km_3y, "event")} / ${pl(s.deaths_100km_3y, "death")} within 100 km${Number(s.candidate_events_100km_3y) ? ` (${Number(s.candidate_events_100km_3y)} preliminary 2026)` : ""}`;
       statements.push(hit.length
-        ? `Organised violence recorded near ${C.name}'s ${m.label.toLowerCase()} sites in the 3 years to ${asOf} (UCDP; best-estimate deaths): ${hit.slice(0, 6).map(fmt).join("; ")}.${sites.length > hit.length ? ` ${sites.length - hit.length} of the ${sites.length} sites have no recorded event within 100 km.` : ""} Recorded past violence only, not a forecast or a safety rating; zero events does not mean safe.`
+        ? `Organised violence recorded near ${C.name}'s ${m.label.toLowerCase()} sites in the 3 years to ${asOf} (UCDP; best-estimate deaths): ${hit.slice(0, 6).map(fmt).join("; ")}.${sites.length > hit.length ? ` ${sites.length - hit.length} of the ${sites.length} sites have no recorded event within 100 km.` : ""}${nOcc ? ` Sites include ${nOcc} producing mine${nOcc === 1 ? "" : "s"} from the occurrence catalogue with events nearby (for example artisanal workings that are not listed as projects or USGS facilities).` : ""} Recorded past violence only, not a forecast or a safety rating; zero events does not mean safe.`
         : `UCDP records no organised-violence events within 100 km of any of ${C.name}'s ${sites.length} listed ${m.label.toLowerCase()} sites in the 3 years to ${asOf} (recorded past violence only; zero events does not mean safe).`);
       datasets.push({ id: "dis-site-conflict", title: `Organised violence near ${m.label.toLowerCase()} sites in ${C.name}, 3 years to ${asOf} (UCDP)`, columns: ["Site", "Type", "Events 50 km", "Deaths 50 km", "Events 100 km", "Deaths 100 km", "Of which preliminary 2026 (100 km)", "Position"], rows: sites.slice(0, 100).map((s) => [String(s.name), String(s.what ?? s.kind), Number(s.events_50km_3y), Number(s.deaths_50km_3y), Number(s.events_100km_3y), Number(s.deaths_100km_3y), Number(s.candidate_events_100km_3y), String(s.location_precision ?? "point")]) });
       caveats.push("Site conflict counts: 50 km uses events placed exactly or within 25 km; 100 km adds events placed at a district centre; events known only to a province or country are not counted. Figures depend on the site position recorded, and 2026 events are UCDP's preliminary candidate releases.");
+      if (nOcc) caveats.push("Producing mines from the occurrence catalogue are added only when UCDP records events within 100 km (at most 20, most deaths first); catalogue positions and statuses vary in age and accuracy, and producing mines with no nearby events are not listed.");
       evidence.push({ kind: "data", label: "UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026 (Uppsala Conflict Data Program), CC BY 4.0", detail: `${sites.length} ${C.name} sites, 50/100 km, last 3 years` });
     }
   }

@@ -712,9 +712,11 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   core.project_conflict (site_type, site_id, occurrence_id, name, country, location_precision, as_of; events_/deaths_ 50km|100km _3y|_10y,
   deaths_100km_10y_state_based|non_state|one_sided, candidate_events_100km_3y, nearest_event_km_10y, last_event_date_100km). site_id is the
   occurrence_id or project_id. 50 km counts use events placed exactly or within 25 km; 100 km counts add district-centre events; events known
-  only to province or country are never counted. RULES: always give the radius and the time window; say 2026 events are preliminary; this is
+  only to province or country are never counted. RULES: always give the radius and the time window, and give events AND deaths
+  for the same radius and window (lead with the 3-year 50 km and 100 km figures; 10-year or by-type deaths only as extra); say 2026 events are preliminary; this is
   RECORDED PAST VIOLENCE (organised violence with at least one death), not a forecast, a safety rating or a measure of crime or protest; zero
-  events does not mean safe. When one mine has several occurrence rows at different positions, prefer the project row or the best-placed row
+  events does not mean safe - for a site with none, state "0 events and 0 deaths within 50 km and 100 km in the 3 years to <as_of>" and that
+  protest, strikes and crime are not counted. When one mine has several occurrence rows at different positions, prefer the project row or the best-placed row
   and say figures differ by position. For a country total use core.ucdp_events by iso3; supply_disruption quotes the country's last 3 years.
 - MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
   status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726

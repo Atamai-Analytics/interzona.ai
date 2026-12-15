@@ -48,6 +48,7 @@ const CREDITS = {
   baci: "CEPII BACI (version 202601, HS12), Gaulier and Zignago (2010), Etalab Open Licence 2.0",
   oecd: "OECD Inventory of Export Restrictions on Industrial Raw Materials (2009-2024)",
   fac: "USGS Minerals Yearbook facility tables and regional compilations (public domain)",
+  ucdp: "UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026, Uppsala Conflict Data Program (CC BY 4.0)",
 };
 
 type Mineral = { mineral: string; label: string; restriction_commodities: string[]; price_series_monthly: number | null; price_series_annual: number | null; price_series_historical: number | null; facility_commodities: string[]; notes: string | null; project_commodities: string[] };
@@ -283,6 +284,49 @@ export async function supplyDisruption(input: Record<string, unknown>): Promise<
     if (pts.length >= 2) maps.push({ id: "map-dis-" + Date.now(), title: `${m.label} facilities outside ${C.name} (${[...stageSet].join(", ").toLowerCase()})`, note: "USGS facility lists; positions are the matched catalogue site or the named town. Nameplate capacity, not spare capacity.", points: pts });
     datasets.push({ id: "dis-facilities", title: `${m.label} facilities outside ${C.name}`, columns: ["Facility", "Country", "Stage", "Capacity (as published)", "Owners", "Status", "Data year"], rows: outside.sort((a, b) => Number(b.capacity_sort ?? 0) - Number(a.capacity_sort ?? 0)).slice(0, 100).map((r) => [String(r.name), nameOf(r.iso3, r.country), String(r.stage_group), (r.capacity_as_published as string) ?? null, (r.owners as string) ?? null, (r.status as string) ?? null, n(r.data_year)]) });
   } else caveats.push(`No ${m.label.toLowerCase()} facilities at this stage are in the USGS facility lists.`);
+
+  // ---- 3b. recorded organised violence near this country's own sites (UCDP via core.project_conflict / occurrence_conflict) -----------
+  // Sites = projects of this mineral in the country (any status) + the country's facilities at this stage. Province-level "Mines in ..."
+  // lines and REGIONAL/UNRELIABLE positions are left out: a province centre says nothing about distance to a mine.
+  {
+    const prSites = m.project_commodities.length
+      ? await q(`SELECT 'project' AS kind, pc.site_id, pc.occurrence_id, p.name, p.status AS what, pc.location_precision, pc.as_of::text AS as_of, pc.events_50km_3y, pc.deaths_50km_3y, pc.events_100km_3y, pc.deaths_100km_3y, pc.candidate_events_100km_3y
+           FROM core.projects p JOIN core.commodities cm ON cm.commodity_id = p.primary_commodity_id
+           LEFT JOIN core.jurisdictions j ON j.jurisdiction_id = p.jurisdiction_id LEFT JOIN core.jurisdictions par ON par.jurisdiction_id = j.parent_jurisdiction_id AND j.level <> 'COUNTRY'
+           JOIN core.project_conflict pc ON pc.site_id = p.project_id
+           WHERE p.is_active AND cm.commodity_name IN (${m.project_commodities.map((c) => `'${esc(c)}'`).join(",")}) AND coalesce(par.iso_code3, j.iso_code3) = '${esc(C.iso3)}'`, 500)
+      : [];
+    const occIds = [...new Set(inside.map((r) => Number(r.occurrence_id)).filter((x) => x > 0))];
+    const facSites = occIds.length
+      ? await q(`SELECT 'facility' AS kind, oc.site_id, oc.occurrence_id, oc.name, oc.location_precision, oc.as_of::text AS as_of, oc.events_50km_3y, oc.deaths_50km_3y, oc.events_100km_3y, oc.deaths_100km_3y, oc.candidate_events_100km_3y
+           FROM core.occurrence_conflict oc WHERE oc.site_id IN (${occIds.join(",")})`, 2000)
+      : [];
+    const facName = new Map(inside.map((r) => [Number(r.occurrence_id), r]));
+    for (const s of facSites) { const f = facName.get(Number(s.occurrence_id)); if (f) { s.name = f.name; s.what = f.stage_group; } }
+    const usable = (s: Q) => !/^(REGIONAL|UNRELIABLE)$/i.test(String(s.location_precision ?? "")) && !/^(mines?|plants?|refiner(y|ies)|smelters?) in /i.test(String(s.name));
+    const seenOcc = new Set<number>(), seenKey = new Set<string>();
+    const sites = [...prSites, ...facSites].filter(usable).filter((s) => {
+      const occ = Number(s.occurrence_id);
+      const key = `${String(s.name).toLowerCase().split(/[\s(]/)[0]}|${s.events_50km_3y}|${s.deaths_100km_3y}`;
+      if ((occ > 0 && seenOcc.has(occ)) || seenKey.has(key)) return false;
+      if (occ > 0) seenOcc.add(occ);
+      seenKey.add(key);
+      return true;
+    });
+    sites.sort((a, b) => Number(b.deaths_100km_3y) - Number(a.deaths_100km_3y) || Number(b.events_100km_3y) - Number(a.events_100km_3y));
+    if (sites.length) {
+      const asOf = String(sites[0].as_of ?? "").slice(0, 10);
+      const hit = sites.filter((s) => Number(s.events_100km_3y) > 0);
+      const pl = (k: unknown, w: string) => `${Number(k)} ${w}${Number(k) === 1 ? "" : "s"}`;
+      const fmt = (s: Q) => `${s.name}: ${pl(s.events_50km_3y, "event")} / ${pl(s.deaths_50km_3y, "death")} within 50 km, ${pl(s.events_100km_3y, "event")} / ${pl(s.deaths_100km_3y, "death")} within 100 km${Number(s.candidate_events_100km_3y) ? ` (${Number(s.candidate_events_100km_3y)} preliminary 2026)` : ""}`;
+      statements.push(hit.length
+        ? `Organised violence recorded near ${C.name}'s ${m.label.toLowerCase()} sites in the 3 years to ${asOf} (UCDP; best-estimate deaths): ${hit.slice(0, 6).map(fmt).join("; ")}.${sites.length > hit.length ? ` ${sites.length - hit.length} of the ${sites.length} sites have no recorded event within 100 km.` : ""} Recorded past violence only, not a forecast or a safety rating; zero events does not mean safe.`
+        : `UCDP records no organised-violence events within 100 km of any of ${C.name}'s ${sites.length} listed ${m.label.toLowerCase()} sites in the 3 years to ${asOf} (recorded past violence only; zero events does not mean safe).`);
+      datasets.push({ id: "dis-site-conflict", title: `Organised violence near ${m.label.toLowerCase()} sites in ${C.name}, 3 years to ${asOf} (UCDP)`, columns: ["Site", "Type", "Events 50 km", "Deaths 50 km", "Events 100 km", "Deaths 100 km", "Of which preliminary 2026 (100 km)", "Position"], rows: sites.slice(0, 100).map((s) => [String(s.name), String(s.what ?? s.kind), Number(s.events_50km_3y), Number(s.deaths_50km_3y), Number(s.events_100km_3y), Number(s.deaths_100km_3y), Number(s.candidate_events_100km_3y), String(s.location_precision ?? "point")]) });
+      caveats.push("Site conflict counts: 50 km uses events placed exactly or within 25 km; 100 km adds events placed at a district centre; events known only to a province or country are not counted. Figures depend on the site position recorded, and 2026 events are UCDP's preliminary candidate releases.");
+      evidence.push({ kind: "data", label: "UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026 (Uppsala Conflict Data Program), CC BY 4.0", detail: `${sites.length} ${C.name} sites, 50/100 km, last 3 years` });
+    }
+  }
 
   // ---- 4. project pipeline outside the country -----------------------------------------------------------------------------------------
   let pipeline: Q | null = null;

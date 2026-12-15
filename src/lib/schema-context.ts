@@ -716,8 +716,14 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   for the same radius and window (lead with the 3-year 50 km and 100 km figures; 10-year or by-type deaths only as extra); say 2026 events are preliminary; this is
   RECORDED PAST VIOLENCE (organised violence with at least one death), not a forecast, a safety rating or a measure of crime or protest; zero
   events does not mean safe - for a site with none, state "0 events and 0 deaths within 50 km and 100 km in the 3 years to <as_of>" and that
-  protest, strikes and crime are not counted. When one mine has several occurrence rows at different positions, prefer the project row or the best-placed row
-  and say figures differ by position. For a country total use core.ucdp_events by iso3; supply_disruption quotes the country's last 3 years.
+  protest, strikes and crime are not counted. When a named mine has a core.project_conflict row, THAT row's figures are the answer (lead with them); other occurrence
+  rows of the same name are at other positions - mention them only as a side note, never as the headline. With no project row, use the
+  best-placed occurrence row and say figures differ by position. Match the site by name AND country: never quote rows for a same-named place elsewhere (e.g. a
+  'La Escondida' in Mexico or Argentina is not Escondida in Chile). For a country total use core.ucdp_events by iso3; supply_disruption quotes the country's last 3 years - when it
+  has run, quote that sentence's events and deaths totals as given (do not replace them with a per-year table or a re-query).
+  UCDP data stop at as_of: for a named project ALSO read its caution notes (SELECT note FROM core.project_notes WHERE project_id = ... AND
+  kind = 'caution' AND is_active) - later incidents (e.g. the 4-5 Dec 2026 attack at Reko Diq) are recorded there from news reports. Quote
+  them as a separate 'since the UCDP data end' item with their source, never add them to the UCDP counts.
 - MINE FOOTPRINTS (loaded 29 Nov 2026; two satellite-mapped global layers, both CC BY 4.0): core.mine_footprints (footprint_id, source_system,
   status, area_ha, country_name, attrs, geom MultiPolygon 4326) - source_system 'XU_SURFACE_MINING_2025' (Xu et al. 2026, ESSD 18:6293; 74,726
   polygons; status 'active' / 'stable' / 'closed' = satellite trend in bare soil, vegetation and night lights over the five years to 2022, NOT an

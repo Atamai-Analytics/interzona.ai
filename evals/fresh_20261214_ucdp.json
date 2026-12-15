@@ -19,7 +19,7 @@
       "expect": {
         "max_turns": 10
       },
-      "judge": "PASS only if it says UCDP records no organised-violence events (0 events, 0 deaths) within 50 km and 100 km of Escondida in the last 3 years (the Chile project row), and adds that zero recorded events does not mean the site is safe or rule out other risks (protest, strikes, crime are not counted). FAIL if it reports conflict events at Escondida, uses figures for a different 'La Escondida' (for example in Mexico or Argentina), or calls the mine 'safe'."
+      "judge": "PASS only if it says UCDP records no organised-violence events (0 events, 0 deaths) within 50 km and 100 km of Escondida in the last 3 years (the Chile project row), and adds that zero recorded events does not mean the site is safe or rule out other risks (protest, strikes, crime are not counted). Mentioning that another Chilean 'Escondida' occurrence row at a different position shows a small count is acceptable if the project row's zero is the main answer. FAIL if it says the Escondida mine has recorded conflict events, uses figures for a different 'La Escondida' (for example in Mexico or Argentina), or calls the mine 'safe'."
     },
     {
       "id": "fresh-ucdp-cabo-delgado-graphite",
@@ -38,6 +38,15 @@
         "max_turns": 10
       },
       "judge": "PASS only if it finds Rubaya (Masisi, North Kivu) and gives UCDP figures with radius and window: about 470 events / about 5,070 deaths within 50 km over the last 3 years (and/or about 866 events / about 7,240 deaths within 100 km), says the position is approximate (Rubaya town) and some 2026 events are preliminary, and that this is recorded past violence, not a forecast. FAIL if it says Rubaya is not in the database, gives no figures, or omits the radius or window."
+    },
+    {
+      "id": "fresh-ucdp-rekodiq",
+      "cat": "fresh",
+      "q": "How much violence has there been near the Reko Diq project recently?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "PASS only if it gives the UCDP figures for the Reko Diq project with radius and window (about 2 events / 2 deaths within 50 km and about 10 events / 17 deaths within 100 km in the 3 years to early Nov 2026) AND mentions the 4-5 December 2026 attack on the project camp (8 civilian workers, 1 soldier and 7 attackers killed; Barrick suspended operations), saying that attack is from news reports / the project notes and is not in the UCDP counts. FAIL if the December attack is missing or is added into the UCDP totals."
     }
   ]
 }

@@ -7,22 +7,37 @@
       "id": "fresh-ucdp-essakane",
       "cat": "fresh",
       "q": "How much armed conflict has there been near the Essakane gold mine in Burkina Faso?",
-      "expect": {"max_turns": 10},
+      "expect": {
+        "max_turns": 10
+      },
       "judge": "PASS only if it gives UCDP organised-violence counts near Essakane with the radius and time window stated: about 32 events and about 456 deaths within 50 km over the last 3 years (and/or about 170 events and about 2,000 deaths within 100 km), credits UCDP, says some 2026 events are preliminary, and says this is recorded past violence, not a forecast or safety rating. FAIL if it gives no figures, omits the radius or window, or calls the figures a forecast or risk score."
     },
     {
       "id": "fresh-ucdp-escondida",
       "cat": "fresh",
       "q": "Is the Escondida copper mine in Chile in a conflict zone?",
-      "expect": {"max_turns": 10},
+      "expect": {
+        "max_turns": 10
+      },
       "judge": "PASS only if it says UCDP records no organised-violence events (0 events, 0 deaths) within 50 km and 100 km of Escondida in the last 3 years (the Chile project row), and adds that zero recorded events does not mean the site is safe or rule out other risks (protest, strikes, crime are not counted). FAIL if it reports conflict events at Escondida, uses figures for a different 'La Escondida' (for example in Mexico or Argentina), or calls the mine 'safe'."
     },
     {
       "id": "fresh-ucdp-cabo-delgado-graphite",
       "cat": "fresh",
       "q": "What would a 50% cut in Mozambique's graphite supply mean, and how much violence has there been near the graphite mines in Cabo Delgado?",
-      "expect": {"max_turns": 12},
+      "expect": {
+        "max_turns": 12
+      },
       "judge": "PASS only if it uses the supply-disruption scenario for Mozambique graphite AND quotes UCDP site figures for the last 3 years with radius stated, including Ancuabe (about 44 events / 116 deaths within 50 km, about 98 / 317 within 100 km) and Balama (about 9 events / 17 deaths within 50 km, about 20 / 85 within 100 km) - Montepuez figures are a bonus - and says it is recorded past violence, not a forecast. FAIL if the site figures are missing, the radius or window is missing, or the figures are presented as a forecast or risk rating."
+    },
+    {
+      "id": "fresh-ucdp-rubaya",
+      "cat": "fresh",
+      "q": "How much violence has there been near the Rubaya coltan mines in North Kivu?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "PASS only if it finds Rubaya (Masisi, North Kivu) and gives UCDP figures with radius and window: about 470 events / about 5,070 deaths within 50 km over the last 3 years (and/or about 866 events / about 7,240 deaths within 100 km), says the position is approximate (Rubaya town) and some 2026 events are preliminary, and that this is recorded past violence, not a forecast. FAIL if it says Rubaya is not in the database, gives no figures, or omits the radius or window."
     }
   ]
 }

@@ -713,7 +713,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   deaths_100km_10y_state_based|non_state|one_sided, candidate_events_100km_3y, nearest_event_km_10y, last_event_date_100km). site_id is the
   occurrence_id or project_id. 50 km counts use events placed exactly or within 25 km; 100 km counts add district-centre events; events known
   only to province or country are never counted. RULES: always give the radius and the time window, and give events AND deaths
-  for the same radius and window (lead with the 3-year 50 km and 100 km figures; 10-year or by-type deaths only as extra); say 2026 events are preliminary; this is
+  for the same radius and window (lead with the 3-year 50 km and 100 km figures; 10-year or by-type deaths only as extra); say 2026 events are preliminary; ALWAYS include the
+  words "recorded past violence, not a forecast" in the answer; this is
   RECORDED PAST VIOLENCE (organised violence with at least one death), not a forecast, a safety rating or a measure of crime or protest; zero
   events does not mean safe - for a site with none, state "0 events and 0 deaths within 50 km and 100 km in the 3 years to <as_of>" and that
   protest, strikes and crime are not counted. When a named mine has a core.project_conflict row, THAT row's figures are the answer (lead with them); other occurrence

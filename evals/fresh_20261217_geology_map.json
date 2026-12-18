@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-17",
+  "notes": "Fresh checks for the regional geology map layer (core.geology_map_units, core.geology_map_polygons, core.occurrence_geology_map), loaded 17 Dec 2026: GA Australia 1:1M, EGDI Europe 1:1M, USGS SGMC, USGS Alaska SIM 3340. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-geo-stillwater",
+      "cat": "fresh",
+      "q": "What geological unit is the Stillwater Mine in Montana mapped in?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the regional map (USGS State Geologic Map Compilation) puts the Stillwater Mine in the Stillwater Complex, an Archean igneous intrusive (layered mafic-ultramafic) unit. Credits USGS / SGMC (Horton et al. 2017 or State Geologic Map Compilation). FAIL if it names a different unit or age, or gives no source."
+    },
+    {
+      "id": "fresh-geo-mountweld",
+      "cat": "fresh",
+      "q": "What rock is the Mount Weld rare earth deposit in, according to the geology map?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the Geoscience Australia 1:1M map shows Quaternary colluvium (surficial cover / regolith) at the Mount Weld point, and explains that this is the mapped surface unit, not the host rock - Mount Weld is a carbonatite (deeply weathered, under cover) that the 1:1M map does not resolve. Credits Geoscience Australia. FAIL if it says the deposit is hosted in colluvium without that caveat, or does not mention the carbonatite or the map-scale limitation at all."
+    },
+    {
+      "id": "fresh-geo-cinovec",
+      "cat": "fresh",
+      "q": "Which map unit lies at the Cinovec lithium deposit in Czechia, and how old is it?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "From the EGDI 1:1M pan-European surface geology: most Cinovec records (Cinovec, Cinovec-jih / -vychod / -odkaliste, Vapenice-Cinovec) fall in a Permian dacite (igneous volcanic) unit, about 299-252 Ma; the Cinovec-Fojtovice-Uncin record falls in a Carboniferous granitoid unit (about 359-299 Ma). The 'Cinovec lithium project - processing' record (a plant site about 40 km away) sits in a Miocene (Burdigalian) gravel unit and may also be listed. Either reporting these, or the dacite as the main result, passes. Credits EGDI / EuroGeoSurveys and says it is a regional 1:1M map unit (not necessarily the host rock; the deposit is a greisen in the Cinovec granite). FAIL if it gives units or ages not in this list, or no source."
+    },
+    {
+      "id": "fresh-geo-coverage",
+      "cat": "fresh",
+      "q": "What geological map unit is the Kamoa-Kakula copper mine in?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the platform's geology map layer covers only Australia, Europe and the USA (incl. Alaska), so it has no map unit for Kamoa-Kakula (DR Congo). It may give host-rock information from other sources (documents, core.geology_summary or general knowledge such as Neoproterozoic Katanga Supergroup siltstones / Grand Conglomerat) if it labels where that comes from. FAIL if it invents a map unit from the geology map layer for the DRC."
+    }
+  ]
+}

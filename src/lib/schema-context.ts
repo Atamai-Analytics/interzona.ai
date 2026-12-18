@@ -251,6 +251,12 @@ core.occurrence_water_risk (occurrence_id, string_id, pfaf_id) -> core.water_ris
   2030/2050/2080, indicator ws/wd/iv/sv/ba/ww, raw, score, label): WRI Aqueduct 4.0 water risk - see WATER RISK in the occurrences notes.
   Example: SELECT o.name, u.bws_label, u.drr_label, u.w_awr_min_tot_label FROM core.occurrences o JOIN core.occurrence_water_risk w
   USING (occurrence_id) JOIN core.water_risk_units u USING (string_id) WHERE o.name ILIKE 'thacker pass%'.
+core.occurrence_geology_map (occurrence_id, unit_id, polygon_id) -> core.geology_map_units (unit_id, source_system, region 'Australia' /
+  'Europe' / 'USA' / 'Alaska', source_area, unit_label, unit_name, lithology_group, lithology, age_text, age_max_ma, age_min_ma, description,
+  reference) and core.geology_map_polygons (polygon_id, unit_id, geom): regional surface geology MAP units (about 1:1M) for Australia, Europe
+  and the USA incl. Alaska only - see GEOLOGY MAP in the occurrences notes. Example: SELECT o.name, u.unit_name, u.lithology_group,
+  u.lithology, u.age_text FROM core.occurrences o JOIN core.occurrence_geology_map m USING (occurrence_id) JOIN core.geology_map_units u
+  USING (unit_id) WHERE o.name ILIKE 'mount weld%'.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
 export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data", "geochemistry_workflow", "geochemistry_scripts", "documents", "financials", "markets", "project_economics"];
@@ -705,6 +711,26 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   them; bws_raw is the ratio of water withdrawals to available renewable supply (2.2 = 220%); 'Arid and Low Water Use' (cat -1) is its own
   class, not low risk (Escondida and Salar de Atacama are in it; Thacker Pass and Mountain Pass are 'Extremely High (>80%)'); when counting
   projects by risk class, count distinct occurrences or projects, and use the baseline unless the user asks about the future.
+- GEOLOGY MAP (loaded 17 Dec 2026): core.geology_map_units / core.geology_map_polygons = regional surface geology compilations, ONLY for
+  Australia (source_system 'GA_SURFACE_GEOLOGY_1M', Geoscience Australia 1:1M, CC BY 4.0), Europe ('EGDI_SURFACE_GEOLOGY_1M', EuroGeoSurveys
+  EGDI 1:1M pan-European map, CC BY 4.0; source_area = contributing survey e.g. 'FR-BRGM', 'FI-GTK', 'no' = Norway), the conterminous USA
+  ('USGS_SGMC', State Geologic Map Compilation, source_area = state) and Alaska ('USGS_AK_SIM3340', Geologic Map of Alaska). No other country
+  has map geology here - for Canada, Africa, South America, Asia etc. say the geology map layer does not cover it (do not guess from other
+  tables). core.occurrence_geology_map gives each active occurrence inside those areas the map unit its point falls in. Columns:
+  lithology_group = simplified class made by Interzona: 'igneous intrusive', 'igneous volcanic', 'igneous (undivided)', 'metamorphic',
+  'sedimentary', 'unconsolidated sediment', 'mixed / other', 'water or ice'; lithology = the source's own terms (e.g. 'granitoid; igneous
+  felsic intrusive', 'Metamorphic, schist, Mica schist'); age_text = the source's age wording; age_max_ma / age_min_ma = older / younger
+  bound in Ma (for GA and Europe derived from ICS age names, so they are the full span of the named interval, not dates); unit_name and
+  description (GA, USGS and Alaska have formation names and descriptions; Europe units are only lithology + age, mostly no name).
+  RULES: this is a regional map (1:1M or coarser) - the unit at a deposit's point is the MAPPED SURFACE UNIT, not necessarily its host rock:
+  small intrusions, veins, dykes and contacts are not resolved, and points are often a few km off; so say "mapped in / the regional map shows",
+  never "hosted by", unless core.geology_summary or a document gives the host rock (prefer those when present, and say when they differ);
+  cover rocks (unconsolidated sediment, younger basins) often sit over the deposit - so ALWAYS also select o.occurrence_type_name (deposit
+  type, e.g. 'Carbonatite laterite REE' for Mount Weld, 'Pegmatite' ...) and state the deposit type next to the map unit, especially when the
+  map unit is cover or does not match the deposit type. For counts like "lithium occurrences mapped in granite
+  in Europe" use lithology_group and/or lithology ILIKE, count DISTINCT occurrences, and say it is based on regional map units. Credit the
+  source: Geoscience Australia; EGDI / EuroGeoSurveys (Malta: Continental Shelf Department); USGS (Horton et al. 2017 SGMC; Wilson et al.
+  2015 SIM 3340). Do not export polygons.
 - CONFLICT NEAR SITES (loaded 14 Dec 2026; UCDP Georeferenced Event Dataset 26.1 for 1989-2025 plus UCDP Candidate Events 2026 to early Nov 2026,
   Uppsala Conflict Data Program, CC BY 4.0 - credit "UCDP GED 26.1 / Candidate 2026"): core.ucdp_events (one row per organised-violence event:
   date_start, year, country, iso3, adm_1, lat, lon, where_prec 1-7 location precision, type_of_violence 1 state-based / 2 non-state / 3 one-sided,
@@ -2908,7 +2934,7 @@ const DEPENDS_ON: Partial<Record<TopicId, TopicId[]>> = {
 const TOPIC_PATTERNS: Record<TopicId, RegExp> = {
   africa: /africa|zambia|copperbelt|congo|\bdrc\b|katanga|zimbabwe|botswana|namibia|south africa|mozambique|tanzania|malawi|angola|madagascar|ghana|\bmali\b|burkina|guinea|sierra leone|liberia|c[oô]te d|ivory coast|\bniger\b|nigeria|senegal|mauritania|morocco|algeria|tunisia|egypt|sudan|ethiopia|eritrea|kenya|uganda|rwanda|burundi|gabon|cameroon|eswatini|lesotho|kansanshi|lumwana|kamoa|kolwezi|artisanal|small-scale min|\basm\b/i,
   occurrences:
-    /occurrence|deposit|\bmines?\b|mining|mineral site|prospect|resource|reserve|tonnage|grade|facilit|smelter|refiner|capacity|countr|commodit|mrds|\bhow many\b|operator|owner|project|critical mineral|exploration|\bcrma\b|critical raw material|strategic|recycl|substitut|\bunfc\b|european commission|seabed|sea[- ]?floor|offshore|deep[- ]sea|nodule|crusts?\b|sulphide|sulfide|\bisa\b|emodnet|marine|minedex|ozmin/i,
+    /occurrence|deposit|\bmines?\b|mining|mineral site|prospect|resource|reserve|tonnage|grade|facilit|smelter|refiner|capacity|countr|commodit|mrds|\bhow many\b|operator|owner|project|critical mineral|exploration|\bcrma\b|critical raw material|strategic|recycl|substitut|\bunfc\b|european commission|seabed|sea[- ]?floor|offshore|deep[- ]sea|nodule|crusts?\b|sulphide|sulfide|\bisa\b|emodnet|marine|minedex|ozmin|geolog|litholog|host[- ]?rock|bedrock|map unit|granit|greenstone|volcanic|intrusi|metamorph|sedimentary/i,
   geochemistry_data:
     /sample|geochem|assay|\bppm\b|stream|sediment|\bsoil|\brock|anomal|element|analyte|analytical|\bree\b|rare earth|pegmatite|lineament|alteration|zircon|u-pb|dating|\bage[sd]?\b|licen|attribution|lithology|\bsegemar|\bgeus\b|\bgtk\b|\bsgu\b|ngdb|\bgsv\b|\bpgm\b|drill|\bholes?\b|collar|downhole|interval|core sample|\bmrt\b|tasmania|intercept|sig[eé]om|\btill\b|lake sediment|athabasca|boron|isotop|radiogenic|sandstone|\bhalo\b|swed|biogeochem|\bplants?\b|\bmoss\b|vegetation|spain|spanish|igme|foregs/i,
   geochemistry_workflow:

@@ -252,9 +252,9 @@ core.occurrence_water_risk (occurrence_id, string_id, pfaf_id) -> core.water_ris
   Example: SELECT o.name, u.bws_label, u.drr_label, u.w_awr_min_tot_label FROM core.occurrences o JOIN core.occurrence_water_risk w
   USING (occurrence_id) JOIN core.water_risk_units u USING (string_id) WHERE o.name ILIKE 'thacker pass%'.
 core.occurrence_geology_map (occurrence_id, unit_id, polygon_id) -> core.geology_map_units (unit_id, source_system, region 'Australia' /
-  'Europe' / 'USA' / 'Alaska', source_area, unit_label, unit_name, lithology_group, lithology, age_text, age_max_ma, age_min_ma, description,
-  reference) and core.geology_map_polygons (polygon_id, unit_id, geom): regional surface geology MAP units (about 1:1M) for Australia, Europe
-  and the USA incl. Alaska only - see GEOLOGY MAP in the occurrences notes. Example: SELECT o.name, u.unit_name, u.lithology_group,
+  'Europe' / 'USA' / 'Alaska' / 'Canada', source_area, unit_label, unit_name, lithology_group, lithology, age_text, age_max_ma, age_min_ma, description,
+  reference) and core.geology_map_polygons (polygon_id, unit_id, geom): regional surface geology MAP units (about 1:1M; Canada 1:5M) for Australia,
+  Europe, the USA incl. Alaska, and Canada only - see GEOLOGY MAP in the occurrences notes. Example: SELECT o.name, u.unit_name, u.lithology_group,
   u.lithology, u.age_text FROM core.occurrences o JOIN core.occurrence_geology_map m USING (occurrence_id) JOIN core.geology_map_units u
   USING (unit_id) WHERE o.name ILIKE 'mount weld%'.
 `;
@@ -711,11 +711,15 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   them; bws_raw is the ratio of water withdrawals to available renewable supply (2.2 = 220%); 'Arid and Low Water Use' (cat -1) is its own
   class, not low risk (Escondida and Salar de Atacama are in it; Thacker Pass and Mountain Pass are 'Extremely High (>80%)'); when counting
   projects by risk class, count distinct occurrences or projects, and use the baseline unless the user asks about the future.
-- GEOLOGY MAP (loaded 17 Dec 2026): core.geology_map_units / core.geology_map_polygons = regional surface geology compilations, ONLY for
+- GEOLOGY MAP (loaded 17 Dec 2026, Canada 18 Dec): core.geology_map_units / core.geology_map_polygons = regional surface geology compilations, ONLY for
   Australia (source_system 'GA_SURFACE_GEOLOGY_1M', Geoscience Australia 1:1M, CC BY 4.0), Europe ('EGDI_SURFACE_GEOLOGY_1M', EuroGeoSurveys
   EGDI 1:1M pan-European map, CC BY 4.0; source_area = contributing survey e.g. 'FR-BRGM', 'FI-GTK', 'no' = Norway), the conterminous USA
-  ('USGS_SGMC', State Geologic Map Compilation, source_area = state) and Alaska ('USGS_AK_SIM3340', Geologic Map of Alaska). No other country
-  has map geology here - for Canada, Africa, South America, Asia etc. say the geology map layer does not cover it (do not guess from other
+  ('USGS_SGMC', State Geologic Map Compilation, source_area = state), Alaska ('USGS_AK_SIM3340', Geologic Map of Alaska) and Canada
+  ('GSC_CANADA_5M', Geological Survey of Canada Map 1860A, Geological Map of Canada 1:5 000 000, 1996, Open Government Licence - Canada;
+  onshore only; source_area = geological province e.g. 'Superior Province', 'Churchill Province', 'Cordilleran Orogen'; unit_name is built
+  from age + rock type + province, e.g. 'Archean volcanic rocks (mafic volcanic rocks), Superior Province'; unit_label is the GSC map
+  symbol). CANADA IS MUCH COARSER: a 1:5M national map shows broad belts, so give the geological province and the broad rock type and age,
+  and say it is the national 1:5M map. No other country has map geology here - for Greenland, Africa, South America, Asia etc. say the geology map layer does not cover it (do not guess from other
   tables). core.occurrence_geology_map gives each active occurrence inside those areas the map unit its point falls in. Columns:
   lithology_group = simplified class made by Interzona: 'igneous intrusive', 'igneous volcanic', 'igneous (undivided)', 'metamorphic',
   'sedimentary', 'unconsolidated sediment', 'mixed / other', 'water or ice'; lithology = the source's own terms (e.g. 'granitoid; igneous
@@ -730,7 +734,9 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   map unit is cover or does not match the deposit type. For counts like "lithium occurrences mapped in granite
   in Europe" use lithology_group and/or lithology ILIKE, count DISTINCT occurrences, and say it is based on regional map units. Credit the
   source: Geoscience Australia; EGDI / EuroGeoSurveys (Malta: Continental Shelf Department); USGS (Horton et al. 2017 SGMC; Wilson et al.
-  2015 SIM 3340). Do not export polygons.
+  2015 SIM 3340); Geological Survey of Canada (Wheeler et al. 1996, Map 1860A, contains information licensed under the Open Government
+  Licence - Canada). If several occurrences share exactly the same coordinates (e.g. a city or province centre), the point is a placeholder,
+  so the map unit means nothing for that record - say so. Do not export polygons.
 - CONFLICT NEAR SITES (loaded 14 Dec 2026; UCDP Georeferenced Event Dataset 26.1 for 1989-2025 plus UCDP Candidate Events 2026 to early Nov 2026,
   Uppsala Conflict Data Program, CC BY 4.0 - credit "UCDP GED 26.1 / Candidate 2026"): core.ucdp_events (one row per organised-violence event:
   date_start, year, country, iso3, adm_1, lat, lon, where_prec 1-7 location precision, type_of_violence 1 state-based / 2 non-state / 3 one-sided,

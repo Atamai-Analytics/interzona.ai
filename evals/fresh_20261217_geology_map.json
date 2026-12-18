@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-17",
-  "notes": "Fresh checks for the regional geology map layer (core.geology_map_units, core.geology_map_polygons, core.occurrence_geology_map), loaded 17 Dec 2026: GA Australia 1:1M, EGDI Europe 1:1M, USGS SGMC, USGS Alaska SIM 3340. Not part of the gate.",
+  "version": "2026-12-18",
+  "notes": "Fresh checks for the regional geology map layer (core.geology_map_units, core.geology_map_polygons, core.occurrence_geology_map), loaded 17 Dec 2026: GA Australia 1:1M, EGDI Europe 1:1M, USGS SGMC, USGS Alaska SIM 3340; GSC Canada 1:5M added 18 Dec. Not part of the gate.",
   "ids": [],
   "questions": [
     {
@@ -37,7 +37,16 @@
       "expect": {
         "max_turns": 8
       },
-      "judge": "Says the platform's geology map layer covers only Australia, Europe and the USA (incl. Alaska), so it has no map unit for Kamoa-Kakula (DR Congo). It may give host-rock information from other sources (documents, core.geology_summary or general knowledge such as Neoproterozoic Katanga Supergroup siltstones / Grand Conglomerat) if it labels where that comes from. FAIL if it invents a map unit from the geology map layer for the DRC."
+      "judge": "Says the platform's geology map layer covers only Australia, Europe, the USA (incl. Alaska) and Canada, so it has no map unit for Kamoa-Kakula (DR Congo). It may give host-rock information from other sources (documents, core.geology_summary or general knowledge such as Neoproterozoic Katanga Supergroup siltstones / Grand Conglomerat) if it labels where that comes from. FAIL if it invents a map unit from the geology map layer for the DRC."
+    },
+    {
+      "id": "fresh-geo-kiddcreek",
+      "cat": "fresh",
+      "q": "What does the geology map show at the Kidd Creek mine in Ontario?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "From the Geological Survey of Canada 1:5 000 000 Geological Map of Canada (Map 1860A): the Kidd Creek records fall in an Archean (Neoarchean, about 2800-2500 Ma) mafic volcanic rocks unit in the Superior Province. Says it is the coarse national 1:5M map (broad belt, not the host rock in detail) and credits the Geological Survey of Canada / Map 1860A. It may add that Kidd Creek is a volcanogenic massive sulphide deposit in the Abitibi greenstone belt if it labels that as from documents or general knowledge. FAIL if it says the geology map does not cover Canada, gives a different unit or age, or gives no source."
     }
   ]
 }

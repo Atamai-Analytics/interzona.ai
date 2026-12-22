@@ -257,6 +257,10 @@ core.occurrence_geology_map (occurrence_id, unit_id, polygon_id) -> core.geology
   Europe, the USA incl. Alaska, and Canada only - see GEOLOGY MAP in the occurrences notes. Example: SELECT o.name, u.unit_name, u.lithology_group,
   u.lithology, u.age_text FROM core.occurrences o JOIN core.occurrence_geology_map m USING (occurrence_id) JOIN core.geology_map_units u
   USING (unit_id) WHERE o.name ILIKE 'mount weld%'.
+core.gbase_stream_sediment_cells / core.gbase_topsoil_cells (cell_id, x_bng, y_bng, geom, one real column per analyte e.g. cu, pb, sn, w, cao;
+  stream sediment also <analyte>_sd), core.gbase_layers (product, analyte, units, column_name, percentile_breaks) and core.occurrence_gbase
+  (occurrence_id, ss_cell_id, ts_cell_id): BGS G-BASE INTERPOLATED 500 m geochemical grids for the UK only (modelled values, not samples) -
+  see UK G-BASE GEOCHEMICAL GRIDS in the geochemistry notes.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
 export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data", "geochemistry_workflow", "geochemistry_scripts", "documents", "financials", "markets", "project_economics"];
@@ -1633,6 +1637,29 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   as CC0, but SGU's written confirmation of that is still pending, so say so when asked about licensing. Only 33 of the 6,544 GTK samples are within 5 km
   of one of the 16 Finnish deposits (below), so select GTK samples by source_system and location.
 
+- UK G-BASE GEOCHEMICAL GRIDS (loaded 22 Dec 2026): the UK has NO sample-level stream sediment or soil data here apart from Northern Ireland
+  Tellus (NI_GSNI_TELLUS above) - the BGS G-BASE sample data is licensed, not open. What IS loaded are BGS's OPEN INTERPOLATED 500 m GRIDS (Open
+  Government Licence), in their own tables (not geochem.samples): core.gbase_stream_sediment_cells = UK stream sediment geochemistry (G-BASE +
+  TellusNI, ordinary kriging, 500 m cells, Great Britain incl. Shetland/Orkney and Northern Ireland; 970,377 cells) with 18 analytes as columns
+  as, ba, cao, co, cr, cu, fe2o3, k2o, la, mgo, mno, ni, pb, rb, u, v, zn, zr and a kriging standard deviation for each (<analyte>_sd);
+  core.gbase_topsoil_cells = UK Compiled Topsoil dataset (UKTS, Aug 2024; 57,966 topsoil samples 1978-2014, XRF, total; 500 m cells covering
+  England, Wales, Northern Ireland and only part of Scotland; 672,320 cells) with 41 analytes as columns al2o3, cao, fe2o3, k2o, mgo, mno, na2o,
+  p2o5, sio2, tio2 (wt% oxide) and as, ba, br, cd, ce, co, cr, cs, cu, ga, hf, i, la, mo, nb, nd, ni, pb, rb, sb, sc, se, sn, sr, th, u, v, w,
+  y, zn, zr (mg/kg). Units: oxides (cao, fe2o3, k2o, mgo, mno ... ) in wt% oxide, everything else mg/kg. Both have cell_id, x_bng, y_bng
+  (British National Grid cell centre) and geom (cell centre, WGS84, GIST-indexed). core.gbase_layers (product 'stream_sediment' / 'topsoil',
+  analyte, name, units, column_name, sd_column, percentile_breaks) gives BGS's map class breaks: percentile_breaks 'p50=21.6; p90=46; p95=65.4;
+  p99=120; ...' are the UPPER bounds of each class, so a value above p95 is in BGS's top 5 % class - use these to say how high a value is.
+  core.occurrence_gbase (occurrence_id, ss_cell_id, ts_cell_id) links the 107 active UK occurrences that have a site position (town-centre and
+  regional points are left out). Value at any point: SELECT cu, cu_sd, pb, zn FROM core.gbase_stream_sediment_cells ORDER BY geom <->
+  ST_SetSRID(ST_MakePoint(lon, lat), 4326) LIMIT 1 (check the distance is under 400 m, else the point is outside the grid); for an area use
+  ST_DWithin(geom::geography, point, metres) and give the median and maximum. RULES: these are MODELLED SURFACES, not samples: say "the BGS
+  interpolated stream sediment (or topsoil) map gives about X mg/kg here", give the percentile class, never call a cell value an assay or a
+  sample, and do not count cells as samples; kriging smooths peaks, so a single anomalous sample can be much higher than the cell value; topsoil
+  is affected by urban and industrial contamination (towns, old smelters - e.g. Pb is high in London), so high topsoil metals are not
+  necessarily mineralisation; stream sediment reflects the upstream catchment, not the exact point. Topsoil does not cover most of Scotland
+  (NULL there); stream sediment has no cells in big cities (NULL). For mapping a pattern, select cells (geom + value) in a bounding box
+  rather than the whole UK. Credit "Contains British Geological Survey materials (c) UKRI 2026" (Open Government Licence).
+
 - SOURCE ATTRIBUTION AND LICENCES: core.data_sources has one row per geochemical source_system (plus
   ARGENTINA_SIGAM_DEPOSITS for the Argentine deposit, grade and age rows taken from SEGEMAR's SIGAM deposit
   sheets, CC BY 4.0, attribute SEGEMAR/SIGAM; USA_USGS_NGDB, public domain, credit USGS; GLOBAL_ZIRCON_WU, CC BY 4.0,
@@ -2942,7 +2969,7 @@ const TOPIC_PATTERNS: Record<TopicId, RegExp> = {
   occurrences:
     /occurrence|deposit|\bmines?\b|mining|mineral site|prospect|resource|reserve|tonnage|grade|facilit|smelter|refiner|capacity|countr|commodit|mrds|\bhow many\b|operator|owner|project|critical mineral|exploration|\bcrma\b|critical raw material|strategic|recycl|substitut|\bunfc\b|european commission|seabed|sea[- ]?floor|offshore|deep[- ]sea|nodule|crusts?\b|sulphide|sulfide|\bisa\b|emodnet|marine|minedex|ozmin|geolog|litholog|host[- ]?rock|bedrock|map unit|granit|greenstone|volcanic|intrusi|metamorph|sedimentary/i,
   geochemistry_data:
-    /sample|geochem|assay|\bppm\b|stream|sediment|\bsoil|\brock|anomal|element|analyte|analytical|\bree\b|rare earth|pegmatite|lineament|alteration|zircon|u-pb|dating|\bage[sd]?\b|licen|attribution|lithology|\bsegemar|\bgeus\b|\bgtk\b|\bsgu\b|ngdb|\bgsv\b|\bpgm\b|drill|\bholes?\b|collar|downhole|interval|core sample|\bmrt\b|tasmania|intercept|sig[eé]om|\btill\b|lake sediment|athabasca|boron|isotop|radiogenic|sandstone|\bhalo\b|swed|biogeochem|\bplants?\b|\bmoss\b|vegetation|spain|spanish|igme|foregs/i,
+    /sample|geochem|assay|\bppm\b|stream|sediment|\bsoil|\brock|anomal|element|analyte|analytical|\bree\b|rare earth|pegmatite|lineament|alteration|zircon|u-pb|dating|\bage[sd]?\b|licen|attribution|lithology|\bsegemar|\bgeus\b|\bgtk\b|\bsgu\b|ngdb|\bgsv\b|\bpgm\b|drill|\bholes?\b|collar|downhole|interval|core sample|\bmrt\b|tasmania|intercept|sig[eé]om|\btill\b|lake sediment|athabasca|boron|isotop|radiogenic|sandstone|\bhalo\b|swed|biogeochem|\bplants?\b|\bmoss\b|vegetation|spain|spanish|igme|foregs|g-?base|topsoil|\bukts\b|\bbgs\b/i,
   geochemistry_workflow:
     /explor|prospective|target|new lead|anomal|where should|discover|across (all|the|many)|combined|set of (samples|occurrences)/i,
   geochemistry_scripts:

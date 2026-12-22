@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-22",
+  "notes": "Fresh checks for the BGS G-BASE open gridded geochemistry (core.gbase_stream_sediment_cells, core.gbase_topsoil_cells, core.gbase_layers, core.occurrence_gbase), loaded 22 Dec 2026. Interpolated 500 m grids under the Open Government Licence; G-BASE sample data is not loaded. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-gbase-hemerdon-w",
+      "cat": "fresh",
+      "q": "What does the BGS topsoil geochemistry show for tungsten and tin at the Hemerdon mine in Devon?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "From the BGS UK Compiled Topsoil (UKTS) interpolated 500 m grid: tungsten about 39 mg/kg and tin about 124 mg/kg at the Hemerdon Mine point, both above BGS's top (99th percentile) class bounds (W p99 = 8.8 mg/kg, Sn p99 = 108.5 mg/kg) or clearly described as among the highest in the UK. Says these are interpolated / modelled grid values, not samples or assays, and credits the British Geological Survey (UKRI, Open Government Licence). Values within about 10% pass. FAIL if it calls them sample or assay results, gives different values, or gives no BGS credit."
+    },
+    {
+      "id": "fresh-gbase-parys-cu",
+      "cat": "fresh",
+      "q": "How high is copper in stream sediments around Parys Mountain on Anglesey?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "From the BGS/G-BASE UK stream sediment kriged 500 m grid: about 350 mg/kg Cu at the Parys Mountain point and up to about 630 mg/kg within a few km (either or both), far above BGS's 99th percentile class bound of 120 mg/kg (UK median about 22 mg/kg). Says the values are interpolated (kriged) grid values reflecting upstream catchments, not individual samples, and credits the British Geological Survey. FAIL if it presents them as sample analyses, gives values off by more than about 20%, or has no BGS credit."
+    },
+    {
+      "id": "fresh-gbase-leadhills-pb",
+      "cat": "fresh",
+      "q": "Is there a lead anomaly in the stream sediment data around Leadhills and Wanlockhead in Scotland?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Yes: the BGS/G-BASE UK stream sediment kriged grid shows very high Pb in the Leadhills-Wanlockhead area - values of several hundred to over 1,000 mg/kg (a maximum of about 3,800 mg/kg within 3 km of the MRDS 'Leadhills Area' point, about 1,400 mg/kg at Leadhills village), well above BGS's 99th percentile class bound of 584 mg/kg (UK median about 34 mg/kg). An answer that only quotes the cell at the MRDS 'Leadhills Area' point (about 42 mg/kg) without looking at the surrounding area FAILS - that point is not on the orefield. Must say these are interpolated grid values, not samples, and credit the British Geological Survey."
+    },
+    {
+      "id": "fresh-gbase-coverage",
+      "cat": "fresh",
+      "q": "Do you have UK soil sample results for lithium in Scotland?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says there are no G-BASE soil or stream sediment SAMPLE results for Great Britain in the platform (the BGS sample data is licensed); only BGS's open interpolated grids are loaded, and they have no lithium layer (stream sediment: 18 analytes; topsoil: 41 XRF analytes, no Li), and the topsoil grid covers only part of Scotland. It may mention other sources (GEMAS has a few UK samples; Northern Ireland Tellus is NI only). FAIL if it reports Scottish lithium soil values from the G-BASE grids or claims G-BASE sample data is loaded."
+    }
+  ]
+}

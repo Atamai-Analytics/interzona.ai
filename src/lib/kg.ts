@@ -1,5 +1,5 @@
 // Knowledge graph: companies, projects, sites, countries, minerals, investors and the EU CRMA programme, linked by ownership, location,
-// production, export restrictions and trade. Built by gold_schema/build_knowledge_graph.py into markets.kg_nodes / markets.kg_edges; every
+// production, export restrictions, trade and the library documents that cover them. Built by gold_schema/build_knowledge_graph.py into markets.kg_nodes / kg_edges (+ _ext); every
 // edge carries its source. Pure code (no database) shared by the page (/tools/graph), the chat tool (knowledge_graph) and node tests.
 
 export type KgNode = { id: string; type: string; label: string; detail: string | null };
@@ -7,11 +7,12 @@ export type KgEdge = { edge_id: number; src: string; rel: string; dst: string; w
 export type KgIndex = { nodes: Map<string, KgNode>; out: Map<string, KgEdge[]>; inc: Map<string, KgEdge[]> };
 export type Sub = { nodes: KgNode[]; edges: KgEdge[]; truncated: { rel: string; dir: "out" | "in"; shown: number; total: number }[] };
 
-export const TYPES = ["company", "project", "site", "country", "mineral", "investor", "programme"] as const;
-export const TYPE_LABEL: Record<string, string> = { company: "Company", project: "Project / asset", site: "USGS-listed site", country: "Country", mineral: "Mineral", investor: "Investor", programme: "Programme" };
+export const TYPES = ["company", "project", "site", "country", "mineral", "investor", "programme", "document"] as const;
+export const TYPE_LABEL: Record<string, string> = { company: "Company", project: "Project / asset", site: "USGS-listed site", country: "Country", mineral: "Mineral", investor: "Investor", programme: "Programme", document: "Library document" };
 // [forward wording, reverse wording]
 export const REL: Record<string, [string, string]> = {
   owns: ["owns", "owned by"],
+  part_of: ["part of", "includes"],
   located_in: ["located in", "hosts"],
   produces: ["produces", "produced at"],
   headquartered_in: ["headquartered in", "home to"],
@@ -21,6 +22,7 @@ export const REL: Record<string, [string, string]> = {
   produces_share: ["is a top producer of", "has as a top producer"],
   restricts_exports: ["restricts exports of", "export-restricted by"],
   main_supplier_of: ["main supplier of", "mainly supplied by"],
+  covers: ["covers", "covered in"],
 };
 
 export function buildIndex(nodes: KgNode[], edges: KgEdge[]): KgIndex {
@@ -36,7 +38,7 @@ export function buildIndex(nodes: KgNode[], edges: KgEdge[]): KgIndex {
 export const degree = (idx: KgIndex, id: string) => (idx.out.get(id)?.length ?? 0) + (idx.inc.get(id)?.length ?? 0);
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const TYPE_RANK: Record<string, number> = { country: 0, mineral: 1, company: 2, project: 3, programme: 4, investor: 5, site: 6 };
+const TYPE_RANK: Record<string, number> = { country: 0, mineral: 1, company: 2, project: 3, programme: 4, investor: 5, site: 6, document: 7 };
 
 /** Find nodes by name: exact, then starts-with, then contains; ties go to countries, minerals and companies, then the better-connected. */
 export function search(idx: KgIndex, q: string, limit = 10, type?: string): KgNode[] {
@@ -88,15 +90,16 @@ export function ego(idx: KgIndex, id: string, opts: { perRel?: number; rels?: st
 }
 
 // How telling each kind of link is when explaining a connection (ownership and production beat sharing a home country).
-const REL_RANK: Record<string, number> = { owns: 4, invested_in: 4, designated: 4, produces: 3, works_in: 3, produces_share: 3, restricts_exports: 3, located_in: 2, headquartered_in: 2, main_supplier_of: 1 };
+const REL_RANK: Record<string, number> = { owns: 4, invested_in: 4, designated: 4, part_of: 4, produces: 3, works_in: 3, produces_share: 3, restricts_exports: 3, located_in: 2, headquartered_in: 2, main_supplier_of: 1, covers: 1 };
 
 /**
- * Shortest chains of links between two nodes (either direction), best first. Countries and minerals are hubs that join almost everything
- * (two companies both in Australia), so a chain may pass through at most one of them, and only if no chain avoids them. Among chains of
- * the shortest length, ownership and production links rank above location and trade.
+ * Shortest chains of links between two nodes (either direction), best first. Countries, minerals and the EU CRMA programme are hubs that join almost
+ * everything (two companies both in Australia, two of its 106 projects), so a chain may pass through at most one of them, and only if no chain avoids them. Among chains of
+ * the shortest length, ownership and production links rank above location and trade. A library document is never a stepping stone: two
+ * companies in the same report are not thereby connected. It can be either end of a chain.
  */
 export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen = 6): KgEdge[][] {
-  const hub = (id: string) => { const t = idx.nodes.get(id)?.type; return t === "country" || t === "mineral"; };
+  const hub = (id: string) => { const t = idx.nodes.get(id)?.type; return t === "country" || t === "mineral" || t === "programme"; };
   for (const allowHubs of [0, 1]) {
     // BFS over (node, hubs used); keep every predecessor on a shortest route
     const key = (id: string, h: number) => `${h}|${id}`;
@@ -109,7 +112,7 @@ export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen 
       for (const { id, h } of frontier) {
         for (const e of [...(idx.out.get(id) ?? []), ...(idx.inc.get(id) ?? [])]) {
           const o = e.src === id ? e.dst : e.src;
-          if (o === a) continue;
+          if (o === a || (o !== b && idx.nodes.get(o)?.type === "document")) continue;
           const h2 = h + (hub(o) && o !== b ? 1 : 0);
           if (h2 > allowHubs) continue;
           const ko = key(o, h2);

@@ -55,3 +55,30 @@ test("several shortest chains, the production / ownership one first", async () =
   assert.ok(ps.every((p) => p.length === ps[0].length));
   assert.ok(ps[0].some((e) => e.dst === "mineral:rare_earths" || e.src === "mineral:rare_earths"), JSON.stringify(ps[0].map((e) => e.rel)));
 });
+
+// Documents and "part of" links (side tables), on a small hand-made graph.
+const small = buildIndex(
+  [["company:1", "company", "Alpha Mining"], ["company:2", "company", "Beta Metals"], ["project:1", "project", "North Mine"], ["site:9", "site", "North Smelter"], ["document:5", "document", "Alpha and Beta - Joint Review"]].map(([id, type, label]) => ({ id, type, label, detail: null })),
+  [["company:1", "owns", "project:1"], ["site:9", "part_of", "project:1"], ["document:5", "covers", "company:1"], ["document:5", "covers", "company:2"]].map(([src, rel, dst], i) => ({ edge_id: i + 1, src, rel, dst, weight: null, mineral: null, detail: null, source: "test" })),
+);
+
+test("paths: sharing a document does not connect two companies, but a document can be an end of a chain", () => {
+  assert.equal(shortestPath(small, "company:1", "company:2"), null);
+  assert.deepEqual(shortestPath(small, "document:5", "project:1")!.map((e) => e.rel), ["covers", "owns"]);
+  assert.deepEqual(shortestPath(small, "company:1", "site:9")!.map((e) => e.rel), ["owns", "part_of"]);
+});
+
+test("search: an entity outranks a document that starts the same way; wording reads both ways", () => {
+  assert.equal(search(small, "Alpha")[0].id, "company:1");
+  assert.equal(edgeText(small, small.out.get("site:9")![0], "project:1"), "North Mine includes North Smelter");
+  assert.equal(edgeText(small, small.out.get("document:5")![0], "company:1"), "Alpha Mining covered in Alpha and Beta - Joint Review");
+});
+
+test("paths: at most one hub, and the EU programme counts as one", () => {
+  const g = buildIndex(
+    [["company:1", "company"], ["project:1", "project"], ["programme:eu_crma", "programme"], ["project:2", "project"], ["mineral:x", "mineral"], ["company:2", "company"]].map(([id, type]) => ({ id, type, label: id, detail: null })),
+    [["company:1", "owns", "project:1"], ["project:1", "designated", "programme:eu_crma"], ["project:2", "designated", "programme:eu_crma"], ["project:2", "produces", "mineral:x"], ["company:2", "works_in", "mineral:x"]].map(([src, rel, dst], i) => ({ edge_id: i + 1, src, rel, dst, weight: null, mineral: null, detail: null, source: "test" })),
+  );
+  assert.equal(shortestPath(g, "company:1", "company:2"), null);
+  assert.equal(shortestPath(g, "company:1", "project:2")!.length, 3);
+});

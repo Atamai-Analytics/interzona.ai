@@ -1906,7 +1906,8 @@ CRITICAL-MINERAL LISTS (built 2026-12-05 by gold_schema/build_critical_lists.py 
   document_id -> docs.documents, mineral_key, element (individual rare earth or PGM), as_published). Use the compare_sources tool (also USGS vs IEA comparison), not SQL.
 KNOWLEDGE GRAPH (built 2026-12-05 by gold_schema/build_knowledge_graph.py): markets.kg_nodes(id like company:<id>, project:<id>, site:<occurrence_id>, country:<ISO3>, mineral:<key>,
   investor:<slug>, programme:eu_crma; type, label, detail) and markets.kg_edges(src, rel owns|located_in|produces|headquartered_in|works_in|designated|invested_in|produces_share|restricts_exports|
-  main_supplier_of, dst, weight, mineral, detail, source). Use the knowledge_graph tool for connection questions, not SQL.
+  main_supplier_of, dst, weight, mineral, detail, source). Side tables, same columns: kg_nodes_ext (document:<document_id>) and kg_edges_ext (covers: document -> entity, weight = citing records;
+  part_of: site -> project). Use the knowledge_graph tool for connection questions, not SQL.
 COUNTRY EXPOSURE INDEX (built 2026-12-05 by gold_schema/build_country_exposure.py): markets.country_exposure(importer ISO3 or EU27, mineral, stage, imports_usd_m 2022-24, controlled_share_pct,
   ban_quota_share_pct, supplier_hhi, top_supplier, score 0-100, score_2025, measures_2025) and markets.country_exposure_summary (mean_score per importer). Use the country_exposure tool, not SQL, and pass on its method.
 RARE-EARTH FLOW NETWORK (built 2026-12-05 by gold_schema/build_flow_network_ree.py): markets.flow_nodes(network 'ree_magnet', year 2025|2030|2035|2040, stage feed|mine|refine|magnet|use,

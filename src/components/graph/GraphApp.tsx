@@ -8,8 +8,8 @@ import { REL, TYPE_LABEL, type KgEdge, type KgNode } from "@/lib/kg";
 // funding, EU CRMA designation), recentre on any neighbour, or find the chain of links between two entities. Data from /api/graph.
 
 // Categorical colours by entity type, fixed order (dataviz reference palette, dark steps). Colour follows the type, never the rank.
-const COLOR: Record<string, string> = { company: "#338ced", project: "#e76624", country: "#00a888", mineral: "#d28e05", investor: "#e24d8b", site: "#0aac23", programme: "#9887ef" };
-const TYPES = ["company", "project", "country", "mineral", "investor", "site", "programme"];
+const COLOR: Record<string, string> = { company: "#338ced", project: "#e76624", country: "#00a888", mineral: "#d28e05", investor: "#e24d8b", site: "#0aac23", programme: "#9887ef", document: "#94a3b8" };
+const TYPES = ["company", "project", "country", "mineral", "investor", "site", "programme", "document"];
 const W = 900, H = 640;
 
 type Hit = KgNode & { degree: number };
@@ -152,12 +152,12 @@ export function GraphApp() {
       <header className="flex flex-wrap items-center gap-3 border-b border-gray-800 px-4 py-3">
         <Link href="/" className="text-sm text-gray-400 hover:text-gray-200">← Platform</Link>
         <h1 className="text-lg font-semibold">Knowledge graph</h1>
-        <p className="text-xs text-gray-400">Who owns what, where it is, what it produces, who restricts exports and who supplies whom - each link with its source.</p>
+        <p className="text-xs text-gray-400">Who owns what, where it is, what it produces, who restricts exports, who supplies whom and which documents cover it - each link with its source.</p>
         <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/compare" className="text-amber-300 hover:underline">Policy and sources</Link><Link href="/tools/risk" className="text-sky-300 hover:underline">Supply risk</Link><Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-[1500px] space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <SearchBox placeholder="Find a company, project, country, mineral…" onPick={(h) => { setToId(""); setRels([]); setCenterId(h.id); }} autoFocus />
+          <SearchBox placeholder="Find a company, project, country, document…" onPick={(h) => { setToId(""); setRels([]); setCenterId(h.id); }} autoFocus />
           <span className="text-gray-500">or</span>
           <span className="text-gray-400">connect {sub?.center.label ?? "it"} to</span>
           <SearchBox placeholder="…another entity" onPick={(h) => setToId(h.id)} />
@@ -227,7 +227,7 @@ export function GraphApp() {
                       <ul className="list-disc space-y-1 pl-5">{sub.alternatives.map((p, i) => { let cur = sub.center.id; return <li key={i}>{p.map((e) => { const w = linkWords(e, cur); const from = nodeById.get(cur)?.label; cur = e.src === cur ? e.dst : e.src; return `${from} ${w.words} ${w.other?.label}${w.mineral ? ` (${w.mineral})` : ""}`; }).join(" → ")}</li>; })}</ul>
                     </div>
                   )}
-                  {sub.path && sub.path.length ? null : <p className="text-xs text-gray-400">No chain of up to six recorded links joins them (chains through more than one country or mineral are not counted: almost everything shares one).</p>}
+                  {sub.path && sub.path.length ? null : <p className="text-xs text-gray-400">No chain of up to six recorded links joins them (chains through more than one country, mineral or EU programme are not counted, nor are shared documents: almost everything shares one).</p>}
                 </div>
               ) : selNode ? (
                 <div className="rounded border border-gray-800 bg-gray-900/50 p-3">

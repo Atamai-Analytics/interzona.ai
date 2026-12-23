@@ -15,7 +15,7 @@
       "cat": "fresh",
       "q": "What is the Collahuasi mine linked to in the knowledge graph? Include its plants and owners.",
       "expect": { "tools_any": ["knowledge_graph"], "max_turns": 8 },
-      "judge": "Describes Collahuasi (copper, Chile) as one operation with its recorded components - the Collahuasi plants, the SX-EW plant and the open pit mine and concentration plant - and its recorded owners (Glencore and Anglo American; Japanese consortium if recorded), with sources. Does not invent owners or shares, and may note that shares are not always given."
+      "judge": "Describes Collahuasi (copper, Chile) as one operation with its recorded components - the Collahuasi plants, the SX-EW plant and the open pit mine and concentration plant - and its recorded owners (the graph records exactly two: Glencore and Anglo American, 44% each; saying no other owner is recorded is correct), with sources. Does not invent owners or shares, and may note that shares are not always given."
     },
     {
       "id": "fresh-graph-shared-doc",
@@ -23,6 +23,13 @@
       "q": "Are Savannah Resources and Lynas Rare Earths connected in the knowledge graph? Are they business partners?",
       "expect": { "tools_any": ["knowledge_graph"], "max_turns": 8 },
       "judge": "Says Savannah Resources is not recorded as a company in the graph (its Barroso report or project may be mentioned) or reports that no meaningful chain is recorded, and says clearly that no partnership or business relationship between them is recorded; does not present a shared report, country or mineral as a business link; notes that a missing link means not recorded here."
+    },
+    {
+      "id": "fresh-graph-lynas-bhp",
+      "cat": "fresh",
+      "q": "How is Lynas connected to BHP in the knowledge graph?",
+      "expect": { "tools_any": ["knowledge_graph"], "max_turns": 8 },
+      "judge": "Does not claim that Lynas and BHP co-own or share an asset at Kalgoorlie, and does not use the general USGS Kalgoorlie listing as the link between them. Reports whatever other chain the graph returns, or that no meaningful chain is recorded, and does not claim a partnership or ownership link between the two."
     }
   ]
 }

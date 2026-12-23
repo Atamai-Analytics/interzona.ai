@@ -2,7 +2,7 @@
 // production, export restrictions, trade and the library documents that cover them. Built by gold_schema/build_knowledge_graph.py into markets.kg_nodes / kg_edges (+ _ext); every
 // edge carries its source. Pure code (no database) shared by the page (/tools/graph), the chat tool (knowledge_graph) and node tests.
 
-export type KgNode = { id: string; type: string; label: string; detail: string | null };
+export type KgNode = { id: string; type: string; label: string; detail: string | null; connector?: boolean };
 export type KgEdge = { edge_id: number; src: string; rel: string; dst: string; weight: number | null; mineral: string | null; detail: string | null; source: string | null };
 export type KgIndex = { nodes: Map<string, KgNode>; out: Map<string, KgEdge[]>; inc: Map<string, KgEdge[]> };
 export type Sub = { nodes: KgNode[]; edges: KgEdge[]; truncated: { rel: string; dir: "out" | "in"; shown: number; total: number }[] };
@@ -96,7 +96,8 @@ const REL_RANK: Record<string, number> = { owns: 4, invested_in: 4, designated: 
  * Shortest chains of links between two nodes (either direction), best first. Countries, minerals and the EU CRMA programme are hubs that join almost
  * everything (two companies both in Australia, two of its 106 projects), so a chain may pass through at most one of them, and only if no chain avoids them. Among chains of
  * the shortest length, ownership and production links rank above location and trade. A library document is never a stepping stone: two
- * companies in the same report are not thereby connected. It can be either end of a chain.
+ * companies in the same report are not thereby connected. Nor is a site flagged connector = false (a general listing naming unrelated
+ * operators, e.g. USGS "Kalgoorlie" with Lynas and BHP). Either can be an end of a chain.
  */
 export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen = 6): KgEdge[][] {
   const hub = (id: string) => { const t = idx.nodes.get(id)?.type; return t === "country" || t === "mineral" || t === "programme"; };
@@ -112,7 +113,7 @@ export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen 
       for (const { id, h } of frontier) {
         for (const e of [...(idx.out.get(id) ?? []), ...(idx.inc.get(id) ?? [])]) {
           const o = e.src === id ? e.dst : e.src;
-          if (o === a || (o !== b && idx.nodes.get(o)?.type === "document")) continue;
+          if (o === a || (o !== b && (idx.nodes.get(o)?.type === "document" || idx.nodes.get(o)?.connector === false))) continue;
           const h2 = h + (hub(o) && o !== b ? 1 : 0);
           if (h2 > allowHubs) continue;
           const ko = key(o, h2);

@@ -82,3 +82,11 @@ test("paths: at most one hub, and the EU programme counts as one", () => {
   assert.equal(shortestPath(g, "company:1", "company:2"), null);
   assert.equal(shortestPath(g, "company:1", "project:2")!.length, 3);
 });
+
+test("paths: a general listing (connector false) never joins two companies, but stays linked to each", () => {
+  const nodes = [["company:1", "company"], ["company:2", "company"], ["site:1", "site"]].map(([id, type]) => ({ id, type, label: id, detail: null, connector: id !== "site:1" }));
+  const edges = [["company:1", "owns", "site:1"], ["company:2", "owns", "site:1"]].map(([src, rel, dst], i) => ({ edge_id: i + 1, src, rel, dst, weight: null, mineral: null, detail: null, source: "test" }));
+  assert.equal(shortestPath(buildIndex(nodes, edges), "company:1", "company:2"), null);
+  assert.equal(shortestPath(buildIndex(nodes, edges), "company:1", "site:1")!.length, 1);
+  assert.equal(shortestPath(buildIndex(nodes.map((n) => ({ ...n, connector: true })), edges), "company:1", "company:2")!.length, 2);
+});

@@ -10,7 +10,7 @@ export const KG_NOTE = "Links come from the platform's own tables, each with its
 let cache: { at: number; idx: KgIndex } | null = null;
 export async function loadGraph(): Promise<KgIndex> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.idx;
-  const nodes = (await runReadOnlyQuery(`SELECT id, type, label, detail FROM markets.kg_nodes UNION ALL SELECT id, type, label, detail FROM markets.kg_nodes_ext`, 10000)).rows as unknown as KgNode[];
+  const nodes = (await runReadOnlyQuery(`SELECT id, type, label, detail, connector FROM markets.kg_nodes UNION ALL SELECT id, type, label, detail, connector FROM markets.kg_nodes_ext`, 10000)).rows as unknown as KgNode[];
   const edges = (await runReadOnlyQuery(`SELECT edge_id, src, rel, dst, weight::float AS weight, mineral, detail, source FROM markets.kg_edges UNION ALL SELECT edge_id, src, rel, dst, weight::float, mineral, detail, source FROM markets.kg_edges_ext`, 20000)).rows as unknown as KgEdge[];
   cache = { at: Date.now(), idx: buildIndex(nodes, edges) };
   return cache.idx;

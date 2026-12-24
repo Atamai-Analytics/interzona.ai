@@ -277,7 +277,7 @@ export function RiskApp({ lab = false }: { lab?: boolean }) {
           <Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link>
           <Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link>
           <Link href="/tools/exposure/heatmap" className="text-violet-300 hover:underline">Heat map</Link>
-          {lab && <><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link></>}
+          {lab && <><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link></>}
           <Link href="/tools/graph" className="text-pink-300 hover:underline">Knowledge graph</Link>
           <Link href="/tools/compare" className="text-amber-300 hover:underline">Policy and sources</Link>
           <Link href="/tools/coverage" className="text-teal-300 hover:underline">World coverage</Link>

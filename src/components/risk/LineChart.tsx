@@ -7,9 +7,9 @@ export const LINE_COLORS = ["#3987e5", "#d95926"];
 export type Series = { name: string; y: number[] };
 
 /** Line chart of a few series over shared x values: legend, crosshair with every value, optional marked x (the reader's own setting) and level line. */
-export function LineChart({ x, series, xLabel, xText, yText, xTicks, label, mark, level }: {
+export function LineChart({ x, series, xLabel, xText, yText, xTicks, label, mark, level, xTip }: {
   x: number[]; series: Series[]; xLabel: string; xText: (v: number) => string; yText: (v: number) => string; xTicks: number[]; label: string;
-  mark?: { at: number; text: string }; level?: { at: number; text: string };
+  mark?: { at: number; text: string }; level?: { at: number; text: string }; xTip?: (v: number) => string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const W = 520, H = 250, L = 58, R = 12, T = 18, B = 34;
@@ -36,7 +36,7 @@ export function LineChart({ x, series, xLabel, xText, yText, xTicks, label, mark
         </svg>
         {hover !== null && (
           <div className="pointer-events-none absolute top-6 max-w-[48%] rounded border border-gray-700 bg-gray-900/95 px-2 py-1 text-xs" style={sx(x[hover]) > W / 2 ? { right: `${(100 * (W - sx(x[hover]) + 8)) / W}%` } : { left: `${(100 * (sx(x[hover]) + 8)) / W}%` }}>
-            <div className="text-gray-400">{xText(x[hover])} {xLabel.toLowerCase()}</div>
+            <div className="text-gray-400">{xTip ? xTip(x[hover]) : `${xText(x[hover])} ${xLabel.toLowerCase()}`}</div>
             {series.map((s, i) => <div key={s.name} className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-3 shrink-0" style={{ background: LINE_COLORS[i] }} /><b className="font-medium tabular-nums">{yText(s.y[hover])}</b><span className="text-gray-400">{s.name}</span></div>)}
           </div>
         )}

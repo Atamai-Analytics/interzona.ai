@@ -42,7 +42,7 @@ export function ExploreApp() {
         <Link href="/tools/risk" className="text-sm text-gray-400 hover:text-gray-200">← Supply risk</Link>
         <h1 className="text-lg font-semibold">Explore or wait</h1>
         <p className="text-xs text-gray-400">Is a survey worth its cost before you drill, and how likely is it that every target fails?</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-7xl space-y-3 p-4">
         {!DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests do not see it.</p>}

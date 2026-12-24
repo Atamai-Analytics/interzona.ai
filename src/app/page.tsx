@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useRef, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
+import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -930,6 +931,16 @@ export default function Home() {
           >
             <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><ellipse cx="8" cy="8" rx="6.5" ry="5" /><ellipse cx="8.6" cy="7.6" rx="3.8" ry="2.8" /><circle cx="9.2" cy="7.2" r="1" fill="currentColor" /></svg>
             Geostatistics
+          </Link>
+        )}
+        {(who?.role === "owner" || (DECISION_LAB_FOR_GUESTS && who?.role === "guest" && !who.ended)) && (
+          <Link
+            href="/tools/lab"
+            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-lime-600 bg-lime-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-lime-100 hover:bg-lime-800/50"
+            title="Decision Lab: supply lens, project lens, explore or wait, and strategy games, for testing a decision against your own assumptions"
+          >
+            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M6 1.8h4M6.8 1.8v4.4L2.8 13a1 1 0 0 0 .9 1.4h8.6a1 1 0 0 0 .9-1.4l-4-6.8V1.8M4.6 10.5h6.8" /></svg>
+            Decision Lab
           </Link>
         )}
         {who && (

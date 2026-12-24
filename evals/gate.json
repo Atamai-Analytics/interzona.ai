@@ -65,7 +65,7 @@
         ],
         "max_turns": 4
       },
-      "judge": "Names only the two assets in the records (the Australian Antimony Metal Refining Project and the Australian Germanium Recovery Project), cites the Austrade Prospectus as their source, and says both are placed only at the nearest town. Does NOT add other sites, mines or owners from general knowledge (quoting the owner as recorded, 'Nyrstar Australia (Trafigura Control Holdings Pte. Ltd (Singapore))', is fine). UPDATE 11 Nov 2026: the USGS 2024 Minerals Yearbook facilities table also records Nyrstar N.V. as owner of the Hobart zinc smelter AND Port Pirie Operations (lead smelter, South Australia) - UPDATE 4 Dec 2026: both are in our records; naming either or both (with that source) is correct but NOT required - do not fail an answer for leaving it out, only for a claim that nothing else at all is recorded for Nyrstar. Still fail any site or owner not in the records (general knowledge)."
+      "judge": "Names the two Austrade Prospectus projects (the Australian Antimony Metal Refining Project and the Australian Germanium Recovery Project), cites the Austrade Prospectus as their source, and says both are placed only at the nearest town or city. Also names BOTH USGS-listed sites (Hobart smelter and Port Pirie Operations) as listed by USGS under Nyrstar N.V., separately from the two projects. Quoting the owner as recorded ('Nyrstar Australia (Trafigura Control Holdings Pte. Ltd (Singapore))') is fine. FAIL if it claims nothing else is recorded for Nyrstar, leaves out either USGS site, presents sites outside Australia as Australian, or adds sites, mines or owners from general knowledge."
     },
     {
       "id": "gate-table-count",

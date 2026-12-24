@@ -1,6 +1,7 @@
 import { getPool } from "@/lib/db";
 import { peerGroupMembers, type Evidence, type ToolOutput } from "@/lib/finance-tools";
 import type { MapData, MapPoint } from "@/lib/types";
+import { brandPattern, companyBrand, countryNames } from "@/lib/companybrand";
 
 // A company's mines, plants and projects with the company's interest in each, and a map of those that have a position. A position comes
 // from the project's own site-level geom, else the linked catalogue occurrence, else the project's town- or city-level geom
@@ -31,7 +32,10 @@ const POSITION_CREDITS: [string, string][] = [
   ["NRCan", "Natural Resources Canada (Open Government Licence - Canada)"],
 ];
 
-export async function companyAssets(input: Record<string, unknown>): Promise<ToolOutput> {
+const NAMED_CAP = 30; // sites listed under a similar company name; the total is always given
+
+/** opts.sameNameOnly leaves out USGS sites under a similar company name (used by the memo, which states holdings). */
+export async function companyAssets(input: Record<string, unknown>, opts: { sameNameOnly?: boolean } = {}): Promise<ToolOutput> {
   let names = Array.isArray(input.companies) ? (input.companies as unknown[]).map(String) : typeof input.company === "string" ? [input.company] : [];
   if (names.length === 0 && typeof input.peer_group === "string" && input.peer_group.trim()) {
     const g = await peerGroupMembers(input.peer_group);
@@ -40,25 +44,33 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
   }
   if (names.length === 0) throw new Error("Name at least one company or a peer group.");
   const commodity = typeof input.commodity === "string" ? input.commodity.trim() : "";
+  const countries = typeof input.country === "string" ? countryNames(input.country) : [];
+  const country = countries.join(", ");
   // A company needs asset records, not financial statements (Greenland Mines, Amaroq, ETM and 80 Mile have projects but no statements).
   const ids: number[] = [];
-  const unresolved: string[] = [];
+  let unresolved: string[] = [];
+  const brands = new Map<string, string>(); // distinctive name -> the company it was derived from
   for (const raw of names.slice(0, 6)) {
     const n = raw.trim();
     if (!n) continue;
     const r = await getPool().query(
-      `SELECT c.company_id FROM core.companies c
+      `SELECT c.company_id, COALESCE(c.short_name, c.name) AS label FROM core.companies c
        WHERE (EXISTS (SELECT 1 FROM core.projects p WHERE p.company_id = c.company_id AND p.is_active)
               OR EXISTS (SELECT 1 FROM core.occurrence_ownership w WHERE w.company_id = c.company_id AND w.is_active))
          AND (upper(c.ticker) = upper($1) OR c.short_name ILIKE $2 OR c.name ILIKE $2)
-       ORDER BY (upper(c.ticker) = upper($1)) DESC, (lower(c.short_name) = lower($1)) DESC, c.company_id LIMIT 1`,
-      [n, `%${n}%`]
+       -- COALESCE: a company without a ticker or short name otherwise sorts first ("Glencore" gave Glencore Canada until 24 Dec 2026)
+       ORDER BY COALESCE(upper(c.ticker) = upper($1), false) DESC, COALESCE(lower(c.short_name) = lower($1), false) DESC, (lower(c.name) = lower($1)) DESC,
+                (c.name ILIKE $3) DESC, c.company_id LIMIT 1`,
+      [n, `%${n}%`, `${n}%`]
     );
     if (r.rows[0]) ids.push(r.rows[0].company_id as number);
     else unresolved.push(n);
+    const label = String(r.rows[0]?.label ?? n), brand = companyBrand(n) ?? companyBrand(label); // what the user typed first, a ticker via the company's name
+    if (brand && !brands.has(brand)) brands.set(brand, label);
   }
-  if (ids.length === 0) return { content: JSON.stringify({ found: false, not_found: unresolved, note: "No asset records are loaded for that company (ownership and assets have been loaded for only some companies)." }) };
+  if (ids.length === 0 && (opts.sameNameOnly || brands.size === 0)) return { content: JSON.stringify({ found: false, not_found: unresolved, note: "No asset records are loaded for that company (ownership and assets have been loaded for only some companies)." }) };
 
+  const where = countries.map((x) => x.toLowerCase());
   const rows = (
     await getPool().query(
       `SELECT COALESCE(c.short_name, c.name) AS company, p.project_id, p.name, p.asset_type, p.status, cm.commodity_name AS commodity, j.name AS country,
@@ -70,11 +82,12 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
        JOIN core.companies c ON c.company_id = p.company_id
        LEFT JOIN core.commodities cm ON cm.commodity_id = p.primary_commodity_id
        LEFT JOIN core.jurisdictions j ON j.jurisdiction_id = p.jurisdiction_id
+       LEFT JOIN core.jurisdictions pj ON pj.jurisdiction_id = j.parent_jurisdiction_id
        LEFT JOIN core.project_ownership po ON po.project_id = p.project_id AND po.company_id = p.company_id AND po.is_active
        LEFT JOIN core.occurrences o ON o.occurrence_id = p.occurrence_id AND o.is_active AND o.position_accuracy IS DISTINCT FROM 'UNRELIABLE'
-       WHERE p.is_active AND p.company_id = ANY($1) ${commodity ? "AND (cm.commodity_name ILIKE $2 OR p.name ILIKE $2 OR p.description ILIKE $2)" : ""}
+       WHERE p.is_active AND p.company_id = ANY($1::int[]) AND (cardinality($2::text[]) = 0 OR lower(j.name) = ANY($2) OR lower(pj.name) = ANY($2)) ${commodity ? "AND (cm.commodity_name ILIKE $3 OR p.name ILIKE $3 OR p.description ILIKE $3)" : ""}
        ORDER BY company, po.share_pct DESC NULLS LAST, p.name`,
-      commodity ? [ids, `%${commodity.replace(/[%_]/g, "")}%`] : [ids]
+      [ids, where, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
     )
   ).rows;
   // Second record source: USGS facility compilations that name the company itself as operator or owner (core.occurrence_ownership.company_id,
@@ -87,14 +100,43 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
               (SELECT string_agg(DISTINCT fc.facility_stage, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS stages
        FROM core.occurrence_ownership w JOIN core.occurrences o ON o.occurrence_id = w.occurrence_id AND o.is_active
        JOIN core.companies c ON c.company_id = w.company_id
-       WHERE w.is_active AND w.company_id = ANY($1)
+       WHERE w.is_active AND w.company_id = ANY($1::int[]) AND (cardinality($2::text[]) = 0 OR lower(o.country_name) = ANY($2))
          AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = w.company_id AND p.is_active)
-         ${commodity ? "AND (o.commodities::text ILIKE $2 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $2))" : ""}
+         ${commodity ? "AND (o.commodities::text ILIKE $3 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $3))" : ""}
        ORDER BY c.company_id, o.occurrence_id, w.as_of_year DESC NULLS LAST`,
-      commodity ? [ids, `%${commodity.replace(/[%_]/g, "")}%`] : [ids]
+      [ids, where, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
     )
   ).rows;
-  if (rows.length === 0 && usgs.length === 0) return { content: JSON.stringify({ found: false, not_found: unresolved, note: "No asset records are loaded for that company (ownership has been loaded for only some companies)." }) };
+  // Third: USGS rows under a similar name that are not linked to any company record (24 Dec 2026: "Nyrstar Australia" missed the Hobart and
+  // Port Pirie smelters, which USGS lists under "Nyrstar N.V."). Kept apart from the assets and counts, because a shared name does not prove a link.
+  const named = opts.sameNameOnly ? [] : (
+    await Promise.all([...brands].map(async ([brand, label]) => (
+      await getPool().query(
+        `SELECT DISTINCT ON (o.occurrence_id) o.occurrence_id, o.name, o.status, o.country_name AS country, o.lat, o.lon, o.position_accuracy,
+                w.owner_name, w.ownership_role, w.share_pct::float8 AS share, w.as_of_year, w.source_system,
+                (SELECT string_agg(DISTINCT fc.commodity_name, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS commodities,
+                (SELECT string_agg(DISTINCT fc.facility_stage, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS stages
+         FROM core.occurrence_ownership w JOIN core.occurrences o ON o.occurrence_id = w.occurrence_id AND o.is_active
+         WHERE w.is_active AND w.company_id IS NULL AND w.owner_name ~* $1 AND (cardinality($2::text[]) = 0 OR lower(o.country_name) = ANY($2))
+           AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = ANY($3::int[]) AND p.is_active)
+           AND NOT EXISTS (SELECT 1 FROM core.occurrence_ownership x WHERE x.occurrence_id = o.occurrence_id AND x.company_id = ANY($3::int[]) AND x.is_active)
+           ${commodity ? "AND (o.commodities::text ILIKE $4 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $4))" : ""}
+         ORDER BY o.occurrence_id, w.as_of_year DESC NULLS LAST`,
+        [brandPattern(brand), where, ids, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
+      )
+    ).rows.map((r) => ({ ...r, brand, label }) as Record<string, unknown>)))
+  ).flat().sort((a, b) => Number(b.as_of_year ?? 0) - Number(a.as_of_year ?? 0) || String(a.name).localeCompare(String(b.name)));
+  // Other company records with the same distinctive name (Glencore Canada beside Glencore plc), so the answer can offer them.
+  const sisters = opts.sameNameOnly || brands.size === 0 ? [] : (
+    await getPool().query(
+      `SELECT c.name, count(*)::int AS assets FROM core.companies c JOIN core.projects p ON p.company_id = c.company_id AND p.is_active
+       WHERE c.name ~* ANY($1::text[]) AND NOT c.company_id = ANY($2::int[]) GROUP BY c.name ORDER BY 2 DESC, 1 LIMIT 8`,
+      [[...brands.keys()].map(brandPattern), ids]
+    )
+  ).rows as { name: string; assets: number }[];
+  const namedLabels = new Set(named.map((n) => n.label));
+  unresolved = unresolved.filter((n) => !namedLabels.has(n));
+  if (rows.length === 0 && usgs.length === 0 && named.length === 0) return { content: JSON.stringify({ found: false, not_found: unresolved, note: country || commodity ? `Nothing is recorded for that company with this filter (${[country, commodity].filter(Boolean).join(", ")}). It may have records elsewhere: try without the filter.` : "No asset records are loaded for that company (ownership has been loaded for only some companies)." }) };
 
   // Every recorded owner of these projects (the company's own stake and its partners), so ownership questions see the whole picture.
   const owners = new Map<number, { owner: string; share_pct: number | null }[]>();
@@ -180,16 +222,29 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
     } as (typeof assets)[number]);
   }
 
+  const placeable = (n: Record<string, unknown>) => typeof n.lat === "number" && typeof n.lon === "number" && n.position_accuracy !== "UNRELIABLE";
+  const assetPoints = points.length;
+  const shown = named.slice(0, NAMED_CAP);
+  const namedSites = shown.map((n) => {
+    const src = USGS_SRC[String(n.source_system)] ?? String(n.source_system), role = n.ownership_role === "OPERATOR" ? "operator" : "owner";
+    if (placeable(n)) points.push({ lat: n.lat as number, lon: n.lon as number, label: String(n.name), group: "Similar company name (USGS list)",
+      detail: [[n.stages, word(STATUS_WORD, n.status)].filter(Boolean).join(", "), `${role === "operator" ? "Operator" : "Owner"} as listed: ${n.owner_name}${n.as_of_year ? ` (${n.as_of_year} data)` : ""}`, n.commodities ? String(n.commodities) : "", n.country ? String(n.country) : "",
+        `Source: ${src}; ${ACC_WORD[String(n.position_accuracy)] ?? "position from the catalogue entry, may be approximate"}`].filter(Boolean).join("\n") });
+    return { site: n.name, named_in_source: n.owner_name, role, share_pct: n.share, type: n.stages ?? null, status: word(STATUS_WORD, n.status), commodity: n.commodities ?? null, country: n.country,
+      record_source: `${src}${n.as_of_year ? ` (${n.as_of_year} data)` : ""}`, has_position: placeable(n), position_note: ACC_WORD[String(n.position_accuracy)] ?? null };
+  });
+
   const map: MapData | null =
     points.length >= 2
       ? {
           id: "map-" + Date.now() + "-" + Math.floor(Math.random() * 1e4),
-          title: `${ids.length > 1 ? "Company" : String((rows[0] ?? usgs[0]).company)} assets with a known position`,
+          title: `${ids.length > 1 ? "Company" : String((rows[0] ?? usgs[0])?.company ?? named[0].brand)} assets with a known position`,
           note: (
             (fromCatalogue ? `${fromCatalogue} position${fromCatalogue === 1 ? "" : "s"} come from the matching catalogue entry and may differ from the actual site by kilometres to tens of kilometres. ` : "") +
             (fromProject ? `${fromProject} come${fromProject === 1 ? "s" : ""} from published mine, deposit and place-name data${approximate ? `; ${approximate === 1 ? "1 of these marks" : `${approximate} of these mark`} only the town or city named for the site, not the plant itself` : ""}. ` : "") +
             (usgsPlaced ? `${usgsPlaced} USGS-listed site${usgsPlaced === 1 ? "" : "s"} placed at the catalogue position, which can be approximate. ` : "") +
-            (unplaced.length ? `${unplaced.length} of ${assets.length} assets are not shown because no position could be matched with confidence.` : "")
+            (unplaced.length ? `${unplaced.length} of ${assets.length} assets are not shown because no position could be matched with confidence. ` : "") +
+            (points.length > assetPoints ? `${points.length - assetPoints} site${points.length - assetPoints === 1 ? "" : "s"} listed by USGS under a similar company name; the link to the company is not confirmed in our records.` : "")
           ).trim(),
           points,
         }
@@ -198,7 +253,7 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
     ...(["company", "prospectus", "crma", "nrcan"] as const).filter((k) => recordKinds.has(k)).map((k) => ({ kind: "data", label: RECORD_CREDITS[k], detail: "asset and ownership records" }) as Evidence),
     ...(fromCatalogue ? [{ kind: "data", label: "Mineral occurrence catalogue (positions)", detail: `${fromCatalogue} positions` } as Evidence] : []),
     ...[...credits].map((label) => ({ kind: "data", label, detail: "asset positions" }) as Evidence),
-    ...(usgs.length ? [{ kind: "data", label: "U.S. Geological Survey, Minerals Yearbook facility tables and regional mineral-industry compilations (public domain)", detail: `${usgs.length} sites naming the company as operator or owner` } as Evidence] : []),
+    ...(usgs.length || named.length ? [{ kind: "data", label: "U.S. Geological Survey, Minerals Yearbook facility tables and regional mineral-industry compilations (public domain)", detail: `${usgs.length + shown.length} sites naming the company${named.length ? " or a similar company name" : ""} as operator or owner` } as Evidence] : []),
   ];
   // Counts worked out here so the answer does not have to tally a long list itself (20 Nov 2026: a Rio Tinto answer listed Robe Valley and
   // West Angelas on one line, counted 36 instead of 37 annual-report assets and then invented a 12th "other" asset to make 48).
@@ -218,10 +273,10 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
     total_assets: assets.length,
     // Only when both kinds are present (a company-records-only total nudged a Nyrstar answer into 'nothing else is recorded').
     ...(usgs.length ? { by_kind: {
-      company_asset_records: { assets: rows.length, with_position: points.length - usgsPlaced, without_position: rows.length - (points.length - usgsPlaced) },
+      company_asset_records: { assets: rows.length, with_position: assetPoints - usgsPlaced, without_position: rows.length - (assetPoints - usgsPlaced) },
       usgs_listed_sites: usgsPlacedOrNot,
     } } : {}),
-    with_position: points.length,
+    with_position: assetPoints,
     without_position: unplaced.length,
     with_stated_interest: withInterest,
     without_stated_interest: assets.length - withInterest,
@@ -231,16 +286,25 @@ export async function companyAssets(input: Record<string, unknown>): Promise<Too
     content: JSON.stringify({
       counts,
       assets,
+      ...(country ? { country_filter: country } : {}),
+      ...(named.length ? { sites_under_similar_name: { total: named.length, listed: shown.length, sites: namedSites } } : {}),
+      ...(sisters.length ? { other_company_records_with_similar_name: sisters } : {}),
       positions_available: points.length,
       assets_without_position: unplaced,
       not_found: unresolved,
       caveats: [
         "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
-        "Describe only the assets listed here; do not add other sites or owners from general knowledge. If the user may expect an asset that is missing, say it is not in the records instead of naming it.",
+        "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",
+        ...(named.length ? [
+          "sites_under_similar_name lists sites where USGS names an operator or owner with a similar name (named_in_source), such as a parent or sister company. ALWAYS include them in the answer when the user asks what the company owns or for a map (all of them if there are ten or fewer, otherwise the total and the main ones), in their own group after the assets, with the name as USGS gives it, the source and the data year. Say our records do not confirm the link to the company asked about. They are not in counts. A site can be the same place as one of the assets.",
+        ] : []),
+        ...(sisters.length ? ["other_company_records_with_similar_name are separate company records (for example a national subsidiary) with their own assets, not listed here. Mention them in a line, or call this tool again with that exact name if the question covers them."] : []),
         ...(usgs.length ? [
           "Two kinds of record: company asset records (projects, from company reports, the Austrade Prospectus, the CRMA list or NRCan) and USGS-listed sites whose record_source starts with 'USGS' - mines, plants and smelters where a USGS facility table or regional compilation names this company itself as operator or owner, as published for the data year shown (often 2012-2024, so ownership and status may have changed since). Present them separately and say which is which; do not call USGS sites the company's own list. A site run by a subsidiary or joint venture is not linked to the parent, so the USGS list is not complete.",
-        ] : ["These are the company asset records only. The USGS facility lists (facility_list tool) can name further plants, mines or smelters with this company as an owner, so say 'in the asset records', not 'the only assets in our records' or 'nothing else is recorded'."]),
+        ] : named.length ? [] : ["These are the company asset records only. The USGS facility lists (facility_list tool) can name further plants, mines or smelters with this company as an owner, so say 'in the asset records', not 'the only assets in our records' or 'nothing else is recorded'."]),
+        "Never close with 'nothing else is recorded' or 'our records show nothing else': other tables and documents were not searched here. Say 'in the asset records and USGS lists' instead.",
+        ...(recordKinds.has("company") ? ["Assets from an annual report are the principal operations it names, not every minor property or legal entity; say so in a few words when listing what a company owns."] : []),
         "Only assets with a catalogue entry or a recorded position can be placed on a map; many processing plants, smelters and in-situ uranium operations have neither. Say how many assets could not be placed.",
         ...(approximate ? [`${approximate} mapped asset(s) are placed only at the town or city named for the site (position_precision "town" or "city"); say so if their exact location matters.`] : []),
         "The data list assets and stakes but not output or size, so do not call an asset the biggest or most important without another source.",

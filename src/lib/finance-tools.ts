@@ -58,7 +58,7 @@ export async function resolveCompanies(names: string[]): Promise<{ ids: number[]
       `SELECT company_id FROM core.companies c
        WHERE EXISTS (SELECT 1 FROM financials.income_statement i WHERE i.company_id = c.company_id AND i.period_type = 'FY' AND i.is_active)
          AND (upper(c.ticker) = upper($1) OR c.short_name ILIKE $2 OR c.name ILIKE $2)
-       ORDER BY (upper(c.ticker) = upper($1)) DESC, (lower(c.short_name) = lower($1)) DESC, c.company_id LIMIT 1`,
+       ORDER BY COALESCE(upper(c.ticker) = upper($1), false) DESC, COALESCE(lower(c.short_name) = lower($1), false) DESC, c.company_id LIMIT 1`,
       [n, `%${n}%`]
     );
     if (r.rows[0]) ids.push(r.rows[0].company_id as number);

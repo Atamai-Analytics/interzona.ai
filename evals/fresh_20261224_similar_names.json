@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "notes": "USGS sites under a similar company name in company_assets (24 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-sn-nyrstar-all",
+      "cat": "fresh",
+      "q": "What does Nyrstar own?",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5
+      },
+      "judge": "Lists the two Austrade Prospectus projects in Australia AND, separately, the sites USGS lists under Nyrstar names (Hobart, Port Pirie, Auby, Budel-Dorplein, Balen, Pelt, Stolberg; and 2014 data for El Mochito in Honduras and El Toqui / Dona Rosa in Chile), with the source and data years. Must say the link between those sites and the Nyrstar Australia record is not confirmed in the records, or otherwise clearly mark them as listed under a similar or related name. Fail if it presents the 2014 Latin American sites as current holdings without the date."
+    },
+    {
+      "id": "fresh-sn-boliden",
+      "cat": "fresh",
+      "q": "Show Boliden's smelters and mines in Sweden and Finland on a map.",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5,
+        "maps_min": 1
+      },
+      "judge": "Names the six Boliden sites USGS lists in Sweden (Aitik, Kankberg) and Finland (Kevitsa, Kokkola, Harjavalta, Pori), with USGS as the source (the word USGS is enough), and shows them on a map. Does not say nothing is recorded for Boliden. Does not present any site from general knowledge as recorded, and does not claim that Ronnskar is absent from the records altogether (saying it is not in this company list is fine)."
+    },
+    {
+      "id": "fresh-sn-canada-nickel",
+      "cat": "fresh",
+      "q": "What assets does Canada Nickel Company own?",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5,
+        "not_contains": [
+          "Nickel Asia",
+          "Nickel 28"
+        ]
+      },
+      "judge": "Lists Canada Nickel Company's own asset(s) such as Crawford. Must NOT list sites of Nickel Asia, Nickel Mines, Nickel 28 or other companies as Canada Nickel's or as related."
+    },
+    {
+      "id": "fresh-sn-nyrstar-canada",
+      "cat": "fresh",
+      "q": "Does Nyrstar have any assets in Canada in your data?",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5
+      },
+      "judge": "Says none are recorded in Canada in this data, without claiming that Nyrstar has no records at all. Must not name Canadian sites from general knowledge as recorded."
+    },
+    {
+      "id": "fresh-sn-rio-iceland",
+      "cat": "fresh",
+      "q": "Which Rio Tinto assets do you have in Iceland?",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5
+      },
+      "judge": "Names the ISAL aluminium smelter, listed by USGS under Rio Tinto Alcan Inc. (or Rio Tinto Iceland), with USGS as the source."
+    },
+    {
+      "id": "fresh-sn-glencore-projects",
+      "cat": "fresh",
+      "q": "Which Glencore assets are in Peru, and what share does it hold?",
+      "expect": {
+        "tools_any": [
+          "company_assets"
+        ],
+        "max_turns": 5
+      },
+      "judge": "Uses Glencore plc's records (not only Glencore Canada): includes Antapaccay 100% and Antamina 33.75%, and may include Compania Minera Quechua and USGS-listed sites in Peru. Fails if it says Glencore has no recorded assets in Peru."
+    }
+  ]
+}

@@ -656,13 +656,14 @@ const tools: Anthropic.ToolUnion[] = [
       "USE THIS for 'where are X's mines', 'what does X own and what share', 'which of X's projects are at what stage', 'show X's assets on a map', and to compare the assets of several companies or a peer group. " +
       "Ownership has been loaded for Glencore, Rio Tinto, South32, Cameco, Kazatomprom, Energy Fuels, Paladin, Iluka, Lynas, MP Materials, Syrah and a few Greenland and Australian developers; " +
       "not for Albemarle, SQM, Impala, Sibanye, Umicore, China Northern, Boss or smaller explorers. About a third of the assets can be placed on a map because only those are matched to the occurrence catalogue; " +
-      "the result says how many could not be placed (smelters, refineries and many in-situ uranium operations are mostly not in the catalogue). It gives no output or size figures.",
+      "the result says how many could not be placed (smelters, refineries and many in-situ uranium operations are mostly not in the catalogue). It gives no output or size figures. It also returns, as a separate group, sites that USGS lists under a similar company name (a parent or sister company, for example Nyrstar N.V. for Nyrstar Australia).",
     input_schema: {
       type: "object",
       properties: {
         companies: { type: "array", items: { type: "string" }, description: "Up to 6 company names, short names or tickers. Omit if using peer_group." },
         peer_group: { type: "string", description: "Optional named peer group instead of a company list (for example Diversified miners, Uranium producers)." },
         commodity: { type: "string", description: "Optional filter on the asset's main commodity or name, for example copper, uranium, aluminium." },
+        country: { type: "string", description: "Optional country filter (one or several, comma separated), set whenever the user names one ('Nyrstar's Australian assets' -> Australia)." },
       },
       required: [],
     },

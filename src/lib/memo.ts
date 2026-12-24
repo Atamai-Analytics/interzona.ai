@@ -220,7 +220,7 @@ export async function buildMemo(caseId: string): Promise<Memo> {
 
   // 4. who holds the projects
   const holdP = (async (): Promise<Memo["holders"]> => {
-    const out = await companyAssets({ companies: c.companies, ...(c.companyCommodity ? { commodity: c.companyCommodity } : {}) });
+    const out = await companyAssets({ companies: c.companies, ...(c.companyCommodity ? { commodity: c.companyCommodity } : {}) }, { sameNameOnly: true });
     const j = JSON.parse(out.content) as { found?: boolean; assets?: Record<string, unknown>[]; assets_without_position?: string[]; not_found?: string[] };
     if (j.assets && c.companyRegion) { const re = new RegExp(c.companyRegion, "i"); j.assets = j.assets.filter((a) => re.test(String(a.country ?? ""))); }
     if (j.found === false || !j.assets?.length) return null;

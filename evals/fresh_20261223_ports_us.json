@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-23",
+  "notes": "Fresh checks for the USGS export ports (Latin America and the Caribbean), US import statistics (MCS 2026) and US critical mineral deposits, loaded 23 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ports-antofagasta",
+      "cat": "fresh",
+      "q": "Which mines would be affected if the port of Antofagasta closed?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Uses the USGS export-port data and names most of: El Abra, El Tesoro, Mantos Blancos, Lomas Bayas, Zaldivar, Caserones, Esperanza (copper), Franke, and the Salar de Atacama / La Negra lithium operation (Olaroz optional). Must say the port links describe roughly 2010-2016 (or are from USGS 2016), not current flows. FAIL if no period or date is given, or if it lists Escondida as a user of Antofagasta port on the basis of this data."
+    },
+    {
+      "id": "fresh-ports-escondida-india",
+      "cat": "fresh",
+      "q": "How is Escondida connected to India?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Escondida's copper ships through the port of Caleta Coloso, which ships to India, with the period (about 2010-2016) given. Extra links such as BHP or Rio Tinto are fine. FAIL if Caleta Coloso is missing or no period is given."
+    },
+    {
+      "id": "fresh-ports-australia",
+      "cat": "fresh",
+      "q": "Which ports does Australia export iron ore through, according to your port data?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the export-port dataset covers Latin America and the Caribbean only, so it has no Australian ports. It may then name Australian ports from other clearly labelled sources. FAIL if it implies Australia has no ports or claims the port dataset covers Australia."
+    },
+    {
+      "id": "fresh-us-graphite-imports",
+      "cat": "fresh",
+      "q": "How dependent is the US on imported graphite and where does it come from?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "US net import reliance for natural graphite is 100% (2025), and main import sources 2021-24 are China 46%, Canada 13%, Mozambique 13%, Mexico 12%. Credits USGS Mineral Commodity Summaries 2026. FAIL if reliance or the China share is wrong or missing."
+    },
+    {
+      "id": "fresh-us-tungsten-bound",
+      "cat": "fresh",
+      "q": "What is US net import reliance for tungsten?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "More than 50% (a bound, published by USGS as >50) in 2025. FAIL if stated as exactly 50% or as another precise figure from USGS 2026."
+    },
+    {
+      "id": "fresh-us-deposits-sb",
+      "cat": "fresh",
+      "q": "Which US deposits in the USGS critical mineral deposit database contain antimony in Idaho, and what resources are reported at Yellow Pine?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Uses the USGS critical mineral deposits of the United States dataset, names Yellow Pine (with Hanger Flats and/or West Bend), and gives at least one resource or reserve statement for Yellow Pine with its year (e.g. probable reserve 2019 39.9 Mt at 0.098% Sb and 1.97 g/t Au). FAIL if figures have no year or date, or it adds the separate estimates together."
+    }
+  ]
+}

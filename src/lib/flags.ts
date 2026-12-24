@@ -24,6 +24,12 @@ export const SGS_SAUDI_ENABLED = false;
  */
 export const IMF_PRICES_ENABLED = false;
 
+/**
+ * Decision Lab (supply lens on /tools/exposure; later the project lens and calculators). OFF for guests since it was built on 24 Dec 2026: only the
+ * owner sees it while it is under review. Set to true to show it to invited guests as well.
+ */
+export const DECISION_LAB_FOR_GUESTS = false;
+
 /** Credit for commodity prices shown or downloaded from markets.* (World Bank Pink Sheet is CC BY 4.0; the World Bank names the underlying vendors). */
 export const PRICE_CREDIT = IMF_PRICES_ENABLED
   ? "Commodity prices: World Bank Commodity Price Data (The Pink Sheet), CC BY 4.0; IMF Primary Commodity Prices; USGS (public domain)"

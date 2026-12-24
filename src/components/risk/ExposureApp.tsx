@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rankCountries, mineralScores, countryStatements, scoreOf, meanOf, highOf, usd, METHOD, MAJOR_USD_M, HIGH, MINERAL_LABELS, type Basis, type ExpRow, type ExpSummary } from "@/lib/exposure";
+import { readLens, startState, writeLens, type LensState } from "@/lib/supplylens";
+import { SupplyLens } from "@/components/risk/SupplyLens";
+import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 import { csvWithCredits } from "@/lib/csv";
 
 // Country exposure index (/tools/exposure): for each importing country (EU-27 as one bloc), how much of its critical-mineral imports come
@@ -29,7 +32,8 @@ function download(name: string, cols: string[], rows: (string | number | null)[]
   a.click();
 }
 
-export function ExposureApp() {
+/** lab: show the supply lens (Decision Lab), decided on the server. */
+export function ExposureApp({ lab = false }: { lab?: boolean }) {
   const [summary, setSummary] = useState<ExpSummary[] | null>(null);
   const [credits, setCredits] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -39,33 +43,49 @@ export function ExposureApp() {
   const [mineral, setMineral] = useState<string>("");
   const [rows, setRows] = useState<ExpRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [lens, setLens] = useState<LensState>(startState);
+  const [lensOpen, setLensOpen] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get("c")) setSel(p.get("c")!.toUpperCase());
     if (p.get("m")) setMineral(p.get("m")!);
     if (p.get("b") === "2025") setBasis("2025");
-  }, []);
+    const l = lab ? readLens(p) : null;
+    if (l) { setLens(l); setLensOpen(true); }
+    setReady(true);
+  }, [lab]);
+  useEffect(() => { // keep the lens and its assumptions in the page address, so a view can be shared
+    if (!ready) return;
+    const u = new URL(window.location.href);
+    writeLens(u.searchParams, lab && lensOpen ? lens : null);
+    window.history.replaceState(null, "", u.toString());
+  }, [ready, lab, lens, lensOpen]);
   useEffect(() => {
+    if (!ready) return; // wait for the page address to be read, so a link to one country does not also load the default one
+    let stale = false; // a slower answer for an earlier choice must not replace the current one
     const q = mineral ? `m=${encodeURIComponent(mineral)}` : `c=${encodeURIComponent(sel)}`;
     setLoading(true);
     fetch(`/api/exposure?${q}`).then((r) => r.json()).then((j: Data & { error?: string }) => {
+      if (stale) return;
       if (j.error) { setError(j.error); return; }
       setSummary(j.summary); setCredits(j.credits); setRows(j.rows);
-    }).catch(() => setError("Could not load the exposure data. Please reload the page.")).finally(() => setLoading(false));
+    }).catch(() => { if (!stale) setError("Could not load the exposure data. Please reload the page."); }).finally(() => { if (!stale) setLoading(false); });
     const u = new URL(window.location.href);
     u.searchParams.delete("c"); u.searchParams.delete("m");
     if (mineral) u.searchParams.set("m", mineral); else u.searchParams.set("c", sel);
     if (basis === "2025") u.searchParams.set("b", "2025"); else u.searchParams.delete("b");
     window.history.replaceState(null, "", u.toString());
-  }, [sel, mineral, basis]);
+    return () => { stale = true; };
+  }, [ready, sel, mineral, basis]);
 
   const ranked = useMemo(() => (summary ? rankCountries(summary, basis, majorOnly ? MAJOR_USD_M : 0) : []), [summary, basis, majorOnly]);
   const cur = summary?.find((s) => s.importer === sel) ?? null;
   const other: Basis = basis === "2025" ? "2024" : "2025";
-  const countryRows = useMemo(() => (mineral ? [] : rows), [mineral, rows]);
+  const countryRows = useMemo(() => (mineral ? [] : rows.filter((r) => r.importer === sel)), [mineral, rows, sel]);
   const ms = useMemo(() => mineralScores(countryRows, basis), [countryRows, basis]);
-  const statements = useMemo(() => (cur && !mineral ? countryStatements(cur, countryRows, basis, summary ?? undefined) : []), [cur, countryRows, basis, summary, mineral]);
+  const statements = useMemo(() => (cur && !mineral && countryRows.length ? countryStatements(cur, countryRows, basis, summary ?? undefined) : []), [cur, countryRows, basis, summary, mineral]);
 
   // one mineral across importers: highest-scoring stage per importer, major importers (or all)
   const byMineral = useMemo(() => {
@@ -121,7 +141,17 @@ export function ExposureApp() {
             </div>
 
             <div className="space-y-3">
-              {!mineral && cur && (
+              {lab && !mineral && cur && (
+                <div className="flex items-center gap-2 text-sm">
+                  {([[false, "Exposure"], [true, "Supply lens"]] as const).map(([v, l]) => <button key={l} aria-pressed={lensOpen === v} onClick={() => { if (v && !lensOpen) setBasis("2025"); setLensOpen(v); }} className={`rounded border px-3 py-1 ${lensOpen === v ? "border-sky-600 bg-sky-950/50 text-sky-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{l}</button>)}
+                  {!DECISION_LAB_FOR_GUESTS && <span className="text-xs text-gray-500">Supply lens is a preview: guests do not see it.</span>}
+                </div>
+              )}
+              {lab && lensOpen && !mineral && cur && countryRows.length > 0 && (
+                <SupplyLens importerName={cur.importer_name} rows={countryRows} basis={basis} state={lens} setState={setLens}
+                  onCsv={(cols, out, notes) => download(`supply_lens_${lens.lens}_${sel}.csv`, cols, out, [...credits, ...notes])} />
+              )}
+              {!(lab && lensOpen) && !mineral && cur && (
                 <>
                   <div className="rounded border border-gray-800 bg-gray-900/50 p-3 text-sm">
                     <div className="mb-2 font-medium">{cur.importer_name}</div>

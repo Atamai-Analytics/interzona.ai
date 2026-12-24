@@ -19,8 +19,8 @@ export const passwordOk = (given: string) => {
   return !!expected && constantTimeEqual(given, expected);
 };
 
-function basicOwner(req: NextRequest): boolean {
-  const auth = req.headers.get("authorization");
+/** Whether an Authorization header carries the app password. */
+export function basicOwnerHeader(auth: string | null): boolean {
   if (!auth) return false;
   const [scheme, encoded] = auth.split(" ");
   if (scheme !== "Basic" || !encoded) return false;
@@ -69,7 +69,7 @@ export async function sessionFromCookie(value: string | undefined | null): Promi
 }
 
 export async function getSession(req: NextRequest): Promise<Session | null> {
-  if (basicOwner(req)) return { r: "owner", e: Math.floor(Date.now() / 1000) + 3600 };
+  if (basicOwnerHeader(req.headers.get("authorization"))) return { r: "owner", e: Math.floor(Date.now() / 1000) + 3600 };
   return sessionFromCookie(req.cookies.get(SESSION_COOKIE)?.value);
 }
 

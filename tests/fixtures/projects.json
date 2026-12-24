@@ -1,0 +1,878 @@
+{
+"rows": [
+{
+"project_id": 34,
+"project": "Nolans",
+"company": "Arafura Rare Earths Limited",
+"status": "DEVELOPMENT",
+"commodity": "REE",
+"study_date": "2026-06-17",
+"npv_posttax": "fs_npv_posttax_8pct: 1859 US$M (study base case)",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "18.1 %",
+"initial_capex": "998 US$M",
+"price_case": "136 US$/kg NdPr oxide",
+"notes": "BASIS: Economics are from the May 2026 FID and the 17 June 2026 economics clarification; those documents carry no resource rows.",
+"title": "Arafura Rare Earths - Clarification - Project Economics (updated FFI vs 2022 Nolans Project Update, JORC production target, 17 June 2026)",
+"doc_type": "Clarification announcement - project economics (JO",
+"source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03101207-6A1329840",
+"country": "Australia",
+"npv_detail": "Base case post-tax NPV8 of US$1,859M, real, ungeared and 100% equity, over a 38-year operating period (p2, p13-14). The Incentive case gives US$2,327M; the 2022 Project Update gave US$1,693M.",
+"total_capex": "1191 US$M"
+},
+{
+"project_id": 268,
+"project": "Zero Carbon Lithium",
+"company": "Vulcan Energie Ressourcen GmbH",
+"status": "DEVELOPMENT",
+"commodity": "Li",
+"study_date": "2023-11-16",
+"npv_posttax": "fs_npv_posttax_8pct: 2566 EUR M",
+"npv_pretax": "fs_npv_pretax_8pct: 3906 EUR M",
+"npv_unlabelled": null,
+"irr_posttax": "22.5 %",
+"initial_capex": null,
+"price_case": "23865 EUR/t LHM",
+"notes": "STUDY_STATUS: Economics are from the 2023 Bridging Engineering Study.",
+"title": "Vulcan Energy Resources - Phase One Lionheart Bridging Engineering Study results, JORC Ore Reserve and Table 1 (ASX release, 16 November 2023)",
+"doc_type": "Feasibility Study Announcement (JORC)",
+"source_url": "https://api.investi.com.au/api/announcements/vul/7e316105-420.pdf",
+"country": "Germany",
+"npv_detail": "Phase One",
+"total_capex": "1399 EUR M"
+},
+{
+"project_id": 283,
+"project": "Rovina",
+"company": "Euro Sun Mining Inc.",
+"status": "DEVELOPMENT",
+"commodity": "Cu",
+"study_date": "2022-03-23",
+"npv_posttax": "fs_npv_posttax: 512 US$M",
+"npv_pretax": "fs_npv_pretax: 630 US$M",
+"npv_unlabelled": null,
+"irr_posttax": "20.5 %",
+"initial_capex": "447.8 US$M",
+"price_case": null,
+"notes": "STUDY_STATUS: Economics are from the 2022 DFS.",
+"title": "New SENET for Euro Sun Mining - NI 43-101 Updated Technical Report on the Rovina Valley Project, Romania (Updated DFS, effective 21 March 2022): Item 1 Summary and Items 25-26",
+"doc_type": "NI 43-101 Technical Report (summary sections)",
+"source_url": "https://eurosunmining.com/wp-content/uploads/2022/03/SP0829-Rovina-Valley-NI-43-101-Updated-Technical-Report-Rev0-1.pdf",
+"country": "Romania",
+"npv_detail": "After tax; discount rate not stated in Item 1 text read",
+"total_capex": null
+},
+{
+"project_id": 289,
+"project": "Aguablanca Project",
+"company": "Rio Narcea Recursos S.A.",
+"status": "DEVELOPMENT",
+"commodity": "Co",
+"study_date": "2024-05-23",
+"npv_posttax": "fs_npv_posttax_5pct: 83.1 US$M",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "213 %",
+"initial_capex": "36.2 US$M",
+"price_case": "7.3 US$/lb Ni",
+"notes": "STUDY_STATUS: Economics are from the 2024 PFS.",
+"title": "Resource Development Associates for Denarius Metals - Technical Report and Preliminary Feasibility Study for the Aguablanca Nickel-Copper Deposit, Spain (effective 24 March 2024): Item 1 Summary and Items 25-26",
+"doc_type": "NI 43-101 Technical Report (summary sections)",
+"source_url": "https://minedocs.com/26/Aguablanca-PFS-03242024.pdf",
+"country": "Spain",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 294,
+"project": "Talga Natural Graphite ONE",
+"company": "Talga AB",
+"status": "DEVELOPMENT",
+"commodity": null,
+"study_date": "2021-07-01",
+"npv_posttax": null,
+"npv_pretax": "fs_npv_pretax_8pct: 1054 US$M (study base case)",
+"npv_unlabelled": null,
+"irr_posttax": null,
+"initial_capex": "484.3 US$M",
+"price_case": "12312 US$/t AAM",
+"notes": "BASIS: DFS July 2021 (Talga), pre-tax only.",
+"title": "Talga Group - Robust Vittangi Anode Project DFS (FS, JORC 2012, 1 Jul 2021)",
+"doc_type": "DFS announcement (JORC)",
+"source_url": "https://announcements.asx.com.au/asxpdf/20210701/pdf/44xw62n2np5w4s.pdf",
+"country": "Sweden",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 300,
+"project": "Hautalampi Cobalt-Nickel-Copper Mine Project",
+"company": "FinnCobalt Oy",
+"status": "DEVELOPMENT",
+"commodity": "Cu",
+"study_date": "2023-03-20",
+"npv_posttax": null,
+"npv_pretax": null,
+"npv_unlabelled": "fs_npv_5pct: 58.8 EUR M",
+"irr_posttax": null,
+"initial_capex": "74.84 EUR M",
+"price_case": "20000 EUR/t Ni",
+"notes": "BASIS: Economics are from the 2023 PFS, in EUR, with the NPV at a 5% discount rate.",
+"title": "AFRY for FinnCobalt (Eurobattery Minerals) - Pre-Feasibility Study for the Hautalampi Ni-Cu-Co Deposit, Outokumpu, Finland (JORC 2012, March 2023): Summary and Conclusions/Recommendations",
+"doc_type": "Feasibility Study Summary Report (JORC)",
+"source_url": "https://eurobatteryminerals.com/wp-content/uploads/2019/04/pfs-2023-update-hautalampi-deposit.pdf",
+"country": "Finland",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 316,
+"project": "Zinnwald Lithium Project",
+"company": "Zinnwald Lithium Plc",
+"status": "DEVELOPMENT",
+"commodity": "Li",
+"study_date": "2025-03-31",
+"npv_posttax": "fs_npv_posttax_8pct: 2187 EUR M",
+"npv_pretax": "fs_npv_pretax_8pct: 3328 EUR M",
+"npv_unlabelled": null,
+"irr_posttax": "19.8 %",
+"initial_capex": "1048 EUR M",
+"price_case": null,
+"notes": "STUDY_STATUS: Economics are from the 2025 PFS.",
+"title": "Zinnwald Lithium plc - Zinnwald Lithium Project Pre-Feasibility Study Report: Executive Summary (RNS 8115C, 31 March 2025)",
+"doc_type": "Feasibility Study Executive Summary",
+"source_url": "https://www.rns-pdf.londonstockexchange.com/rns/8115C_1-2025-3-30.pdf",
+"country": "Germany",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 340,
+"project": "Viscaria Copper Project",
+"company": "Gruvaktiebolaget Viscaria",
+"status": "DEVELOPMENT",
+"commodity": "Cu",
+"study_date": "2025-05-08",
+"npv_posttax": null,
+"npv_pretax": null,
+"npv_unlabelled": "fs_npv_7pct: 4466 MSEK (study base case)",
+"irr_posttax": null,
+"initial_capex": "4494 MSEK",
+"price_case": null,
+"notes": "BASIS: Economics are from the May 2025 FS; figures are in MSEK (million Swedish kronor) - quote the currency.",
+"title": "Gruvaktiebolaget Viscaria - Viscaria Copper Project Feasibility Study Report: Executive Summary (May 2025)",
+"doc_type": "Feasibility Study Executive Summary",
+"source_url": "https://storage.mfn.se/829d3016-4829-4dbd-82e0-6b7ca2f5a82e/viscaria-fs-report-executive-summary-250508.pdf",
+"country": "Sweden",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 351,
+"project": "Songwe Hill Rare Earths",
+"company": "Mkango Resources Ltd.",
+"status": "DEVELOPMENT",
+"commodity": "REE",
+"study_date": "2026-03-19",
+"npv_posttax": "fs_npv_posttax_10pct: 339 US$M",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "24 %",
+"initial_capex": "325.5 US$M",
+"price_case": null,
+"notes": "STUDY_STATUS: Headline study economics are from the updated DFS of March 2026.",
+"title": "Mkango Resources - Songwe Hill Rare Earths Project updated Definitive Feasibility Study results and Pulawy separation plant PFS (AIM RNS 2225X, 19 March 2026)",
+"doc_type": "Feasibility Study Announcement (NI 43-101)",
+"source_url": "https://www.ticker.app/lse/MKA/rns/2026-03-19/feasibility-study-songwe-pfs-results-puawy/2225X",
+"country": "Malawi",
+"npv_detail": "10% nominal discount rate; Adamas upside case about US$489M",
+"total_capex": null
+},
+{
+"project_id": 757,
+"project": "Australian Vanadium Project",
+"company": "Australian Vanadium Ltd",
+"status": "DEVELOPMENT",
+"commodity": "V",
+"study_date": "2022-04-06",
+"npv_posttax": "fs_npv_posttax: 507 A$M at 7.5% (study base case)",
+"npv_pretax": "fs_npv_pretax: 833 A$M at 7.5% (study base case)",
+"npv_unlabelled": null,
+"irr_posttax": "20.6 %",
+"initial_capex": "604 A$M",
+"price_case": "10.5 US$/lb V2O5",
+"notes": "BASIS: AVL; BFS 2022, NPV at a 7.5% discount rate. | CAUTION: The 20.6% IRR is a GEARED equity IRR; the project IRR is 13.7%.",
+"title": "Australian Vanadium Limited - Bankable Feasibility Study for the Australian Vanadium Project (BFS, JORC 2012, 2022-04-06)",
+"doc_type": "BFS announcement (JORC)",
+"source_url": "https://www.australianvanadium.com.au/wp-content/uploads/2022/04/AVL-Bankable-Feasibility-Study-final.pdf",
+"country": "Australia",
+"npv_detail": "Post-tax NPV at 7.5% discount (A$507M = US$365M), base case US$10.50/lb V2O5 (p3, p44). Upside US$12/lb A$823M; US$9.50/lb A$295M. Reserve-only schedule at US$9.00/lb gives post-tax NPV7.5 A$229M (p102).",
+"total_capex": null
+},
+{
+"project_id": 3286,
+"project": "Battery Hill",
+"company": "Manganese X Energy Corp.",
+"status": "EXPLORATION",
+"commodity": "Mn",
+"study_date": "2026-11-30",
+"npv_posttax": "fs_npv_posttax_10pct: 1030 US$M (study base case)",
+"npv_pretax": "fs_npv_pretax: 1810 US$M at 10%",
+"npv_unlabelled": null,
+"irr_posttax": "39 %",
+"initial_capex": "367 US$M",
+"price_case": "3073 US$/t HPMSM",
+"notes": "STUDY_STATUS: Manganese X; the PFS of November 2026 is a 2-page FACT SHEET (doc 962; the full report is not yet filed): NPV10 US$1.03bn, 128 ktpa HPMSM. | SUPERSEDED: The 2022 PEA (doc 963) is superseded but loaded.",
+"title": "Manganese X Energy - Battery Hill Pre-Feasibility Study fact sheet (PFS, NI 43-101, 2026-11-30)",
+"doc_type": "PFS fact sheet (NI 43-101 results; technical repor",
+"source_url": "https://www.manganesexenergycorp.com/wp-content/uploads/2020/09/Manganese_X_Battery_Hill_PFS_Fact_Sheet_2026.pdf",
+"country": "Canada",
+"npv_detail": "Base-case after-tax NPV at 10% is US$1.03B (pre-tax US$1.81B), 100% basis, Q4 2026 real US$, avg HPMSM price US$3,073/t (p1-2).",
+"total_capex": "661 US$M"
+},
+{
+"project_id": 3372,
+"project": "Crawford",
+"company": "Canada Nickel Company Inc.",
+"status": "DEVELOPMENT",
+"commodity": "Ni",
+"study_date": "2023-10-12",
+"npv_posttax": "fs_npv_posttax_8pct: 2475 US$M",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "17.1 %",
+"initial_capex": "2556 C$M",
+"price_case": null,
+"notes": "BASIS: Mixed currencies: the NPV is in US$M but the capex is in C$M - state the currency of every figure.",
+"title": "Ausenco for Canada Nickel - Crawford Nickel Sulphide Project NI 43-101 Technical Report and Feasibility Study, Ontario (2023, rev. Nov 2024): Item 1 Summary and Items 25-26",
+"doc_type": "NI 43-101 Technical Report (summary sections)",
+"source_url": "https://wp-canadanickel-2025.s3.ca-central-1.amazonaws.com/media/2024/12/Crawford-NI-43-101-FINAL-REPORT_Nov24_R2.pdf",
+"country": "Canada",
+"npv_detail": "After-tax NPV8",
+"total_capex": null
+},
+{
+"project_id": 3431,
+"project": "McIlvenna Bay",
+"company": "Foran Mining Corporation",
+"status": "DEVELOPMENT",
+"commodity": "Cu",
+"study_date": "2022-02-28",
+"npv_posttax": null,
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": null,
+"initial_capex": null,
+"price_case": null,
+"notes": "STUDY_STATUS: The fs_ facts hold the mine life only - the economics are in the summary document.",
+"title": "Foran Mining - McIlvenna Bay Initial Phase Feasibility Study results, Saskatchewan (28 Feb 2022; Stantec; summary via S&P Capital IQ)",
+"doc_type": "Feasibility Study Results Release (NI 43-101)",
+"source_url": "https://www.marketscreener.com/quote/stock/FORAN-MINING-CORPORATION-11771943/news/Foran-Mining-Corporation-Announces-McIlvenna-Bay-Initial-Phase-Feasibility-Study-Results-Outlining-R-39625606/",
+"country": "Canada",
+"npv_detail": null,
+"total_capex": null
+},
+{
+"project_id": 3507,
+"project": "KSM",
+"company": "Seabridge Gold Inc.",
+"status": "EXPLORATION",
+"commodity": "Au",
+"study_date": "2022-08-08",
+"npv_posttax": "fs_npv_posttax_8pct: 4061 US$M (study base case)",
+"npv_pretax": "fs_npv_pretax_8pct: 7420 US$M (study base case)",
+"npv_unlabelled": null,
+"irr_posttax": "16.1 %",
+"initial_capex": "6432 US$M",
+"price_case": "3.53 US$/lb Cu; 1742 US$/oz Au",
+"notes": "BASIS: Seabridge; PFS 2022, US$. The base NPV is at a 5% discount rate.",
+"title": "Seabridge Gold - KSM Prefeasibility Study and Preliminary Economic Assessment, NI 43-101 Technical Report (PFS, NI 43-101, effective 2022-08-08)",
+"doc_type": "NI 43-101 Technical Report (PFS, with stand-alone ",
+"source_url": "https://ucarecdn.com/ebca9968-b874-4238-bd20-72bc9468c56d/1KSM20220808KSMPFSPEAFINALsml.pdf",
+"country": "Canada",
+"npv_detail": "2022 PFS Base Case post-tax NPV at 8%; Spot Case 5,254, Alternate Case 2,332 (p43).",
+"total_capex": null
+},
+{
+"project_id": 3638,
+"project": "Tanbreez Rare Earth Project (Critical Metals Corp)",
+"company": "Critical Metals Corp",
+"status": "EXPLORATION",
+"commodity": "REE",
+"study_date": "2025-03-31",
+"npv_posttax": "fs_npv_posttax: 2070 US$M",
+"npv_pretax": "fs_npv_pretax: 2760 US$M at 15%",
+"npv_unlabelled": null,
+"irr_posttax": "160 %",
+"initial_capex": "150 US$M",
+"price_case": "690 US$/t eudialyte concentrate ba",
+"notes": "BASIS: Agricola PEA March 2025: the NPV is stated only as a 12.5-15% discount range (fs_npv_pretax / fs_npv_posttax).",
+"title": "Critical Metals Corp. - Tanbreez Rare Earth Project Preliminary Economic Assessment (PEA/Scoping Study, JORC 2012, 31 Mar 2025)",
+"doc_type": "Preliminary Economic Assessment / Scoping Study by",
+"source_url": "https://www.criticalmetalscorp.com/wp-content/uploads/2025/11/Tanbreez-PEA-03312025.pdf",
+"country": "Greenland",
+"npv_detail": "After-tax NPV US$2,070M at 15% to US$2,680M at 12.5%, stated at a 25% tax rate on p70 but '5% of EBITDA' on p71 (p14, p70-71).",
+"total_capex": "295 US$M"
+},
+{
+"project_id": 3680,
+"project": "Reko Diq Copper-Gold Project (Barrick / Pakistan)",
+"company": "Barrick Mining Corporation",
+"status": "DEVELOPMENT",
+"commodity": "Cu",
+"study_date": "2025-02-19",
+"npv_posttax": "fs_npv_posttax_8pct: 13014 US$M",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "21.32 %",
+"initial_capex": "5566 US$M",
+"price_case": "4.03 US$/lb Cu; 2045 US$/oz Au",
+"notes": "BASIS: Barrick; FS 2024, US$. Contained Cu is in Mt. The production figure is concentrate output, not annual Cu. | CAUTION: Security incident after the UCDP conflict data end (31 Oct 2026), so NOT in the UCDP counts: on the night of 4-5 December 2026 armed separatists (the Balochistan Liberation Front claimed it) attacked the Reko Diq project camp in Chagai district and took hostages. Reported deaths: 8 civilian workers (5 Pakistani, 1 Australian, 2 South African; Barrick said 4 employees and 4 contractors), 1 Pakistani soldier and all 7 attackers; about 14 wounded; more than 1,000 employees evacuated. Barrick suspended all operations at the project; no restart date had been given by 14 Dec 2026. Pakistan blamed India and Afghanistan, which both deny it. Sources: Express Tribune, Al Jazeera, Geo News, France 24, NPR (5-6 Dec 2026); one outlet's figure of about 21 deaths is not corroborated. From news reports, not UCDP - the event may appear in UCDP's preliminary December 2026 release; do not count it twice.",
+"title": "Barrick - NI 43-101 Technical Report on the Reko Diq Project, Balochistan, Pakistan (FS, NI 43-101, effective 2024-12-31)",
+"doc_type": "NI 43-101 Technical Report (FS)",
+"source_url": "https://s25.q4cdn.com/322814910/files/doc_downloads/reko_diq/Barrick_RekoDiq_TechnicalReport_20241231.pdf",
+"country": "Pakistan",
+"npv_detail": "Feasibility Study Case after-tax NPV8 (2025-LOM), US$4.03/lb Cu and US$2,045/oz Au (3-year trailing averages), real 2024 US$, 100% project basis, no debt; Reserve Case (US$3.00/lb, US$1,400/oz) NPV8 4,031 (p303, p305).",
+"total_capex": "12824 US$M"
+},
+{
+"project_id": 3687,
+"project": "Havieron Gold-Copper Project (Greatland Resources)",
+"company": "Greatland Resources Ltd",
+"status": "DEVELOPMENT",
+"commodity": "Au",
+"study_date": "2025-12-01",
+"npv_posttax": "fs_npv_posttax_5pct: 2.87 A$B (study base case)",
+"npv_pretax": "fs_npv_pretax: 4.24 A$B (study base case)",
+"npv_unlabelled": null,
+"irr_posttax": "22.5 %",
+"initial_capex": "1065 A$M",
+"price_case": "4500 A$/oz Au; 5.0 US$/lb Cu",
+"notes": "BASIS: Greatland; FS December 2025, in A$ BILLIONS (A$B). Gold-copper project: the primary commodity is gold. | CAUTION: Some Greatland reserve rows are TELFER (occurrence 796993), not Havieron - do not mix them.",
+"title": "Greatland Resources - Havieron Project Feasibility Study (FS, JORC 2012, 1 Dec 2025)",
+"doc_type": "FS announcement (JORC)",
+"source_url": "https://announcements.asx.com.au/asxpdf/20251201/pdf/06sr0q38vp39yx.pdf",
+"country": "Australia",
+"npv_detail": "Base-case post-tax NPV5 A$2.87B (headline A$2.9B), 100% basis, Havieron Standalone case, consensus gold to FY31 then A$4,500/oz LT and A$15,747/t Cu; A$5.4B at spot A$6,250/oz (p5, p83-84). Real/nominal not stated in summary.",
+"total_capex": null
+},
+{
+"project_id": 3850,
+"project": "Pozuelos-Pastos Grandes (PPG) Lithium Project (Lithium Argentina / Ganfeng)",
+"company": "Lithium Argentina AG",
+"status": "DEVELOPMENT",
+"commodity": "Li",
+"study_date": "2026-03-19",
+"npv_posttax": "fs_npv_posttax_10pct: 5766.03 US$M",
+"npv_pretax": "fs_npv_pretax: 7881.38 US$M",
+"npv_unlabelled": null,
+"irr_posttax": "32.7 %",
+"initial_capex": "1124.29 US$M",
+"price_case": "18000 US$/t Li2CO3",
+"notes": "STUDY_STATUS: SCOPING study 2026 (Lithium Argentina), 3 phases. | BASIS: Post-tax NPV10 US$5.8bn includes RIGI benefits - say so.",
+"title": "Lithium Argentina - Scoping Study Report at the PPG Salars, Salta Province (scoping, S-K 1300, effective 2025-12-31)",
+"doc_type": "S-K 1300 Technical Report Summary (Scoping Study /",
+"source_url": "https://www.sec.gov/Archives/edgar/data/1440972/000110465926032463/tm268616d1_ex99-1.htm",
+"country": "Argentina",
+"npv_detail": "After-tax NPV at 10% (stated US$5,766,032,301, about US$5.77bn) for the full three-phase 153,000 tpa LCE case, including assumed RIGI benefits; constant money, 100% project basis (p20).",
+"total_capex": "3301.21 US$M"
+},
+{
+"project_id": 3888,
+"project": "Bokoni Platinum Mine (African Rainbow Minerals; restart approved Jul 2026)",
+"company": "African Rainbow Minerals Ltd",
+"status": "DEVELOPMENT",
+"commodity": "PGE",
+"study_date": "2026-07-23",
+"npv_posttax": "fs_npv_posttax: 5900 ZAR M",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "28.0 %",
+"initial_capex": "15200 ZAR M",
+"price_case": "31161 ZAR/oz 6E",
+"notes": "STUDY_STATUS: African Rainbow Minerals; DFS July 2026 - SUMMARY ONLY, a 4-page JSE announcement: NPV R5.9bn nominal, IRR 28%, restart approved. | CAUTION: The full DFS is not public: the library holds only ARM's JSE announcement summarising it (doc 934) - say so. Steady-state output is stated as a RANGE, about 350-400 koz 6E a year; give the range.",
+"title": "African Rainbow Minerals - Board approval of the Bokoni development project and Nkomati operational restart (DFS, SAMREC, 2026-07-23)",
+"doc_type": "JSE SENS announcement - DFS results summary and bo",
+"source_url": "https://www.profiledata.co.za/JSE_SENS_PDF/history/2026/07/23/SENS_20260723_S524486.pdf",
+"country": "South Africa",
+"npv_detail": "Post-tax NPV of R5.9 billion at a nominal post-tax discount rate of 18.47%, on future capex of R15.2bn and a long-term real 6E basket of R31 161/oz, limited to the 19 years remaining on the Purchase of Concentrate agreement; 100% basis (p1-2).",
+"total_capex": null
+},
+{
+"project_id": 3891,
+"project": "Karo Platinum Project (Tharisa / Karo Mining Holdings, Zimbabwe)",
+"company": "Tharisa plc",
+"status": "DEVELOPMENT",
+"commodity": "PGE",
+"study_date": "2025-04-09",
+"npv_posttax": "fs_npv_posttax_8pct: 83.31 US$M (study base case)",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "12.68 %",
+"initial_capex": "475.16 US$M",
+"price_case": "1203.15 US$/oz 6E",
+"notes": "STUDY_STATUS: Tharisa, Zimbabwe; CPR April 2025 on the FS. | CAUTION: Company model NPV8 US$83M, IRR 12.7%; the independent valuation is about zero at 14.4% - quote both. The ~US$1bn figure in company media includes underground and is NOT in the report.",
+"title": "Tharisa - An Independent Competent Persons' Report on the Karo PGE Project, Zimbabwe (FS, SAMREC/SAMVAL 2016, effective 2024-09-30)",
+"doc_type": "Independent Competent Persons' Report with SAMVAL ",
+"source_url": "https://www.tharisa.com/pdf/investors/presentation/2025/karo-platinum-project-cpr.pdf",
+"country": "Zimbabwe",
+"npv_detail": "FS/company technical-financial model base case: post-tax NPV at an 8% real discount rate, Bloomberg price case, 100% project basis, valuation date 30 Sep 2024 with sunk capex excluded; assumes MDA tax/royalty incentives (without them NPV falls to US$70.15M / US$61.77M). (p21, p257)",
+"total_capex": null
+},
+{
+"project_id": 3950,
+"project": "South Crofty Tin Project (Cornish Metals, Cornwall)",
+"company": "Cornish Metals Inc.",
+"status": "DEVELOPMENT",
+"commodity": "Sn",
+"study_date": "2025-10-15",
+"npv_posttax": "fs_npv_posttax: 180 GBP M at 6% (study base case)",
+"npv_pretax": "fs_npv_pretax: 237 GBP M at 6% (study base case)",
+"npv_unlabelled": null,
+"irr_posttax": "20 %",
+"initial_capex": "198.3 GBP M",
+"price_case": "33900 US$/t Sn",
+"notes": "BASIS: PEA September 2025: the BASE-CASE NPV is at a 6% discount rate - GBP180M post-tax (US$235M), at US$33,900/t Sn. The 8% figure (GBP140M) is a sensitivity. | CAUTION: PEA only, no Ore Reserve. Upper Mine contained metal is stated only as tin-equivalent.",
+"title": "Cornish Metals - South Crofty PEA Update Technical Report (PEA, NI 43-101, effective 2025-09-29)",
+"doc_type": "NI 43-101 Technical Report (PEA)",
+"source_url": "https://minedocs.com/30/South-Crofty-PEA-09292025.pdf",
+"country": "United Kingdom",
+"npv_detail": "Base-case post-tax NPV at a 6% discount rate (NPV6%) of GBP 180M (stated as US$235M), real 2025 GBP, 100% basis, tin US$33,900/t (p14, p347-348).",
+"total_capex": "240.9 GBP M"
+},
+{
+"project_id": 3951,
+"project": "Redmoor Tin-Tungsten-Copper Project (Strategic Minerals, Cornwall)",
+"company": "Strategic Minerals plc",
+"status": "DEVELOPMENT",
+"commodity": "Sn",
+"study_date": "2026-03-26",
+"npv_posttax": "fs_npv_posttax_8pct: 1540 US$M (study base case)",
+"npv_pretax": null,
+"npv_unlabelled": null,
+"irr_posttax": "40 %",
+"initial_capex": "109.7 US$M",
+"price_case": "38000 US$/t Sn; 1200 US$/mtu WO3; 11000 US$/t Cu; 75 US$/oz Ag",
+"notes": "STUDY_STATUS: The March 2026 release is an economic SENSITIVITY update of the 2020 scoping study, NOT a study, on a 100% Inferred resource. | PRICE_CASE: Base case NPV8 US$1.54bn is driven mainly by tungsten at US$1,200/mtu WO3 (tin US$38,000/t, copper US$11,000/t, silver US$75/oz).",
+"title": "Strategic Minerals - Redmoor Updated Economic Sensitivity Analysis (economic sensitivity analysis on 2020 Scoping Study, JORC 2012, 2026-03-26)",
+"doc_type": "Economic sensitivity analysis announcement with Mi",
+"source_url": "https://pdf.dfcfw.com/pdf/H22_AN202603261820765994_1.pdf",
+"country": "United Kingdom",
+"npv_detail": "Base-case after-tax NPV(8%) stated as US 1.54B at WO3 US 1,200/mtu APT, Sn US 38,000/t, Cu US 11,000/t, Ag US 75/oz; other cases: Upside US 2.71B, 2026 MRE case US 0.88B, Low US 0.55B; 100% basis, sensitivity analysis on a 100% Inferred resource, not a study (p1).",
+"total_capex": null
+}
+],
+"fx": {
+"AUD": [
+{
+"month": "2021-07",
+"rate": 1.347152
+},
+{
+"month": "2022-02",
+"rate": 1.395251
+},
+{
+"month": "2022-03",
+"rate": 1.356429
+},
+{
+"month": "2022-04",
+"rate": 1.355732
+},
+{
+"month": "2022-08",
+"rate": 1.436653
+},
+{
+"month": "2023-03",
+"rate": 1.497742
+},
+{
+"month": "2023-10",
+"rate": 1.575091
+},
+{
+"month": "2023-11",
+"rate": 1.53923
+},
+{
+"month": "2024-05",
+"rate": 1.509183
+},
+{
+"month": "2025-02",
+"rate": 1.587404
+},
+{
+"month": "2025-03",
+"rate": 1.587804
+},
+{
+"month": "2025-04",
+"rate": 1.591615
+},
+{
+"month": "2025-05",
+"rate": 1.553623
+},
+{
+"month": "2025-10",
+"rate": 1.528823
+},
+{
+"month": "2025-12",
+"rate": 1.506057
+},
+{
+"month": "2026-03",
+"rate": 1.424969
+},
+{
+"month": "2026-06",
+"rate": 1.423196
+},
+{
+"month": "2026-07",
+"rate": 1.436023
+},
+{
+"month": "2026-08",
+"rate": 1.408193
+},
+{
+"month": "2026-09",
+"rate": 1.40423
+}
+],
+"CAD": [
+{
+"month": "2021-07",
+"rate": 1.25243
+},
+{
+"month": "2022-02",
+"rate": 1.271602
+},
+{
+"month": "2022-03",
+"rate": 1.265996
+},
+{
+"month": "2022-04",
+"rate": 1.262065
+},
+{
+"month": "2022-08",
+"rate": 1.291304
+},
+{
+"month": "2023-03",
+"rate": 1.368336
+},
+{
+"month": "2023-10",
+"rate": 1.370353
+},
+{
+"month": "2023-11",
+"rate": 1.371987
+},
+{
+"month": "2024-05",
+"rate": 1.36695
+},
+{
+"month": "2025-02",
+"rate": 1.43038
+},
+{
+"month": "2025-03",
+"rate": 1.435977
+},
+{
+"month": "2025-04",
+"rate": 1.400477
+},
+{
+"month": "2025-05",
+"rate": 1.387341
+},
+{
+"month": "2025-10",
+"rate": 1.399809
+},
+{
+"month": "2025-12",
+"rate": 1.38092
+},
+{
+"month": "2026-03",
+"rate": 1.371155
+},
+{
+"month": "2026-06",
+"rate": 1.403565
+},
+{
+"month": "2026-07",
+"rate": 1.411795
+},
+{
+"month": "2026-08",
+"rate": 1.390785
+},
+{
+"month": "2026-09",
+"rate": 1.396137
+}
+],
+"EUR": [
+{
+"month": "2021-07",
+"rate": 0.845902
+},
+{
+"month": "2022-02",
+"rate": 0.881733
+},
+{
+"month": "2022-03",
+"rate": 0.907563
+},
+{
+"month": "2022-04",
+"rate": 0.9245
+},
+{
+"month": "2022-08",
+"rate": 0.987459
+},
+{
+"month": "2023-03",
+"rate": 0.934169
+},
+{
+"month": "2023-10",
+"rate": 0.946756
+},
+{
+"month": "2023-11",
+"rate": 0.925352
+},
+{
+"month": "2024-05",
+"rate": 0.924899
+},
+{
+"month": "2025-02",
+"rate": 0.96042
+},
+{
+"month": "2025-03",
+"rate": 0.92544
+},
+{
+"month": "2025-04",
+"rate": 0.892066
+},
+{
+"month": "2025-05",
+"rate": 0.886719
+},
+{
+"month": "2025-10",
+"rate": 0.859833
+},
+{
+"month": "2025-12",
+"rate": 0.854083
+},
+{
+"month": "2026-03",
+"rate": 0.8652
+},
+{
+"month": "2026-06",
+"rate": 0.868274
+},
+{
+"month": "2026-07",
+"rate": 0.875856
+},
+{
+"month": "2026-08",
+"rate": 0.862603
+},
+{
+"month": "2026-09",
+"rate": 0.86863
+}
+],
+"GBP": [
+{
+"month": "2021-07",
+"rate": 0.724206
+},
+{
+"month": "2022-02",
+"rate": 0.738761
+},
+{
+"month": "2022-03",
+"rate": 0.759054
+},
+{
+"month": "2022-04",
+"rate": 0.773415
+},
+{
+"month": "2022-08",
+"rate": 0.834418
+},
+{
+"month": "2023-03",
+"rate": 0.823874
+},
+{
+"month": "2023-10",
+"rate": 0.821765
+},
+{
+"month": "2023-11",
+"rate": 0.805484
+},
+{
+"month": "2024-05",
+"rate": 0.791389
+},
+{
+"month": "2025-02",
+"rate": 0.79784
+},
+{
+"month": "2025-03",
+"rate": 0.774577
+},
+{
+"month": "2025-04",
+"rate": 0.761556
+},
+{
+"month": "2025-05",
+"rate": 0.747937
+},
+{
+"month": "2025-10",
+"rate": 0.749393
+},
+{
+"month": "2025-12",
+"rate": 0.747325
+},
+{
+"month": "2026-03",
+"rate": 0.749526
+},
+{
+"month": "2026-06",
+"rate": 0.74994
+},
+{
+"month": "2026-07",
+"rate": 0.747908
+},
+{
+"month": "2026-08",
+"rate": 0.738435
+},
+{
+"month": "2026-09",
+"rate": 0.745391
+}
+],
+"ZAR": [
+{
+"month": "2021-07",
+"rate": 14.519902
+},
+{
+"month": "2022-02",
+"rate": 15.223552
+},
+{
+"month": "2022-03",
+"rate": 14.987056
+},
+{
+"month": "2022-04",
+"rate": 15.053751
+},
+{
+"month": "2022-08",
+"rate": 16.706257
+},
+{
+"month": "2023-03",
+"rate": 18.271729
+},
+{
+"month": "2023-10",
+"rate": 19.066816
+},
+{
+"month": "2023-11",
+"rate": 18.540945
+},
+{
+"month": "2024-05",
+"rate": 18.412887
+},
+{
+"month": "2025-02",
+"rate": 18.483263
+},
+{
+"month": "2025-03",
+"rate": 18.267758
+},
+{
+"month": "2025-04",
+"rate": 18.904236
+},
+{
+"month": "2025-05",
+"rate": 18.09972
+},
+{
+"month": "2025-10",
+"rate": 17.280374
+},
+{
+"month": "2025-12",
+"rate": 16.841192
+},
+{
+"month": "2026-03",
+"rate": 16.745224
+},
+{
+"month": "2026-06",
+"rate": 16.382278
+},
+{
+"month": "2026-07",
+"rate": 16.469277
+},
+{
+"month": "2026-08",
+"rate": 16.161613
+},
+{
+"month": "2026-09",
+"rate": 16.211987
+}
+]
+}
+}

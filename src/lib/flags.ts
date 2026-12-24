@@ -25,7 +25,7 @@ export const SGS_SAUDI_ENABLED = false;
 export const IMF_PRICES_ENABLED = false;
 
 /**
- * Decision Lab (supply lens on /tools/exposure; later the project lens and calculators). OFF for guests since it was built on 24 Dec 2026: only the
+ * Decision Lab (supply lens on /tools/exposure, project lens on /tools/projects; later the calculators). OFF for guests since it was built on 24 Dec 2026: only the
  * owner sees it while it is under review. Set to true to show it to invited guests as well.
  */
 export const DECISION_LAB_FOR_GUESTS = false;

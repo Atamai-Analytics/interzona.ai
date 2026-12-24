@@ -1,22 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { usd, scoreOf, type Basis, type ExpRow } from "@/lib/exposure";
 import { LENSES, LENS_LIMITS, START, assumeOf, controlledUsd, banUsd, lensRows, lensStatements, lensText, type Assume, type LensState } from "@/lib/supplylens";
+import { Num } from "@/components/risk/Num";
 
 // Supply lens panel of /tools/exposure: one importer's mineral stages ranked by a chosen payoff, beside their rank on the exposure score.
 
 const BAR = "#338ced";
-
-/** A number box that keeps what is typed and only passes on valid values; shows red while the text is not usable. */
-function Num({ value, onChange, max, label, scale = 1 }: { value: number; onChange: (v: number) => void; max: number; label: string; scale?: number }) {
-  const shown = String(Math.round(value * scale * 1000) / 1000);
-  const [text, setText] = useState<string | null>(null);
-  const good = (t: string) => t.trim() !== "" && Number.isFinite(+t) && +t >= 0 && +t <= max;
-  return <input aria-label={label} inputMode="decimal" value={text ?? shown} onBlur={() => setText(null)}
-    onChange={(e) => { setText(e.target.value); if (good(e.target.value)) onChange(+e.target.value / scale); }}
-    className={`w-12 rounded border bg-gray-900 px-1 py-0.5 text-right tabular-nums ${text !== null && !good(text) ? "border-red-600" : "border-gray-700"}`} />;
-}
 
 export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }: {
   importerName: string; rows: ExpRow[]; basis: Basis; state: LensState; setState: (s: LensState) => void;

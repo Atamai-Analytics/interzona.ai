@@ -180,7 +180,8 @@ function HowToRead() {
   );
 }
 
-export function RiskApp() {
+/** lab: link the Decision Lab tools (decided on the server). */
+export function RiskApp({ lab = false }: { lab?: boolean }) {
   const [rankBy, setRankBy] = useState<(typeof RANKS)[number]["key"]>("restriction_weighted_hhi");
   const [league, setLeague] = useState<{ rows: LeagueRow[]; statements: string[]; dataset?: Dataset } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -276,6 +277,7 @@ export function RiskApp() {
           <Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link>
           <Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link>
           <Link href="/tools/exposure/heatmap" className="text-violet-300 hover:underline">Heat map</Link>
+          {lab && <Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link>}
           <Link href="/tools/graph" className="text-pink-300 hover:underline">Knowledge graph</Link>
           <Link href="/tools/compare" className="text-amber-300 hover:underline">Policy and sources</Link>
           <Link href="/tools/coverage" className="text-teal-300 hover:underline">World coverage</Link>

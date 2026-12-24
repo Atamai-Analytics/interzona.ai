@@ -2,16 +2,16 @@ import { runReadOnlyQuery } from "@/lib/db";
 import type { Dataset, Evidence } from "@/lib/types";
 import { buildIndex, search, ego, shortestPaths, describe, edgeText, sourcesOf, TYPE_LABEL, type KgEdge, type KgIndex, type KgNode } from "@/lib/kg";
 
-// Server side of the knowledge graph (/tools/graph, /api/graph) and the knowledge_graph chat tool. The whole graph (about 2,900 nodes and
-// 8,000 edges, markets.kg_nodes / kg_edges plus the document side tables kg_nodes_ext / kg_edges_ext, built by gold_schema/build_knowledge_graph.py) is held in memory for 10 minutes.
+// Server side of the knowledge graph (/tools/graph, /api/graph) and the knowledge_graph chat tool. The whole graph (about 3,100 nodes and
+// 8,600 edges, markets.kg_nodes / kg_edges plus the document side tables kg_nodes_ext / kg_edges_ext and the port side tables kg_nodes_ports / kg_edges_ports, built by gold_schema/build_knowledge_graph.py) is held in memory for 10 minutes.
 
-export const KG_NOTE = "Links come from the platform's own tables, each with its source: company reports for projects and ownership, USGS for listed sites and production shares, the OECD export-restriction inventory (2024), CEPII BACI trade 2022-24, EU CRMA decisions and funding announcements. Document links show which library documents a record cites or is filed under; they are not a business relationship. Licensed Stratellar records are not used. A missing link means it is not recorded here, not that it does not exist.";
+export const KG_NOTE = "Links come from the platform's own tables, each with its source: company reports for projects and ownership, USGS for listed sites and production shares, the OECD export-restriction inventory (2024), CEPII BACI trade 2022-24, EU CRMA decisions and funding announcements. Port links (USGS, 2016) cover Latin America and the Caribbean only and describe about 2010-2016, not today: give the period; mines sharing a port are not thereby connected. Document links show which library documents a record cites or is filed under; they are not a business relationship. Licensed Stratellar records are not used. A missing link means it is not recorded here, not that it does not exist.";
 
 let cache: { at: number; idx: KgIndex } | null = null;
 export async function loadGraph(): Promise<KgIndex> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.idx;
-  const nodes = (await runReadOnlyQuery(`SELECT id, type, label, detail, connector FROM markets.kg_nodes UNION ALL SELECT id, type, label, detail, connector FROM markets.kg_nodes_ext`, 10000)).rows as unknown as KgNode[];
-  const edges = (await runReadOnlyQuery(`SELECT edge_id, src, rel, dst, weight::float AS weight, mineral, detail, source FROM markets.kg_edges UNION ALL SELECT edge_id, src, rel, dst, weight::float, mineral, detail, source FROM markets.kg_edges_ext`, 20000)).rows as unknown as KgEdge[];
+  const nodes = (await runReadOnlyQuery(`SELECT id, type, label, detail, connector FROM markets.kg_nodes UNION ALL SELECT id, type, label, detail, connector FROM markets.kg_nodes_ext UNION ALL SELECT id, type, label, detail, connector FROM markets.kg_nodes_ports`, 10000)).rows as unknown as KgNode[];
+  const edges = (await runReadOnlyQuery(`SELECT edge_id, src, rel, dst, weight::float AS weight, mineral, detail, source FROM markets.kg_edges UNION ALL SELECT edge_id, src, rel, dst, weight::float, mineral, detail, source FROM markets.kg_edges_ext UNION ALL SELECT edge_id, src, rel, dst, weight::float, mineral, detail, source FROM markets.kg_edges_ports`, 20000)).rows as unknown as KgEdge[];
   cache = { at: Date.now(), idx: buildIndex(nodes, edges) };
   return cache.idx;
 }
@@ -20,7 +20,7 @@ export function resolve(idx: KgIndex, q: string): KgNode | null {
   const s = q.trim();
   if (!s) return null;
   if (idx.nodes.has(s)) return idx.nodes.get(s)!;
-  const m = s.match(/^(company|project|site|country|mineral|investor|programme|document):(.+)$/);
+  const m = s.match(/^(company|project|site|country|mineral|investor|programme|port|document):(.+)$/);
   if (m) return search(idx, m[2], 1, m[1])[0] ?? null;
   // a name never resolves to a document by itself: a report titled "Savannah Resources - ..." is not the company
   return search(idx, s, 40).find((n) => n.type !== "document") ?? null;
@@ -39,7 +39,7 @@ export async function knowledgeGraph(input: Record<string, unknown>): Promise<Ou
   const aIn = String(input.entity ?? input.name ?? "").trim();
   const bIn = String(input.related_to ?? input.target ?? "").trim();
   const a = resolve(idx, aIn);
-  if (!a) return { content: `Nothing called "${aIn}" is in the knowledge graph (companies, projects, USGS-listed sites, countries, minerals, investors, the EU CRMA programme, library documents). Try another spelling, or use company_assets / run_sql.${docsNamed(idx, aIn)}`, datasets: [], evidence: [] };
+  if (!a) return { content: `Nothing called "${aIn}" is in the knowledge graph (companies, projects, USGS-listed sites, countries, minerals, investors, Latin American export ports, the EU CRMA programme, library documents). Try another spelling, or use company_assets / run_sql.${docsNamed(idx, aIn)}`, datasets: [], evidence: [] };
   const alts = search(idx, aIn, 4).filter((n) => n.id !== a.id).map((n) => `${n.label} (${TYPE_LABEL[n.type]})`);
   if (bIn) {
     const b = resolve(idx, bIn);

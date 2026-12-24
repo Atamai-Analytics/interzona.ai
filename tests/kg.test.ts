@@ -90,3 +90,18 @@ test("paths: a general listing (connector false) never joins two companies, but 
   assert.equal(shortestPath(buildIndex(nodes, edges), "company:1", "site:1")!.length, 1);
   assert.equal(shortestPath(buildIndex(nodes.map((n) => ({ ...n, connector: true })), edges), "company:1", "company:2")!.length, 2);
 });
+
+test("paths: a port links a mine to the country it ships to, but sharing a port does not connect two companies", () => {
+  const g = buildIndex(
+    [["company:1", "company"], ["company:2", "company"], ["project:1", "project"], ["project:2", "project"], ["port:p", "port"], ["country:IND", "country"], ["mineral:zinc", "mineral"]].map(([id, type]) => ({ id, type, label: id, detail: null })),
+    ([["company:1", "owns", "project:1", null], ["company:2", "owns", "project:2", null], ["project:1", "ships_through", "port:p", "copper,gold"], ["project:2", "ships_through", "port:p", "zinc"], ["port:p", "ships_to", "country:IND", "copper"], ["port:p", "exports", "mineral:zinc", "zinc"]] as [string, string, string, string | null][])
+      .map(([src, rel, dst, mineral], i) => ({ edge_id: i + 1, src, rel, dst, weight: null, mineral, detail: null, source: "test" })),
+  );
+  assert.equal(shortestPath(g, "company:1", "company:2"), null);
+  assert.deepEqual(shortestPath(g, "project:1", "country:IND")!.map((e) => e.rel), ["ships_through", "ships_to"]);
+  assert.equal(shortestPath(g, "project:2", "country:IND"), null, "the port ships India copper, not this mine's zinc");
+  assert.equal(shortestPath(g, "mineral:zinc", "country:IND"), null);
+  assert.equal(shortestPath(g, "mineral:zinc", "port:p")!.length, 1);
+  assert.deepEqual(shortestPath(g, "project:1", "port:p")!.map((e) => e.rel), ["ships_through"]);
+  assert.equal(edgeText(g, g.out.get("port:p")![0], "country:IND"), "country:IND receives minerals from port:p");
+});

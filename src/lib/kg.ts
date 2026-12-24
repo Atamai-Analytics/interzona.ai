@@ -1,5 +1,5 @@
 // Knowledge graph: companies, projects, sites, countries, minerals, investors and the EU CRMA programme, linked by ownership, location,
-// production, export restrictions, trade and the library documents that cover them. Built by gold_schema/build_knowledge_graph.py into markets.kg_nodes / kg_edges (+ _ext); every
+// production, export restrictions, trade and the library documents that cover them. Built by gold_schema/build_knowledge_graph.py into markets.kg_nodes / kg_edges (+ _ext, _ports); every
 // edge carries its source. Pure code (no database) shared by the page (/tools/graph), the chat tool (knowledge_graph) and node tests.
 
 export type KgNode = { id: string; type: string; label: string; detail: string | null; connector?: boolean };
@@ -7,8 +7,8 @@ export type KgEdge = { edge_id: number; src: string; rel: string; dst: string; w
 export type KgIndex = { nodes: Map<string, KgNode>; out: Map<string, KgEdge[]>; inc: Map<string, KgEdge[]> };
 export type Sub = { nodes: KgNode[]; edges: KgEdge[]; truncated: { rel: string; dir: "out" | "in"; shown: number; total: number }[] };
 
-export const TYPES = ["company", "project", "site", "country", "mineral", "investor", "programme", "document"] as const;
-export const TYPE_LABEL: Record<string, string> = { company: "Company", project: "Project / asset", site: "USGS-listed site", country: "Country", mineral: "Mineral", investor: "Investor", programme: "Programme", document: "Library document" };
+export const TYPES = ["company", "project", "site", "country", "mineral", "investor", "programme", "port", "document"] as const;
+export const TYPE_LABEL: Record<string, string> = { company: "Company", project: "Project / asset", site: "USGS-listed site", country: "Country", mineral: "Mineral", investor: "Investor", programme: "Programme", port: "Export port", document: "Library document" };
 // [forward wording, reverse wording]
 export const REL: Record<string, [string, string]> = {
   owns: ["owns", "owned by"],
@@ -23,6 +23,9 @@ export const REL: Record<string, [string, string]> = {
   restricts_exports: ["restricts exports of", "export-restricted by"],
   main_supplier_of: ["main supplier of", "mainly supplied by"],
   covers: ["covers", "covered in"],
+  ships_through: ["ships through", "ships output of"],
+  ships_to: ["ships to", "receives minerals from"],
+  exports: ["exports", "exported through"],
 };
 
 export function buildIndex(nodes: KgNode[], edges: KgEdge[]): KgIndex {
@@ -38,7 +41,7 @@ export function buildIndex(nodes: KgNode[], edges: KgEdge[]): KgIndex {
 export const degree = (idx: KgIndex, id: string) => (idx.out.get(id)?.length ?? 0) + (idx.inc.get(id)?.length ?? 0);
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const TYPE_RANK: Record<string, number> = { country: 0, mineral: 1, company: 2, project: 3, programme: 4, investor: 5, site: 6, document: 7 };
+const TYPE_RANK: Record<string, number> = { country: 0, mineral: 1, company: 2, project: 3, programme: 4, investor: 5, site: 6, port: 7, document: 8 };
 
 /** Find nodes by name: exact, then starts-with, then contains; ties go to countries, minerals and companies, then the better-connected. */
 export function search(idx: KgIndex, q: string, limit = 10, type?: string): KgNode[] {
@@ -90,16 +93,28 @@ export function ego(idx: KgIndex, id: string, opts: { perRel?: number; rels?: st
 }
 
 // How telling each kind of link is when explaining a connection (ownership and production beat sharing a home country).
-const REL_RANK: Record<string, number> = { owns: 4, invested_in: 4, designated: 4, part_of: 4, produces: 3, works_in: 3, produces_share: 3, restricts_exports: 3, located_in: 2, headquartered_in: 2, main_supplier_of: 1, covers: 1 };
+const REL_RANK: Record<string, number> = { owns: 4, invested_in: 4, designated: 4, part_of: 4, produces: 3, works_in: 3, produces_share: 3, restricts_exports: 3, located_in: 2, headquartered_in: 2, main_supplier_of: 1, covers: 1, ships_through: 3, ships_to: 2, exports: 2 };
 
 /**
  * Shortest chains of links between two nodes (either direction), best first. Countries, minerals and the EU CRMA programme are hubs that join almost
  * everything (two companies both in Australia, two of its 106 projects), so a chain may pass through at most one of them, and only if no chain avoids them. Among chains of
  * the shortest length, ownership and production links rank above location and trade. A library document is never a stepping stone: two
  * companies in the same report are not thereby connected. Nor is a site flagged connector = false (a general listing naming unrelated
- * operators, e.g. USGS "Kalgoorlie" with Lynas and BHP). Either can be an end of a chain.
+ * operators, e.g. USGS "Kalgoorlie" with Lynas and BHP). Two companies using the same port are not thereby connected either: a port is a
+ * stepping stone only from a mine (or the port's owner) to the country at the end of the chain that it ships to, and for a mine only if both
+ * links share a mineral. All of these can be an end of a chain.
  */
 export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen = 6): KgEdge[][] {
+  const viaPort = (idx.nodes.get(a)?.type === "country") !== (idx.nodes.get(b)?.type === "country");
+  const barred = (id: string) => { const n = idx.nodes.get(id); return n?.type === "document" || n?.connector === false || (n?.type === "port" && !viaPort); };
+  // Through a port: only mine -> port -> country with a shared mineral, or owner -> port -> country, and that country is the end of the chain
+  const isPort = (id: string) => idx.nodes.get(id)?.type === "port";
+  const goods = (e: KgEdge) => (e.mineral ?? "").split(",").filter(Boolean);
+  const joins = (x: KgEdge, y: KgEdge) => {
+    const [to, other] = x.rel === "ships_to" ? [x, y] : [y, x];
+    if (to.rel !== "ships_to" || (to.dst !== a && to.dst !== b)) return false;
+    return other.rel === "owns" || (other.rel === "ships_through" && goods(other).some((m) => goods(to).includes(m)));
+  };
   const hub = (id: string) => { const t = idx.nodes.get(id)?.type; return t === "country" || t === "mineral" || t === "programme"; };
   for (const allowHubs of [0, 1]) {
     // BFS over (node, hubs used); keep every predecessor on a shortest route
@@ -113,7 +128,8 @@ export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen 
       for (const { id, h } of frontier) {
         for (const e of [...(idx.out.get(id) ?? []), ...(idx.inc.get(id) ?? [])]) {
           const o = e.src === id ? e.dst : e.src;
-          if (o === a || (o !== b && (idx.nodes.get(o)?.type === "document" || idx.nodes.get(o)?.connector === false))) continue;
+          if (o === a || (o !== b && barred(o))) continue;
+          if (isPort(id) && id !== a && !preds.get(key(id, h))!.some((p) => joins(p.edge, e))) continue;
           const h2 = h + (hub(o) && o !== b ? 1 : 0);
           if (h2 > allowHubs) continue;
           const ko = key(o, h2);
@@ -134,7 +150,7 @@ export function shortestPaths(idx: KgIndex, a: string, b: string, k = 3, maxLen 
     const walk = (st: string, acc: KgEdge[]) => {
       if (out.length >= 300) return;
       if (st === key(a, 0)) { out.push([...acc].reverse()); return; }
-      for (const p of preds.get(st) ?? []) { acc.push(p.edge); walk(p.from, acc); acc.pop(); }
+      for (const p of preds.get(st) ?? []) { const y = acc[acc.length - 1]; const mid = st.slice(st.indexOf("|") + 1); if (y && isPort(mid) && !joins(p.edge, y)) continue; acc.push(p.edge); walk(p.from, acc); acc.pop(); }
     };
     for (const e of ends.filter((x) => dist.get(x) === best)) walk(e, []);
     const score = (p: KgEdge[]) => p.reduce((s2, e) => s2 + (REL_RANK[e.rel] ?? 1) + (e.weight ? Math.min(1, e.weight / 100) : 0), 0);

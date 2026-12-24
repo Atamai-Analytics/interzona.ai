@@ -8,8 +8,8 @@ import { REL, TYPE_LABEL, type KgEdge, type KgNode } from "@/lib/kg";
 // funding, EU CRMA designation), recentre on any neighbour, or find the chain of links between two entities. Data from /api/graph.
 
 // Categorical colours by entity type, fixed order (dataviz reference palette, dark steps). Colour follows the type, never the rank.
-const COLOR: Record<string, string> = { company: "#338ced", project: "#e76624", country: "#00a888", mineral: "#d28e05", investor: "#e24d8b", site: "#0aac23", programme: "#9887ef", document: "#94a3b8" };
-const TYPES = ["company", "project", "country", "mineral", "investor", "site", "programme", "document"];
+const COLOR: Record<string, string> = { company: "#338ced", project: "#e76624", country: "#00a888", mineral: "#d28e05", investor: "#e24d8b", site: "#0aac23", programme: "#9887ef", port: "#22d3ee", document: "#94a3b8" };
+const TYPES = ["company", "project", "country", "mineral", "investor", "site", "programme", "port", "document"];
 const W = 900, H = 640;
 
 type Hit = KgNode & { degree: number };

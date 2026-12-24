@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BOUNDS, HISTORY_LIMITS, LIMITS, NAME_MAX, START, THEORY, WORDS, historyStatements, num, outcome, pct, population, populationStatements, readInputs, setStyle, twoPlayer, twoPlayerStatements, writeInputs, type History, type Inputs } from "@/lib/games";
 import { LineChart } from "@/components/risk/LineChart";
+import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 
@@ -47,6 +48,7 @@ export function GamesApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-3 p-4">
         {!DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests do not see it.</p>}
+        <HowItWorks tool="games" />
         <div className="grid gap-3 lg:grid-cols-2">
           <section className={`${box} min-w-0 space-y-3`} aria-label="Two players">
             <div className="flex flex-wrap items-center gap-2"><h2 className="text-sm font-medium">Two named players</h2>

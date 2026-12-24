@@ -2,6 +2,7 @@
 
 import { usd, scoreOf, type Basis, type ExpRow } from "@/lib/exposure";
 import { LENSES, LENS_LIMITS, START, assumeOf, controlledUsd, banUsd, lensRows, lensStatements, lensText, type Assume, type LensState } from "@/lib/supplylens";
+import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 
 // Supply lens panel of /tools/exposure: one importer's mineral stages ranked by a chosen payoff, beside their rank on the exposure score.
@@ -27,6 +28,7 @@ export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }
 
   return (
     <>
+      <HowItWorks tool="supply" />
       <div className="rounded border border-gray-800 bg-gray-900/50 p-3 text-sm">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="font-medium">{importerName}: rank minerals by</span>

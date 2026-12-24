@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { STAGES, VIEWS, LENS_LIMITS, SIGN, chanceOf, spendOf, excludedGroups, lensRows, lensStatements, money, rateKey, rateText, readLens, startState, viewText, writeLens, type Excluded, type LensProject, type LensState, type Money, type Own } from "@/lib/projectlens";
+import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 import { csvWithCredits } from "@/lib/csv";
 import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
@@ -77,6 +78,7 @@ export function ProjectLensApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-3 p-4">
         {!DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests do not see it.</p>}
+        <HowItWorks tool="projects" />
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
         {data && (

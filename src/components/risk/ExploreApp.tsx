@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BOUNDS, CHOICE, LIMITS, N_MAX, START, choices, pct, portfolio, portfolioStatements, readInputs, targetStatements, usdm, writeInputs, type Choice, type Inputs } from "@/lib/explore";
 import { LineChart } from "@/components/risk/LineChart";
+import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 
@@ -46,6 +47,7 @@ export function ExploreApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-3 p-4">
         {!DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests do not see it.</p>}
+        <HowItWorks tool="explore" />
         <div className="rounded border border-amber-900/70 bg-amber-950/20 p-3 text-xs text-amber-100">
           <div className="mb-2 flex items-center gap-3"><span className="text-sm font-medium">Your assumptions</span><button onClick={() => setX(START)} className="rounded border border-amber-900 px-2 py-0.5 hover:bg-amber-950/50">Reset</button><span className="text-amber-200/70">Starting values are placeholders with no source.</span></div>
           <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">

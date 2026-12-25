@@ -76,7 +76,7 @@ const CREDITS: [RegExp, string][] = [
   // rare-earth flow network (5 Dec 2026): IEA supply + BACI routing; magnet shares are our assumption
   [/critical_mineral_lists/i, "National critical-mineral lists transcribed by Interzona from official documents in the library (US DOI/USGS 2025, US DOE 2023, EU CRMA Annexes I-II, UK 2024 criticality assessment, Australia DISR 2024, NZ MBIE 2025)"],
   [/usgs_critical_deposit/i, "Hammarstrom, J.M., Woodruff, L.G., Dicken, C.L., and Zach, T.A., 2026, Critical mineral deposits of the United States (ver. 3.0), U.S. Geological Survey data release, doi 10.5066/P9K1HBNT (public domain)"],
-  [/mcs_us_statistics|us_import_|us_critical_minerals_summary|mineral_trade_measures/i, "U.S. Geological Survey, Mineral Commodity Summaries 2026 and data release, doi 10.5066/P1WKQ63T (public domain)"],
+  [/mcs_us_statistics|us_import_|us_critical_minerals_summary|mineral_trade_measures/i, "U.S. Geological Survey, Mineral Commodity Summaries 2026 and data release, doi 10.5066/P1WKQ63T; US figures for 2020 from the 2025 release, doi 10.5066/P13XCP3R (public domain)"],
   [/export_ports|port_export/i, "Baker, M.S., Bleiwas, D.I., and Goonan, T.G., 2016, U.S. Geological Survey data release on mineral exporting ports, doi 10.5066/F7BZ6460 (public domain); links to mines by Interzona"],
   [/kg_nodes|kg_edges/i, "Interzona knowledge graph from company reports, USGS, OECD export-restriction inventory (2024), CEPII BACI (Etalab Open Licence 2.0), EU CRMA decisions; each link carries its source"],
   [/country_exposure/i, "CEPII BACI 2022-24 trade (Etalab Open Licence 2.0); OECD Inventory of Export Restrictions on Industrial Raw Materials (2024); index by Interzona"],

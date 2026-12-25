@@ -266,7 +266,7 @@ core.export_ports, markets.port_exports, markets.port_export_sources: mineral-ex
 core.usgs_critical_deposits (name, state two-letter, critical_minerals text[] in lower-case names, resources text, rank_description) and core.usgs_critical_deposit_resources: the USGS database of 1,271 critical mineral deposits of the
   United States (v3.0, 2026), NOT the older MRDS list - see US CRITICAL MINERAL DEPOSITS in the occurrences notes.
 markets.us_import_reliance, markets.us_import_sources, markets.mcs_us_statistics, markets.us_critical_minerals_summary, markets.mineral_trade_measures: USGS 2026 figures on how far the UNITED STATES depends on imports of each
-  mineral, from which countries, and its production and use. For US import dependence or US import sources these are the primary answer (trade-value shares from the trade tools are a different measure: label them so) -
+  mineral, from which countries, and its production, use and USGS annual prices, 2020-2025 (mcs_us_statistics is the only table with USGS 2020 prices). For US import dependence or US import sources these are the primary answer (trade-value shares from the trade tools are a different measure: label them so) -
   see UNITED STATES SUPPLY AND USE in the markets notes.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
@@ -2770,11 +2770,11 @@ financials.income_statement / balance_sheet / cash_flow / financial_ratios: keye
   markets: `
 UNITED STATES SUPPLY AND USE (USGS Mineral Commodity Summaries 2026, loaded 23 Dec 2026): markets.us_import_reliance(rank, commodity, reliance_text, reliance_pct, reliance_kind, main_sources; 2025, 68 commodities) for 'how import dependent is the US';
   markets.us_import_sources(commodity, product_form, country, share_pct, share_text; average 2021-24) for 'where does the US get its X'; markets.mcs_us_statistics(commodity, statistic Production|Import|Export|Consumption|Price|Stock|Employment|Net import reliance|...,
-  detail, unit, data_year 2021-2025, value_text, value, value_kind) for US output, trade, consumption and history; markets.us_critical_minerals_summary(mineral, end_uses, ... ) for what a mineral is used for in the US;
+  detail, unit, data_year 2020-2025, value_text, value, value_kind, edition) for US output, trade, consumption and history; markets.us_critical_minerals_summary(mineral, end_uses, ... ) for what a mineral is used for in the US;
   markets.mineral_trade_measures(measure_kind export_control|us_agreement, country, measure, scope, signed_on, source_url; to 21 Nov 2025, not a complete legal list). Match commodity with ILIKE (names such as 'Graphite (Natural)', 'Niobium (Columbium)', 'Rare Earths').
-  Quote value_text / reliance_text when value_kind is lower_bound or upper_bound ('more than 50%', never '50%'); W = withheld company data, not zero; net_exporter = the US exports more than it imports. 2025 is an estimate. An import source is where the
+  Quote value_text / reliance_text when value_kind is lower_bound or upper_bound ('more than 50%', never '50%'); W = withheld company data, not zero; net_exporter = the US exports more than it imports. 2025 is an estimate. 2020 comes from the 2025 edition (edition = 'MCS 2025'): cite both editions when you use it. If a series has no 2020 row, say 2020 is not comparable or not held; never fill the gap. An import source is where the
   shipment came from, not always where it was mined. For world shares use the supply-concentration tool; for US exposure to a disruption the supply-disruption tool.
-markets.price_series / markets.prices: commodity PRICES (all in US dollars). price_series has one row per
+markets.price_series / markets.prices: commodity PRICES (all in US dollars). USGS annual prices here start in 2021: for 2020 read markets.mcs_us_statistics (statistic Price). price_series has one row per
   series (series_id, source, source_series_code, series_name, commodity_id (links to core.commodities;
   NULL for some USGS commodities with no matching commodity row), commodity_label, frequency (monthly or
   annual), unit, price_basis, description); prices has one row per period (series_id, period_start,
@@ -2788,7 +2788,8 @@ markets.price_series / markets.prices: commodity PRICES (all in US dollars). pri
   where they exist (cobalt and palladium have USGS_MCS_2026 annual series; URANIUM HAS NO PRICE SERIES AT ALL in the database, annual or monthly,
   so never say we hold annual uranium prices - offer company realised prices from Cameco or Kazatomprom instead), and do not quote prices for them
   from memory or a web search;`}
-  USGS_MCS_2026 (168 annual series, 2021-2025; 2025 is a USGS estimate, is_estimate = true) gives recent
+  USGS_MCS_2026 (168 annual series, 2021-2025; 2025 is a USGS estimate, is_estimate = true; the 2020 price of 130 of them is in
+  markets.mcs_us_statistics, data_year 2020, statistic Price, and price_history returns it as year_2020: use it before saying 2020 is not held) gives recent
   annual average prices for about 90 mineral commodities such as lithium carbonate, NdPr oxide, graphite,
   vanadium pentoxide, gallium and germanium, and is the only price source for several critical minerals;
   USGS_DS140 (63 annual series, 1900 to 2019-2022 depending on commodity) are US unit values of apparent

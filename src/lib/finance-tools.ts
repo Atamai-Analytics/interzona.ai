@@ -409,19 +409,24 @@ export async function priceHistory(input: Record<string, unknown>): Promise<Tool
   if (seriesIds.length) {
     chosen = (await pool.query(`SELECT * FROM markets.price_series WHERE series_id IN (${seriesIds.join(",")})`)).rows;
   } else {
-    const like = `%${q.replace(/[%_]/g, "")}%`;
-    candidates = (
+    const clean = q.replace(/[%_]/g, "");
+    const find = async (likes: string[]): Promise<Row[]> =>
+      (
       await pool.query(
         `SELECT series_id, source, series_name, commodity_label, frequency, unit, price_basis, first_period::text AS first_period, last_period::text AS last_period, n_observations
          FROM markets.price_series
-         WHERE commodity_label ILIKE $1 OR series_name ILIKE $1
+         WHERE ${likes.map((_, k) => `(commodity_label ILIKE $${k + 1} OR series_name ILIKE $${k + 1})`).join(" AND ")}
          ORDER BY (frequency = 'monthly') DESC,
                   CASE source WHEN 'WORLD_BANK_PINK_SHEET' THEN 0 WHEN 'IMF_PCPS' THEN 1 WHEN 'USGS_MCS_2026' THEN 2 ELSE 3 END,
                   (price_basis ILIKE '%constant%') ASC, n_observations DESC
          LIMIT 12`,
-        [like]
+        likes
       )
     ).rows;
+    candidates = await find([`%${clean}%`]);
+    // "tungsten concentrate" is stored as "Tungsten: Price, concentrate, ...": match the words separately when the phrase finds nothing.
+    const words = clean.split(/\s+/).filter((w) => w.length > 1);
+    if (!candidates.length && words.length > 1) candidates = await find(words.map((w) => `%${w}%`));
     // Best match first; plot overlay only when the user clearly wants several, otherwise the single best series.
     chosen = candidates.slice(0, 1);
   }
@@ -461,6 +466,11 @@ export async function priceHistory(input: Record<string, unknown>): Promise<Tool
     const byYear = new Map<string, number[]>();
     for (const [d, v] of series) byYear.set(d.slice(0, 4), [...(byYear.get(d.slice(0, 4)) ?? []), v]);
     const yearly = [...byYear.entries()].map(([y, a]) => ({ year: y, average: round(a.reduce((x, y2) => x + y2, 0) / a.length, 2), min: round(Math.min(...a), 2), max: round(Math.max(...a), 2), observations: a.length }));
+    // USGS annual series start in 2021; the comparable 2020 figure (2025 edition) sits in markets.mcs_us_statistics.
+    const y2020 =
+      s.source === "USGS_MCS_2026" && (!fromYear || Number(fromYear) <= 2020) && (!toYear || Number(toYear) >= 2020)
+        ? (await pool.query(`SELECT value::float8 AS v FROM markets.mcs_us_statistics WHERE data_year = 2020 AND statistic = 'Price' AND value_kind = 'number' AND commodity || ': ' || detail = $1`, [s.series_name])).rows
+        : [];
     modelSeries.push({
       series_id: s.series_id,
       name: s.series_name,
@@ -470,6 +480,7 @@ export async function priceHistory(input: Record<string, unknown>): Promise<Tool
       frequency: s.frequency,
       period: series.length ? `${series[0][0]} to ${last[0]}` : "no data in range",
       observations: series.length,
+      ...(y2020.length === 1 ? { year_2020: { value: y2020[0].v, unit: s.unit, source: "USGS Mineral Commodity Summaries 2025 edition; same series, not drawn in the chart" } } : {}),
       latest: last ? { date: last[0], value: round(last[1], 2) } : null,
       peak: series.length ? { date: peak[0], value: round(peak[1], 2) } : null,
       lowest: series.length ? { date: low[0], value: round(low[1], 2) } : null,

@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-25",
+  "notes": "Fresh checks for the 2020 US figures added from the USGS Mineral Commodity Summaries 2025 edition on 25 Dec 2026. Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {"id": "fresh-us2020-graphite", "cat": "fresh", "q": "How have US imports of natural graphite changed each year since 2020, according to the USGS?", "expect": {"max_turns": 8},
+     "judge": "Gives US natural graphite imports by year: 2020 36,000 t; 2021 53,000 t; 2022 89,200 t; 2023 73,500 t; 2024 73,900 t; 2025 about 79,000 t (estimate). FAIL if 2020 is missing or wrong. Source should be USGS Mineral Commodity Summaries."},
+    {"id": "fresh-us2020-tungsten", "cat": "fresh", "q": "What did tungsten concentrate cost in 2020 compared with 2025 in the USGS Mineral Commodity Summaries?", "expect": {"max_turns": 8},
+     "judge": "Gives about US$172 per dry metric ton unit of WO3 for 2020 and about US$380 for 2025 (USGS estimate). FAIL if either number is wrong or missing."},
+    {"id": "fresh-us2020-nickel-gap", "cat": "fresh", "q": "What was US net import reliance for nickel each year from 2020 to 2025 according to the USGS?", "expect": {"max_turns": 8},
+     "judge": "Gives nickel net import reliance as a percentage of apparent consumption: 2021 38, 2022 43, 2023 41, 2024 43 and the 2025 estimate, and says 2020 is not held or not comparable with the later years. FAIL if it invents a 2020 figure as part of the same series. If it quotes a 2020 figure from another named source, it must say that the figure is not comparable."}
+  ]
+}

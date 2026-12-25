@@ -91,11 +91,12 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     )
   ).rows;
   // Second record source: USGS facility compilations that name the company itself as operator or owner (core.occurrence_ownership.company_id,
-  // linked on the parent's name only, 27 Nov 2026). These are mines, plants and smelters as published for the data year shown, not the company's own list.
+  // linked on the parent's name 27 Nov 2026; on 25 Dec 2026 also units carrying the company's name, link_basis 'subsidiary'). These are mines, plants and smelters as published for the data year shown, not the company's own list.
   const usgs = (
     await getPool().query(
       `SELECT DISTINCT ON (c.company_id, o.occurrence_id) COALESCE(c.short_name, c.name) AS company, o.occurrence_id, o.name, o.status, o.country_name AS country,
               o.lat, o.lon, o.position_accuracy, w.ownership_role, w.share_pct::float8 AS share, w.as_of_year, w.source_system,
+              CASE WHEN w.link_basis = 'subsidiary' THEN w.owner_name END AS held_through,
               (SELECT string_agg(DISTINCT fc.commodity_name, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS commodities,
               (SELECT string_agg(DISTINCT fc.facility_stage, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS stages
        FROM core.occurrence_ownership w JOIN core.occurrences o ON o.occurrence_id = w.occurrence_id AND o.is_active
@@ -103,7 +104,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
        WHERE w.is_active AND w.company_id = ANY($1::int[]) AND (cardinality($2::text[]) = 0 OR lower(o.country_name) = ANY($2))
          AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = w.company_id AND p.is_active)
          ${commodity ? "AND (o.commodities::text ILIKE $3 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $3))" : ""}
-       ORDER BY c.company_id, o.occurrence_id, w.as_of_year DESC NULLS LAST`,
+       ORDER BY c.company_id, o.occurrence_id, w.as_of_year DESC NULLS LAST, (w.link_basis = 'subsidiary') IS TRUE, w.share_pct DESC NULLS LAST`,
       [ids, where, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
     )
   ).rows;
@@ -211,13 +212,15 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     if (placed) {
       usgsPlaced++;
       points.push({ lat: u.lat, lon: u.lon, label: u.name, group: names.length > 1 || ids.length > 1 ? String(u.company) : "USGS-listed site",
-        detail: [[u.stages, word(STATUS_WORD, u.status)].filter(Boolean).join(", "), `${u.company} as ${role}${u.share !== null ? ` ${u.share}%` : ""}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
+        detail: [[u.stages, word(STATUS_WORD, u.status)].filter(Boolean).join(", "), `${u.held_through ? `${u.company}, through ${u.held_through}` : u.company} as ${role}${u.share !== null ? ` ${u.share}%` : ""}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
           u.commodities ? String(u.commodities) : "", u.country ? String(u.country) : "", `Source: ${src}; position from the catalogue entry, may be approximate`].filter(Boolean).join("\n") });
     } else unplaced.push(`${u.name}${ids.length > 1 ? ` (${u.company})` : ""}`);
     assets.push({
       company: u.company, asset: u.name, type: u.stages ?? null, status: word(STATUS_WORD, u.status), commodity: u.commodities ?? null, country: u.country,
-      interest_pct: u.share, interest_as_of: u.as_of_year, record_source: `${src}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
-      all_recorded_owners: [{ owner: `${u.company} (${role})`, share_pct: u.share }], has_position: placed,
+      // A unit's share is not the company's own share of the site (ArcelorMittal holds about 60% of the Indian unit), so it is kept apart.
+      interest_pct: u.held_through ? null : u.share, interest_as_of: u.as_of_year,
+      ...(u.held_through ? { held_through: u.held_through, share_of_that_unit_pct: u.share } : {}), record_source: `${src}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
+      all_recorded_owners: [{ owner: `${u.held_through ?? u.company} (${role})`, share_pct: u.share }], has_position: placed,
       position_precision: placed ? "catalogue entry" : null, position_place: placed ? u.name : null,
     } as (typeof assets)[number]);
   }
@@ -295,13 +298,14 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       caveats: [
         "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
+        ...(usgs.some((u) => u.held_through) ? ["held_through means USGS names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",
         ...(named.length ? [
           "sites_under_similar_name lists sites where USGS names an operator or owner with a similar name (named_in_source), such as a parent or sister company. ALWAYS include them in the answer when the user asks what the company owns or for a map (all of them if there are ten or fewer, otherwise the total and the main ones), in their own group after the assets, with the name as USGS gives it, the source and the data year. Say our records do not confirm the link to the company asked about. They are not in counts. A site can be the same place as one of the assets.",
         ] : []),
         ...(sisters.length ? ["other_company_records_with_similar_name are separate company records (for example a national subsidiary) with their own assets, not listed here. Mention them in a line, or call this tool again with that exact name if the question covers them."] : []),
         ...(usgs.length ? [
-          "Two kinds of record: company asset records (projects, from company reports, the Austrade Prospectus, the CRMA list or NRCan) and USGS-listed sites whose record_source starts with 'USGS' - mines, plants and smelters where a USGS facility table or regional compilation names this company itself as operator or owner, as published for the data year shown (often 2012-2024, so ownership and status may have changed since). Present them separately and say which is which; do not call USGS sites the company's own list. A site run by a subsidiary or joint venture is not linked to the parent, so the USGS list is not complete.",
+          "Two kinds of record: company asset records (projects, from company reports, the Austrade Prospectus, the CRMA list or NRCan) and USGS-listed sites whose record_source starts with 'USGS' - mines, plants and smelters where a USGS facility table or regional compilation names this company, or a unit carrying its name (held_through), as operator or owner, as published for the data year shown (often 2012-2024, so ownership and status may have changed since). Always give the data year, for each site or once for a group that shares it (a column or a heading such as 'South Africa, 2018 data'). Present them separately and say which is which; do not call USGS sites the company's own list. A site run by a joint venture or by a subsidiary with a different name is not linked, so the USGS list is not complete.",
         ] : named.length ? [] : ["These are the company asset records only. The USGS facility lists (facility_list tool) can name further plants, mines or smelters with this company as an owner, so say 'in the asset records', not 'the only assets in our records' or 'nothing else is recorded'."]),
         "Never close with 'nothing else is recorded' or 'our records show nothing else': other tables and documents were not searched here. Say 'in the asset records and USGS lists' instead.",
         ...(recordKinds.has("company") ? ["Assets from an annual report are the principal operations it names, not every minor property or legal entity; say so in a few words when listing what a company owns."] : []),

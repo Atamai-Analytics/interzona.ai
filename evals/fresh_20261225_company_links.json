@@ -1,0 +1,17 @@
+{
+  "version": "2026-12-25",
+  "notes": "Fresh checks for the 750 USGS owner names linked to companies on 25 Dec 2026 (link_basis). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {"id": "fresh-cl-harmony", "cat": "fresh", "q": "Which mines does Harmony Gold own?", "expect": {"max_turns": 8},
+     "judge": "Lists USGS-listed Harmony Gold sites in South Africa (for example Doornkop, Kusasalethu, Joel, Bambanani) and Papua New Guinea (Hidden Valley), credited to USGS with data years. FAIL if it says nothing or only one project is recorded."},
+    {"id": "fresh-cl-boliden", "cat": "fresh", "q": "What does Boliden own, and how does it hold each site?", "expect": {"max_turns": 8},
+     "judge": "Names Boliden's USGS-listed sites (Aitik, Kankberg, Kevitsa, Kokkola, Harjavalta, Pori, Odda, Tara) and says they are held through or listed under Boliden units such as Boliden Mineral AB. Should not state 100% as Boliden AB's own share without saying the figure is that of the unit. FAIL if fewer than six sites are named."},
+    {"id": "fresh-cl-arcelor-india", "cat": "fresh", "q": "Does ArcelorMittal have any plants in India, and what share does it hold?", "expect": {"max_turns": 8},
+     "judge": "Names the Hazira steel plant, listed by USGS, with ArcelorMittal's 60% (2018 data) and/or operation through ArcelorMittal Nippon Steel India. FAIL if it says 100% or that no plants are recorded in India."},
+    {"id": "fresh-cl-newmont-ghana", "cat": "fresh", "q": "Which mines does Newmont have in Ghana?", "expect": {"max_turns": 8},
+     "judge": "Names Ahafo, credited to USGS with the data year. Akyem may be named only as a USGS listing with its data year (2024 or earlier; USGS itself names Newmont as 90% owner in that table). FAIL if Akyem is given without any data year."},
+    {"id": "fresh-cl-ptm", "cat": "fresh", "q": "Does Platinum Group Metals Ltd own a nickel mine in the Philippines?", "expect": {"max_turns": 8},
+     "judge": "Does not say yes. Says no such holding is recorded for Platinum Group Metals Ltd, or explains that the Philippine Cagdianao mine is run by a different company with a similar name (Platinum Group Metals Corp.). FAIL if it attributes Cagdianao to Platinum Group Metals Ltd as fact."}
+  ]
+}

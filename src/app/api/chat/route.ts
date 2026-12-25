@@ -655,7 +655,7 @@ const tools: Anthropic.ToolUnion[] = [
       "Each asset comes with its type and stage (producing, development, exploration, care and maintenance), so it also answers 'which of X's projects are in development'. " +
       "USE THIS for 'where are X's mines', 'what does X own and what share', 'which of X's projects are at what stage', 'show X's assets on a map', and to compare the assets of several companies or a peer group. " +
       "Ownership has been loaded for Glencore, Rio Tinto, South32, Cameco, Kazatomprom, Energy Fuels, Paladin, Iluka, Lynas, MP Materials, Syrah and a few Greenland and Australian developers; " +
-      "not for Albemarle, SQM, Impala, Sibanye, Umicore, China Northern, Boss or smaller explorers. About a third of the assets can be placed on a map because only those are matched to the occurrence catalogue; " +
+      "and mines, plants and smelters listed by USGS are linked for about 160 companies (for example Albemarle, SQM, Impala, Umicore, ArcelorMittal, Eramet, Boliden, Harmony), so try the tool before saying a company is not covered. About a third of the company-report assets can be placed on a map because only those are matched to the occurrence catalogue; " +
       "the result says how many could not be placed (smelters, refineries and many in-situ uranium operations are mostly not in the catalogue). It gives no output or size figures. It also returns, as a separate group, sites that USGS lists under a similar company name (a parent or sister company, for example Nyrstar N.V. for Nyrstar Australia).",
     input_schema: {
       type: "object",

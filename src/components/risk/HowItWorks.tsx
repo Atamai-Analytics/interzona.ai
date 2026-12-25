@@ -21,7 +21,7 @@ function RealExample({ e }: { e: Real }) {
       {e.table && <Grid t={e.table} />}
       <div className="mt-3 rounded border border-amber-900/70 bg-amber-950/20 p-2 text-amber-100">
         <h4 className="font-medium">Our assumptions</h4>
-        <p className="text-amber-200/80">Interzona&apos;s own numbers, for illustration. They are not sourced estimates or forecasts, and you can change them all in the tool.</p>
+        <p className="text-amber-200/80">{e.assumeNote ?? "Interzona's own numbers, for illustration. They are not sourced estimates or forecasts, and you can change them all in the tool."}</p>
         <Grid t={e.assume} />
         <ul className="mt-2 list-disc space-y-1 pl-5">{e.why.map((s) => <li key={s}>{s}</li>)}</ul>
       </div>

@@ -1,16 +1,16 @@
 // Real examples for the Decision Lab "How it works" boxes. Facts are sourced; the assumptions (`assume`) are Interzona's own illustrative numbers, shown as
-// such with the reason for each. The supply and project examples are worked out from the live rows by the tools' own code, and return null when the data no
+// such with the reason for each, except where `assumeNote` says otherwise (the project odds). The supply and project examples are worked out from the live rows by the tools' own code, and return null when the data no
 // longer supports the lesson (the box then says so). The exploration and strategy facts are fixed text, checked against the sources named on 24 Dec 2026, so
 // re-check the strategy cases when those export measures change.
 import { controlledUsd, expectedLoss, startState as supplyStart, writeLens as writeSupply, type Assume } from "./supplylens.ts";
-import { money, projectEv, spendOf, startState as projectStart, viewText, writeLens as writeProject, type LensProject } from "./projectlens.ts";
+import { money, ODDS_SOURCE, projectEv, spendOf, TRACK, startState as projectStart, viewText, writeLens as writeProject, type LensProject } from "./projectlens.ts";
 import { choices, pct, portfolio, START as EXPLORE, usdm, writeInputs as writeExplore } from "./explore.ts";
 import { num, START as GAMES, twoPlayer, twoPlayerStatements, writeInputs as writeGames } from "./games.ts";
 import type { ExpRow } from "./exposure.ts";
 
 export type Table = { head: string[]; rows: string[][] };
 export type Link = { href: string; link: string };
-export type Real = { title: string; intro: string; table?: Table; assume: Table; why: string[]; steps: string[]; lesson: string; note?: string; sources: string[]; links: Link[] };
+export type Real = { title: string; intro: string; table?: Table; /** Replaces the usual line saying the numbers are only illustrative. */ assumeNote?: string; assume: Table; why: string[]; steps: string[]; lesson: string; note?: string; sources: string[]; links: Link[] };
 export type RealTool = "supply" | "projects" | "explore" | "games";
 const url = (path: string, fill: (q: URLSearchParams) => void, first: Record<string, string> = {}) => { const q = new URLSearchParams(first); fill(q); return `${path}?${q}`; };
 
@@ -50,32 +50,34 @@ export function realSupply(rows: ExpRow[]): Real | null {
 const VICUNA = 3669, CASCABEL = 3677;
 const month = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const STUDY = { scoping: "Scoping study", pfs: "Pre-feasibility study", fs: "Feasibility study", other: "Other study" };
-const ODDS = { scoping: 0.1, pfs: 0.25, fs: 0.5, other: 0.1 };
 export function realProjects(list: LensProject[]): Real | null {
-  const a = list.find((x) => x.id === VICUNA), b = list.find((x) => x.id === CASCABEL), st = { ...projectStart(), p: ODDS };
-  if (!a?.capex || !b?.capex || !a.date || !b.date || !a.price || !b.price || a.rate === null || a.rate !== b.rate) return null;
-  const sa = spendOf(st, a)!, sb = spendOf(st, b)!, ra = a.npv.usd / a.capex.usd, rb = b.npv.usd / b.capex.usd, pa = ODDS[a.stage], pb = ODDS[b.stage];
-  const ea = projectEv(pa, a.npv.usd, sa), eb = projectEv(pb, b.npv.usd, sb), level = (eb + sa) / a.npv.usd, points = Math.abs(level - pa) * 100;
-  if (!(b.npv.usd > 0 && a.npv.usd > b.npv.usd && rb > ra && pb > pa && eb > ea)) return null;
-  const spend = (s: number) => money(s);
+  const a = list.find((x) => x.id === VICUNA), b = list.find((x) => x.id === CASCABEL), st = projectStart();
+  if (!a?.capex || !b?.capex || !a.date || !b.date || !a.price || !b.price || a.rate === null || a.rate !== b.rate || a.stage !== "scoping" || b.stage !== "pfs") return null;
+  const sa = spendOf(st, a)!, sb = spendOf(st, b)!, pa = st.p.scoping, pb = st.p.pfs, { low, high, built, n } = TRACK.scoping;
+  const ea = projectEv(pa, a.npv.usd, sa), eb = projectEv(pb, b.npv.usd, sb), level = (eb + sa) / a.npv.usd, bad = projectEv(low, a.npv.usd, sa);
+  if (!(b.npv.usd > 0 && a.npv.usd > b.npv.usd && ea > eb && eb > bad)) return null; // the lesson: the order flips inside the range
   return {
     title: "Real example: two South American copper projects",
     intro: `Vicuña (${a.country ?? "Argentina"}) and Cascabel (${b.country ?? "Ecuador"}), from each project's latest published study.`,
     table: { head: ["", "Vicuña", "Cascabel"], rows: [
       ["Study", `${STUDY[a.stage]}, ${month(a.date)}`, `${STUDY[b.stage]}, ${month(b.date)}`], ["Price assumed", a.price, b.price], [`NPV at ${a.rate}%, after tax`, money(a.npv.usd), money(b.npv.usd)],
-      ["Initial building cost", money(a.capex.usd), money(b.capex.usd)], ["NPV per capex dollar", viewText(ra, "ratio"), viewText(rb, "ratio")]] },
-    assume: { head: ["", "Vicuña", "Cascabel"], rows: [["Chance of production", pct(pa), pct(pb)], ["Spent before the build decision", spend(sa), spend(sb)]] },
+      ["Initial building cost", money(a.capex.usd), money(b.capex.usd)], ["NPV per capex dollar", viewText(a.npv.usd / a.capex.usd, "ratio"), viewText(b.npv.usd / b.capex.usd, "ratio")]] },
+    assumeNote: "The chance for Vicuña comes from our track record of past projects. The other numbers are Interzona's own, for illustration. None is a forecast, and you can change them all in the tool.",
+    assume: { head: ["", "Vicuña", "Cascabel"], rows: [["Chance of production", pct(pa), pct(pb)], ["Spent before the build decision", money(sa), money(sb)]] },
     why: [
-      `Chance: set only by the type of study, using the same odds as the made-up example: ${pct(ODDS.scoping)} for a scoping study, ${pct(ODDS.pfs)} for a pre-feasibility study. Earlier studies leave more to go wrong. It is not a view on either project.`,
+      `Chance for Vicuña: ${built} of ${n} copper-bearing projects with a scoping study announced in 2005 to 2015 have reached production. With so few projects, the range around that is wide: from ${pct(low)} to ${pct(high)}.`,
+      `Chance for Cascabel: a guess. Our sample has only 9 projects with a pre-feasibility study, too few to give odds.`,
+      "Both are set only by the type of study. They are not a view on either project.",
       `Early spending: the tool's starting guess, ${money(st.fixed)} plus ${pct(st.share)} of the building cost.`,
     ],
     steps: [
-      `Vicuña: ${pct(pa)} × ${money(a.npv.usd)} − ${spend(sa)} = ${money(ea)}.`, `Cascabel: ${pct(pb)} × ${money(b.npv.usd)} − ${spend(sb)} = ${money(eb)}.`,
-      `Vicuña's published value is ${(a.npv.usd / b.npv.usd).toFixed(1)} times as large, but Cascabel comes out ahead by ${money(eb - ea)}. ${points < 2 ? "That is close to a tie: " : ""}Vicuña would lead at any chance above ${(level * 100).toFixed(1)}%.`,
+      `Vicuña: ${pct(pa)} × ${money(a.npv.usd)} − ${money(sa)} = ${money(ea)}.`, `Cascabel: ${pct(pb)} × ${money(b.npv.usd)} − ${money(sb)} = ${money(eb)}.`,
+      `Vicuña's published value is ${(a.npv.usd / b.npv.usd).toFixed(1)} times as large. Once the odds are counted, its lead shrinks to ${(ea / eb).toFixed(1)} times.`,
+      `At ${pct(low)}, the bottom of the range, Vicuña is worth ${money(bad)} and Cascabel leads. The order changes at ${(level * 100).toFixed(1)}%.`,
     ],
-    lesson: "Counting the odds can erase a large lead in headline value. How sure you are of the odds then matters more than the published figures.",
+    lesson: "Vicuña leads at the middle of the range but not at the bottom. When the answer changes inside the range, the odds are what to look into next, not the published value.",
     note: "The studies differ in date, detail and metal prices, so this is not a like-for-like valuation. We found no published chance of either project being built.",
-    sources: [a.title, b.title].filter((t): t is string => !!t),
+    sources: [...[a.title, b.title].filter((t): t is string => !!t), `Odds: ${ODDS_SOURCE}`],
     links: [{ href: url("/tools/projects", (q) => writeProject(q, { ...st, mineral: a.mineral === b.mineral ? a.mineral : "", rate: String(a.rate) })), link: "Open copper projects with these odds" }],
   };
 }

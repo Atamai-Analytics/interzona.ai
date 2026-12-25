@@ -3,8 +3,8 @@
 //   ev         p x NPV - S
 //   breakeven  S / NPV: the chance of success needed just to recover S (lowest first)
 //   ratio      NPV / initial capex
-// p (chance the project reaches production on the study's terms) and S (money spent before the build decision) are the reader's assumptions; nothing in
-// the database supplies them. NPV is already net of initial capex, so capex is never subtracted again. Pure code: no database, only raw facts come in.
+// p (chance the project reaches production on the study's terms) and S (money spent before the build decision) are the reader's assumptions. The starting
+// values of p for scoping studies and FS come from core.study_track_record (see TRACK); the rest are placeholders. NPV is already net of initial capex, so capex is never subtracted again. Pure code: no database, only raw facts come in.
 
 export type Stage = "scoping" | "pfs" | "fs" | "other";
 export const STAGES: { key: Stage; label: string; long: string }[] = [
@@ -112,8 +112,16 @@ export const VIEWS: { key: View; label: string; serves: string }[] = [
 /** p by study type (0-1). S = fixed US$m + a share of initial capex. per: one project's own p (0-1) and S (US$m). */
 export type Own = { p: number | null; s: number | null };
 export type LensState = { view: View; p: Record<Stage, number>; fixed: number; share: number; per: Record<number, Own>; mineral: string; rate: string; stage: string; since: string };
-export const START_P = 0.3, START_FIXED = 20, START_SHARE = 0.03;
-export const startState = (): LensState => ({ view: "ev", p: { scoping: START_P, pfs: START_P, fs: START_P, other: START_P }, fixed: START_FIXED, share: START_SHARE, per: {}, mineral: "", rate: "", stage: "", since: "" });
+/** Outcomes by 24 Dec 2026 of copper-bearing projects whose study results were filed with the SEC in 2005-2015 (core.study_track_record: a fixed pilot
+ *  sample, so held here rather than queried). built = reached production; ten = within ten years; low/high = 95% Wilson interval. */
+export const TRACK = { scoping: { n: 22, built: 4, ten: 4, low: 0.07, high: 0.39 }, fs: { n: 25, built: 10, ten: 7, low: 0.23, high: 0.59 } };
+const p0 = (v: number) => `${Math.round(v * 100)}%`;
+/** 4 of 22 = 18%, 10 of 25 = 40%. PFS had 9 projects, too few for odds, so it stays a guess between the two. Other or unstated types take the lower one. */
+export const START_P: Record<Stage, number> = { scoping: 0.18, pfs: 0.25, fs: 0.4, other: 0.18 }, START_FIXED = 20, START_SHARE = 0.03;
+const from = (k: "scoping" | "fs") => `${TRACK[k].built} of ${TRACK[k].n}, range ${p0(TRACK[k].low)} to ${p0(TRACK[k].high)}`;
+export const ODDS_SOURCE = "Interzona study track record (24 December 2026), from SEC filings and public reports on 45 copper-bearing projects";
+export const ODDS_NOTE = `Starting chances for scoping studies (${p0(START_P.scoping)}: ${from("scoping")}) and FS (${p0(START_P.fs)}: ${from("fs")}) are the share of past copper-bearing projects that reached production after such a study. PFS (${p0(START_P.pfs)}), Other (${p0(START_P.other)}) and the early spending are placeholders with no source.`;
+export const startState = (): LensState => ({ view: "ev", p: { ...START_P }, fixed: START_FIXED, share: START_SHARE, per: {}, mineral: "", rate: "", stage: "", since: "" });
 
 export const chanceOf = (st: LensState, r: LensProject) => st.per[r.id]?.p ?? st.p[r.stage];
 /** Null when the spend depends on capex and the study gives none. */
@@ -184,7 +192,9 @@ export function lensStatements(all: LensProject[], st: LensState): string[] {
 export const excludedGroups = (ex: Excluded[]) => [...ex.reduce((m, e) => m.set(e.reason, [...(m.get(e.reason) ?? []), e]), new Map<string, Excluded[]>())].sort((a, b) => b[1].length - a[1].length);
 
 export const LENS_LIMITS = [
-  "The chance of success and the early spending are your assumptions. The starting values are placeholders with no source.",
+  "The chance of success and the early spending are your assumptions, and you can change them all.",
+  `The starting chances for scoping studies and FS come from the ${ODDS_SOURCE}. The sample is small, mostly Canadian companies, and covers studies announced from 2005 to 2015, so for other minerals it is only a rough guide.`,
+  `Those chances count production at any time up to December 2026. Within ten years of the study, ${TRACK.fs.ten} of the ${TRACK.fs.n} FS projects had produced (${p0(TRACK.fs.ten / TRACK.fs.n)}). Some mines were built to a different design or at a much higher cost than the study, so reaching production does not mean earning the study's NPV.`,
   "NPV is each study's own post-tax figure and already nets off the cost of building, so capex is not subtracted again.",
   "Studies use their own price cases, currencies, dates and tax regimes. An old study at a high price can outrank a recent one at a low price, so read the price case on each row.",
   "Initial capex often covers only the first phase while the NPV covers every phase. That flatters NPV per capex dollar: open a row to see the total capital where the study gives it.",

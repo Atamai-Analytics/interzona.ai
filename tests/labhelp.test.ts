@@ -16,7 +16,7 @@ test("supply example (hand-worked: 200 x 65% x 20% x 75% = 19.5; 40 x 90% x 20% 
 });
 test("project example (hand-worked: 100 - 44 = 56; 160 - 26 = 134; 4.4% and 6.5%; 1.25 and 2)", () => {
   assert.match(text("projects"), /10% × US\$1\.00bn − US\$44\.0m = US\$56\.0m.*40% × US\$400m − US\$26\.0m = US\$134m.*4\.4% 6\.5%.*1\.25 2\.00/);
-  assert.deepEqual(readProject(q("projects")).p, { scoping: 0.1, pfs: 0.25, fs: 0.5, other: 0.1 });
+  assert.deepEqual(readProject(q("projects")).p, { scoping: 0.18, pfs: 0.25, fs: 0.4, other: 0.18 });
 });
 test("exploration example (hand-worked: 9 of 36 = 25%; 0.36 x (50 - 8) - 2 = 13.12; 0.9^10 = 35%)", () => {
   const t = text("explore"); assert.match(t, /= US\$12m on average.*flags 9 real ones and 27 barren ones.*9 of 36 flagged.*from 10% to 25%.*US\$13\.1m on average.*US\$1\.1m better.*35% if they are unrelated/); assert.match(t, /up to US\$3\.1m/);

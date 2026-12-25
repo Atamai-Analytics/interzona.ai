@@ -26,14 +26,14 @@ const usd = (n: number) => ({ usd: n, orig: n, cur: "USD", fx: null });
 const proj = (o: object) => ({ company: null, status: "DEVELOPMENT", mineral: "Copper", rate: 8, irr: null, detail: null, notes: [], url: null, ...o }) as unknown as LensProject;
 const V = proj({ id: 3669, name: "Vicuña", country: "Argentina", date: "2026-03-30", stage: "scoping", npv: usd(9510), capex: usd(7051), total: usd(18951), price: "US$4.6/lb Cu", title: "V study" });
 const C = proj({ id: 3677, name: "Cascabel", country: "Ecuador", date: "2024-03-08", stage: "pfs", npv: usd(3221), capex: usd(1554), total: usd(4209), price: "US$3.85/lb Cu", title: "C study" });
-test("projects (hand-worked: 951 - 231.53 = 719.5; 805.25 - 66.62 = 738.6; gap 19.2; level at (738.63 + 231.53) / 9,510 = 10.2%)", () => {
+test("projects (hand-worked: 1,711.8 - 231.53 = 1,480.3; 805.25 - 66.62 = 738.6; at 7%: 665.7 - 231.5 = 434; level at (738.63 + 231.53) / 9,510 = 10.2%)", () => {
   const r = realProjects([V, C])!, t = text(r);
-  assert.match(t, /1\.35 2\.07.*Chance of production 10% 25%.*10% × US\$9\.51bn − US\$232m = US\$719m.*25% × US\$3\.22bn − US\$66\.6m = US\$739m.*3\.0 times as large.*ahead by US\$19\.2m\. That is close to a tie: Vicuña would lead at any chance above 10\.2%/);
-  assert.match(t, /Scoping study, March 2026 Pre-feasibility study, March 2024/);
-  const st = readProject(q(r)); assert.deepEqual([st.view, st.mineral, st.rate, st.p.scoping, st.p.pfs], ["ev", "Copper", "8", 0.1, 0.25]);
+  assert.match(t, /1\.35 2\.07.*Chance of production 18% 25%.*4 of 22 copper-bearing projects.*from 7% to 39%.*18% × US\$9\.51bn − US\$232m = US\$1\.48bn.*25% × US\$3\.22bn − US\$66\.6m = US\$739m.*3\.0 times as large.*shrinks to 2\.0 times.*At 7%.*US\$434m and Cascabel leads\. The order changes at 10\.2%/);
+  assert.match(t, /Scoping study, March 2026 Pre-feasibility study, March 2024/); assert.match(r.assumeNote!, /track record/); assert.match(r.sources.join(), /track record/);
+  const st = readProject(q(r)); assert.deepEqual([st.view, st.mineral, st.rate, st.p.scoping, st.p.pfs], ["ev", "Copper", "8", 0.18, 0.25]);
 });
-test("project example hides itself when data is missing or the lead no longer flips", () => {
-  assert.equal(realProjects([V]), null); assert.equal(realProjects([V, { ...C, rate: 5 }]), null); assert.equal(realProjects([V, { ...C, npv: usd(3000) }]), null); assert.equal(realProjects([{ ...V, stage: "fs" }, C]), null);
+test("project example hides itself when data is missing or the order no longer flips inside the range", () => {
+  assert.equal(realProjects([V]), null); assert.equal(realProjects([V, { ...C, rate: 5 }]), null); assert.equal(realProjects([V, { ...C, npv: usd(1500) }]), null); assert.equal(realProjects([V, { ...C, npv: usd(8000) }]), null); assert.equal(realProjects([{ ...V, stage: "fs" }, C]), null);
 });
 test("exploration (hand-worked: 1,430 / 1.3298 = 1,075; 10.75 - 8 = 2.75; 0.008 x 1,075 - 0.206 x 8 - 2 = 4.95; halved: -2.6 and 0.65; 0.95^23 = 31%)", () => {
   const t = text(REAL.explore!); assert.match(t, /= US\$2\.8m on average.*from 1% to 3\.9%.*makes US\$5m on average.*would lose US\$2\.6m.*still make US\$0\.65m.*a 31% chance if the holes were unrelated/);

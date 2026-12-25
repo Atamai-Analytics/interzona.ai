@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { breakevenP, buildProjects, chanceOf, cleanNotes, filterProjects, lensRows, lensStatements, money, priceText, parseMoney, parseNpv, projectEv, rateInText, readLens, spendOf, stageOf, startState, toUsd, viewText, writeLens, type LensState } from "../src/lib/projectlens.ts";
+import { breakevenP, buildProjects, chanceOf, cleanNotes, filterProjects, lensRows, lensStatements, money, ODDS_NOTE, priceText, parseMoney, parseNpv, projectEv, rateInText, readLens, spendOf, stageOf, START_P, startState, toUsd, TRACK, viewText, writeLens, type LensState } from "../src/lib/projectlens.ts";
 
 const f = JSON.parse(readFileSync(new URL("./fixtures/projects.json", import.meta.url), "utf8"));
 const { projects, excluded } = buildProjects(f.rows, f.fx);
@@ -12,6 +12,14 @@ const near = (a: number, b: number, tol = 1e-6) => assert.ok(Math.abs(a - b) < t
 
 test("the brief's reference values", () => {
   near(projectEv(0.3, 500, 40), 110); near(breakevenP(500, 40)!, 0.08); assert.equal(breakevenP(-10, 40), null); assert.equal(breakevenP(0, 40), null);
+});
+
+test("starting chances match the track record, and the note says which have a source", () => {
+  for (const k of ["scoping", "fs"] as const) {
+    const { n, built, low, high } = TRACK[k], p = built / n, z = 1.96, d = 1 + (z * z) / n, mid = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+    near(START_P[k], p, 0.005); near(low, mid - h, 0.005); near(high, mid + h, 0.005);
+  }
+  assert.match(ODDS_NOTE, /18%: 4 of 22, range 7% to 39%.*40%: 10 of 25, range 23% to 59%.*PFS \(25%\), Other \(18%\).*no source/);
 });
 
 test("amounts and discount rates are read from every wording in the view", () => {
@@ -50,7 +58,7 @@ test("views, ranks and missing capex", () => {
   const npv = lensRows(projects, st({ view: "npv" })); assert.ok(npv.every((x) => x.rank === x.npvRank && x.change === 0)); assert.ok(npv[0].row.name.startsWith("Reko Diq"));
   const ev = lensRows(projects, st()), zero = ev.find((x) => x.row.name.startsWith("Zero Carbon"))!;
   assert.equal(zero.value, null); assert.equal(zero.rank, null); assert.equal(ev.at(-1), zero, "unranked rows come last");
-  near(ev[0].value!, 0.3 * ev[0].row.npv.usd - 20 - 0.03 * ev[0].row.capex!.usd);
+  near(ev[0].value!, startState().p[ev[0].row.stage] * ev[0].row.npv.usd - 20 - 0.03 * ev[0].row.capex!.usd);
   assert.notEqual(lensRows(projects, st({ share: 0 })).find((x) => x.row === zero.row)!.value, null, "a fixed spend needs no capex");
   const be = lensRows(projects, st({ view: "breakeven" })).filter((x) => x.rank !== null); assert.ok(be.every((x, i) => !i || be[i - 1].value! <= x.value!), "lowest chance first");
   const own = st({ per: { [zero.row.id]: { p: 0.5, s: 100 } } }); assert.equal(chanceOf(own, zero.row), 0.5); assert.equal(spendOf(own, zero.row), 100);
@@ -60,7 +68,7 @@ test("views, ranks and missing capex", () => {
 test("filters and statements", () => {
   assert.ok(filterProjects(projects, st({ rate: "8" })).every((p) => p.rate === 8)); assert.ok(filterProjects(projects, st({ rate: "none" })).every((p) => p.rate === null));
   assert.ok(filterProjects(projects, st({ since: "2025" })).every((p) => p.date! >= "2025"));
-  const s = lensStatements(projects, st()).join(" "); assert.match(s, /same chance of success/); assert.match(s, /run from 5% to 18\.47%/); assert.match(s, /listed last without a rank/); assert.match(s, /converted to US dollars/);
+  const flat = { scoping: 0.3, pfs: 0.3, fs: 0.3, other: 0.3 }, s = lensStatements(projects, st({ p: flat })).join(" "); assert.match(s, /same chance of success/); assert.doesNotMatch(lensStatements(projects, st()).join(" "), /same chance of success/); assert.match(s, /run from 5% to 18\.47%/); assert.match(s, /listed last without a rank/); assert.match(s, /converted to US dollars/);
   assert.doesNotMatch(lensStatements(projects, st({ rate: "8" })).join(" "), /Discount rates here/);
   assert.match(lensStatements(projects, st({ view: "breakeven", share: 0 })).join(" "), /same early spending/); assert.doesNotMatch(lensStatements(projects, st({ view: "breakeven" })).join(" "), /same early spending/);
   assert.deepEqual(lensStatements(projects, st({ mineral: "Unobtainium" })), ["No project matches these filters."]);

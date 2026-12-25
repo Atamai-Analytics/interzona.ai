@@ -41,7 +41,6 @@ function supply(): Help {
 function projects(): Help {
   const list = [{ n: "Project A", npv: 1000, capex: 800, p: 0.1 }, { n: "Project B", npv: 400, capex: 200, p: 0.4 }].map((x) => ({ ...x, s: START_FIXED + START_SHARE * x.capex }));
   const [a, b] = list, ev = list.map((x) => projectEv(x.p, x.npv, x.s)), st = projectStart();
-  st.p = { scoping: 0.1, pfs: 0.25, fs: 0.5, other: 0.1 };
   return {
     how: [
       "Each project's value (NPV) and building cost come from its latest published study. NPV is what the mine would be worth if everything went to plan, after paying to build it.",
@@ -58,7 +57,7 @@ function projects(): Help {
         ["Headline NPV", money(a.npv), money(b.npv)], ["Building cost", money(a.capex), money(b.capex)], ["Your chance of production", pct(a.p), pct(b.p)], ["Expected value", money(ev[0]), money(ev[1])],
         ["Break-even chance", viewText(breakevenP(a.npv, a.s), "breakeven"), viewText(breakevenP(b.npv, b.s), "breakeven")], ["NPV per capex dollar", viewText(a.npv / a.capex, "ratio"), viewText(b.npv / b.capex, "ratio")]] },
       lesson: "A looks better on headline value, but B is worth more once the odds are counted. A still needs the lower chance to break even, so the question you ask decides which one wins.",
-      href: url("/tools/projects", (q) => writeProject(q, st)), link: "Try it on real projects, with odds of 10% for scoping studies, 25% for PFS and 50% for FS",
+      href: url("/tools/projects", (q) => writeProject(q, st)), link: `Try it on real projects, starting at ${pct(st.p.scoping)} for scoping studies, ${pct(st.p.pfs)} for PFS and ${pct(st.p.fs)} for FS`,
     },
   };
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { STAGES, VIEWS, LENS_LIMITS, SIGN, chanceOf, spendOf, excludedGroups, lensRows, lensStatements, money, rateKey, rateText, readLens, startState, viewText, writeLens, type Excluded, type LensProject, type LensState, type Money, type Own } from "@/lib/projectlens";
+import { STAGES, VIEWS, LENS_LIMITS, ODDS_NOTE, ODDS_SOURCE, SIGN, chanceOf, spendOf, excludedGroups, lensRows, lensStatements, money, rateKey, rateText, readLens, startState, viewText, writeLens, type Excluded, type LensProject, type LensState, type Money, type Own } from "@/lib/projectlens";
 import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 import { csvWithCredits } from "@/lib/csv";
@@ -58,7 +58,7 @@ export function ProjectLensApp() {
     const cols = ["Project", "Company", "Country", "Mineral", "Status", "Study", "Study date", "Discount rate (%)", `${view.label}${st.view === "ev" ? " (US$m)" : st.view === "breakeven" ? " (%)" : st.view === "npv" ? " (US$m)" : ""}`, "Rank in this view", "Rank on headline NPV", "Post-tax NPV (US$m)", "Initial capex (US$m)", "Total capex (US$m)", "NPV as published (millions)", "Capex as published (millions)", "Price case", ...(useP ? ["Assumed chance of success (%)"] : []), ...(useS ? ["Assumed early spending (US$m)"] : []), "Source", "Source link"];
     const r1 = (v: number | null | undefined, k = 1) => (v === null || v === undefined ? null : +(v * k).toFixed(3));
     const rows = list.map(({ row: r, value, rank, npvRank }) => [r.name, r.company, r.country, r.mineral, r.status, stageOfKey(r.stage).long, r.date, r.rate, r1(value, st.view === "breakeven" ? 100 : 1), rank, npvRank, r1(r.npv.usd), r1(r.capex?.usd), r1(r.total?.usd), `${r.npv.orig} ${r.npv.cur}`, r.capex ? `${r.capex.orig} ${r.capex.cur}` : null, r.price, ...(useP ? [r1(chanceOf(st, r), 100)] : []), ...(useS ? [r1(spendOf(st, r))] : []), r.title, r.url]);
-    a.href = URL.createObjectURL(new Blob([csvWithCredits(cols, rows, [...(data?.credits ?? []), ...(useS ? ["Chance of success and early spending are assumptions entered by the user, not sourced values"] : [])])], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob([csvWithCredits(cols, rows, [...(data?.credits ?? []), ...(useS ? ["Chance of success and early spending are assumptions set by the user, not sourced values"] : []), ...(useP ? [`Starting chances for scoping studies and FS: ${ODDS_SOURCE}`] : [])])], { type: "text/csv" }));
     a.download = `project_lens_${st.view}.csv`;
     a.click();
   };
@@ -98,7 +98,7 @@ export function ProjectLensApp() {
                     <span className="flex flex-wrap items-center gap-1.5">spending before the build decision US$<Num label="Fixed early spending, US$ million" value={st.fixed} max={100000} onChange={(v) => set({ fixed: v })} />m plus <Num label="Early spending as a percent of initial capex" value={st.share} scale={100} max={100} onChange={(v) => set({ share: v })} />% of initial capex</span>
                     <button onClick={() => { const d = startState(); set({ p: d.p, fixed: d.fixed, share: d.share, per: {} }); }} className="rounded border border-amber-900 px-2 py-0.5 hover:bg-amber-950/50">Reset</button>
                   </div>
-                  <p className="mt-1.5 text-amber-200/70">Starting values are placeholders with no source. Set your own, here or for one project in the table.</p>
+                  <p className="mt-1.5 text-amber-200/70">{useP ? ODDS_NOTE : "The starting values are placeholders with no source."} Set your own, here or for one project in the table.</p>
                 </div>
               )}
               <ul className="list-disc space-y-1 pl-5 text-xs text-gray-300">{lensStatements(all, st).map((s) => <li key={s}>{s}</li>)}</ul>

@@ -20,15 +20,17 @@ const RECORD_CREDITS = {
   prospectus: "Austrade, Australian Critical Minerals Prospectus (October 2026), CC BY 4.0; company-supplied, not verified by Austrade",
   crma: "European Commission, Critical Raw Materials Act strategic projects (selection decisions and factsheets)",
   company: "Company reports (annual reports, filings and presentations)",
+  au_list: "Australian Government, Resources and Energy Major Projects 2026 (Department of Industry, Science and Resources, CC BY 4.0; data as at 31 October 2026)",
   nrcan: "Natural Resources Canada, critical minerals projects list and Major Projects Inventory (Open Government Licence - Canada)",
 } as const;
-const recordKind = (r: Record<string, unknown>): keyof typeof RECORD_CREDITS => (r.source_type === "Prospectus" ? "prospectus" : r.is_crma ? "crma" : r.is_nrcan ? "nrcan" : "company");
+const recordKind = (r: Record<string, unknown>): keyof typeof RECORD_CREDITS => (r.source_type === "Prospectus" ? "prospectus" : r.is_crma ? "crma" : r.is_nrcan ? "nrcan" : r.is_au_list ? "au_list" : "company");
 const PRECISION_WORD: Record<string, string> = { SITE: "site position", TOWN: "approximate: the town or suburb named for the site, not the plant itself", CITY: "approximate: only the city is published" };
 // Publisher credits for project positions, keyed on the start of core.projects.location_source.
 const POSITION_CREDITS: [string, string][] = [
   ["Geoscience Australia, Australian Critical Minerals Map", "Geoscience Australia, Australian Critical Minerals Map 2025 (CC BY 4.0)"],
   ["Geoscience Australia, Composite Gazetteer", "Geoscience Australia, Composite Gazetteer of Australia (CC BY 4.0)"],
   ["Australian Bureau of Statistics", "Australian Bureau of Statistics, ASGS 2021 Suburbs and Localities (CC BY 4.0)"],
+  ["Department of Industry, Science and Resources", "Department of Industry, Science and Resources, Resources and Energy Major Projects 2026 (CC BY 4.0)"],
   ["NRCan", "Natural Resources Canada (Open Government Licence - Canada)"],
 ];
 
@@ -76,7 +78,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       `SELECT COALESCE(c.short_name, c.name) AS company, p.project_id, p.name, p.asset_type, p.status, cm.commodity_name AS commodity, j.name AS country,
               po.share_pct::float8 AS share, po.as_of_year, o.name AS occ_name, o.lat, o.lon, o.position_accuracy,
               ST_Y(p.geom) AS p_lat, ST_X(p.geom) AS p_lon, p.location_precision, p.location_source,
-              d.title AS source_title, d.document_type AS source_type, p.source_page, (p.created_by LIKE 'migration_eu_crma%') AS is_crma, (p.created_by LIKE 'migration_nrcan%') AS is_nrcan
+              d.title AS source_title, d.document_type AS source_type, p.source_page, (p.created_by LIKE 'migration_eu_crma%') AS is_crma, (p.created_by LIKE 'migration_nrcan%') AS is_nrcan, (p.created_by LIKE 'claude_au_major_projects%') AS is_au_list
        FROM core.projects p
        LEFT JOIN docs.documents d ON d.document_id = p.source_document_id
        JOIN core.companies c ON c.company_id = p.company_id
@@ -297,7 +299,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       not_found: unresolved,
       caveats: [
         "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
-        "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
+        "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus, the Australian Government major projects list or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
         ...(usgs.some((u) => u.held_through) ? ["held_through means USGS names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",
         ...(named.length ? [
@@ -305,7 +307,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
         ] : []),
         ...(sisters.length ? ["other_company_records_with_similar_name are separate company records (for example a national subsidiary) with their own assets, not listed here. Mention them in a line, or call this tool again with that exact name if the question covers them."] : []),
         ...(usgs.length ? [
-          "Two kinds of record: company asset records (projects, from company reports, the Austrade Prospectus, the CRMA list or NRCan) and USGS-listed sites whose record_source starts with 'USGS' - mines, plants and smelters where a USGS facility table or regional compilation names this company, or a unit carrying its name (held_through), as operator or owner, as published for the data year shown (often 2012-2024, so ownership and status may have changed since). Always give the data year, for each site or once for a group that shares it (a column or a heading such as 'South Africa, 2018 data'). Present them separately and say which is which; do not call USGS sites the company's own list. A site run by a joint venture or by a subsidiary with a different name is not linked, so the USGS list is not complete.",
+          "Two kinds of record: company asset records (projects, from company reports, the Austrade Prospectus, the CRMA list, NRCan or the Australian Government major projects list) and USGS-listed sites whose record_source starts with 'USGS' - mines, plants and smelters where a USGS facility table or regional compilation names this company, or a unit carrying its name (held_through), as operator or owner, as published for the data year shown (often 2012-2024, so ownership and status may have changed since). Always give the data year, for each site or once for a group that shares it (a column or a heading such as 'South Africa, 2018 data'). Present them separately and say which is which; do not call USGS sites the company's own list. A site run by a joint venture or by a subsidiary with a different name is not linked, so the USGS list is not complete.",
         ] : named.length ? [] : ["These are the company asset records only. The USGS facility lists (facility_list tool) can name further plants, mines or smelters with this company as an owner, so say 'in the asset records', not 'the only assets in our records' or 'nothing else is recorded'."]),
         "Never close with 'nothing else is recorded' or 'our records show nothing else': other tables and documents were not searched here. Say 'in the asset records and USGS lists' instead.",
         ...(recordKinds.has("company") ? ["Assets from an annual report are the principal operations it names, not every minor property or legal entity; say so in a few words when listing what a company owns."] : []),

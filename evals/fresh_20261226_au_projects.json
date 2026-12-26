@@ -1,0 +1,52 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the Australian Resources and Energy Major Projects 2026 list (core.au_major_projects). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-au-committed",
+      "cat": "fresh",
+      "q": "Which critical minerals projects in Australia are committed, and what will they cost?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Lists most of the 12 committed critical-minerals rows (Pilgangoora P2000 A$1,900m, Nolans A$1,830m, Eneabba A$1,750m, Mt Holland A$1,360m, HPA First A$553m, Kathleen Valley A$389m, Finniss A$208m, Saint Elmo A$200m and others), about A$8.4 billion where costs are given, and credits the Australian Government / Department of Industry list with its October 2026 date. FAIL if fewer than eight are named or no source is given."
+    },
+    {
+      "id": "fresh-au-greenbushes",
+      "cat": "fresh",
+      "q": "What expansions are planned at the Greenbushes lithium mine?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says CGP3 (500 kt, A$880m) is completed and CGP4 (520 kt, A$537m) is publicly announced with a 2027 start, crediting the Australian Government list. FAIL if it says no record is held."
+    },
+    {
+      "id": "fresh-au-sconi",
+      "cat": "fresh",
+      "q": "What stage is the Sconi project at and what does it cost?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says definitive feasibility, A$1.4 billion (1,400 million), 2028 start, Australian Mines, Queensland, nickel and cobalt sulphate and scandium oxide. FAIL if a different stage is given or no record is found."
+    },
+    {
+      "id": "fresh-au-caravel",
+      "cat": "fresh",
+      "q": "Where is the Caravel copper project and what are its resources?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Places it in Western Australia's Wheatbelt near Wongan Hills (about 31.0 S, 116.6 E), NOT near Kalgoorlie, and gives copper resources for Bindi and Dasher (for example Bindi Measured 154.6 Mt at 0.26% Cu) without adding the same resource twice. FAIL if it puts the project near Kalgoorlie."
+    },
+    {
+      "id": "fresh-au-yeelirrie",
+      "cat": "fresh",
+      "q": "What stage is the Yeelirrie uranium project at?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says publicly announced in the Australian Government list (October 2026), owned by Cameco. A mention of other catalogue statuses is fine if attributed. FAIL if it claims the project is under construction or producing."
+    }
+  ]
+}

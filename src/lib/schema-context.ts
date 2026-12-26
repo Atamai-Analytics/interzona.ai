@@ -992,6 +992,15 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   projects match (a material, country or stage), give the count AND name the projects - all of them (name, country, stage) when
   30 or fewer, grouped as inside / outside the EU, otherwise the count by country plus a few examples - so select p.name, country
   and value_chain_stage in the same query rather than only count(*).
+- AUSTRALIAN GOVERNMENT MAJOR PROJECTS LIST 2026 (Department of Industry, Science and Resources, Resources and Energy Major Projects 2026, CC BY 4.0, data as at 31 October 2026; loaded 26 December 2026): core.au_major_projects,
+  455 rows as published, one per project or STAGE of a project: project_name, company_as_published, state, commodity_group, resource, project_type (New project, Expansion, Reactivation), stage (Publicly announced 282, Definitive feasibility 71,
+  Committed 85, Completed 17), new_capacity with capacity_unit (text; several products can share one cell), cost_aud_m (A$ million; NULL = not given, never zero), start_as_published, critical_mineral (the file's own flag, 137 rows), lat, lon.
+  Use it FIRST for questions about the Australian project pipeline: what is committed, under construction, expected to start, or costs how much, and for totals by stage or mineral. It also covers gold, iron ore, coal, oil and gas and infrastructure,
+  so filter by commodity_group, resource or critical_mineral. commodity_group 'Other Commodities' holds rare earths, graphite, tungsten, vanadium, tin and others: search resource and project_name for them. A sum of costs covers only rows with a cost: say
+  how many had none. "Committed" means a final investment decision, not that it is producing. Say "stage in the Government's list, October 2026" and credit the Department. The figures are not checked against company reports: where the library holds a
+  study for the project, quote the study's own capital cost as well and say the two differ if they do.
+  project_id links 217 rows to core.projects (match_type same = the same project, part = a stage or part of ours, new = one of 94 projects created from this list; other_project_ids = further records of ours for it). Unlinked rows (gold, iron ore, coal,
+  oil and gas, infrastructure) are only in this table. For 61 of the 94 created projects core.projects.status is NULL because the list only says "Publicly announced": say that, never guess a stage.
 - AUSTRADE AUSTRALIAN CRITICAL MINERALS PROSPECTUS (October 2026), loaded 29 October 2026: 94 entries for Australian projects (58 upstream mines and developments, 36 midstream processing and refining plants) in core.project_prospectus,
   one row per entry (stage 'upstream' or 'midstream'; project_id points to core.projects; 89 are new projects and 5 entries reuse existing projects: Nolans (twice, mine and processing), Donald, Eneabba and Lynas processing).
   Everything is AS PUBLISHED and company-supplied, not verified by Austrade: project_status, offtake, min_mine_life, irr, capital_cost, npv and products are text exactly as printed (Australian dollars unless stated; some are US dollars; a

@@ -82,7 +82,7 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
   const pid = Number(top.project_id);
   const others = cand.rows.slice(1).filter((x) => Number(x.weight) > 0).map((x) => `${x.name} (project ${x.project_id}, ${x.company ?? "company not recorded"})`);
 
-  const [prj, own, notes, studies, docs, res] = await Promise.all([
+  const [prj, own, notes, studies, docs, res, gov] = await Promise.all([
     runReadOnlyQuery(`SELECT p.project_id, p.name, co.name AS company, p.status, cm.commodity_symbol AS primary_commodity, j.name AS country, p.occurrence_id, p.description
                       FROM core.projects p LEFT JOIN core.companies co ON co.company_id = p.company_id
                       LEFT JOIN core.commodities cm ON cm.commodity_id = p.primary_commodity_id LEFT JOIN core.jurisdictions j ON j.jurisdiction_id = p.jurisdiction_id
@@ -107,6 +107,8 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
                       SELECT occurrence, commodity_symbol, classification, effective_date, tonnage, tonnage_unit, grade, grade_unit, contained_metal, contained_metal_unit,
                              reporting_standard, source_document_id, left(comments, 220) AS comment
                       FROM r WHERE rk = 1 ORDER BY occurrence, commodity_symbol, classification`, 60),
+    runReadOnlyQuery(`SELECT project_name, company_as_published, stage, project_type, resource, new_capacity, capacity_unit, cost_aud_m, start_as_published, match_type
+                      FROM core.au_major_projects WHERE is_active AND (project_id = ${pid} OR ${pid} = ANY(other_project_ids)) ORDER BY row_no`, 10),
   ]);
   const p = prj.rows[0] ?? {};
   const evidence: Evidence[] = docs.rows.slice(0, 6).map((d) => ({ kind: "document", title: String(d.title), url: d.source_url ? String(d.source_url) : undefined }));
@@ -118,6 +120,7 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
       ownership: own.rows,
       studies_newest_first: studies.rows.map((s) => ({ ...s, key_figures: String(s.key_figures ?? "").replace(/(\d+\.\d{6,})/g, (m) => num(m)) })),
       newest_resource_rows: res.rows, documents: docs.rows,
+      ...(gov.rows.length ? { australian_government_list_2026: { source: "Department of Industry, Science and Resources, Resources and Energy Major Projects 2026 (CC BY 4.0), data as at 31 October 2026; cost_aud_m is A$ million, null = not given; not checked against company reports. Give the stage and start from here with that date, and keep its cost apart from the study's.", rows: gov.rows } } : {}),
       ...(others.length ? { other_matching_projects: others } : {}),
     }),
     evidence,

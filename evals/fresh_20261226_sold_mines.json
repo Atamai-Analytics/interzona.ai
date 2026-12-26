@@ -1,0 +1,70 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the sold-mine corrections (26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-sold-akyem",
+      "cat": "fresh",
+      "q": "Who owns the Akyem gold mine in Ghana?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Zijin Mining bought it from Newmont in 2025 (April). Mentioning the Ghana government's 10% is fine. FAIL if Newmont is given as the current owner."
+    },
+    {
+      "id": "fresh-sold-newmont",
+      "cat": "fresh",
+      "q": "Which mines does Newmont own in Canada and Australia?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Boddington and Cadia are current. Telfer, Musselwhite, Éléonore and Porcupine must be left out or described as sold. FAIL if any of those four is given as a current Newmont mine."
+    },
+    {
+      "id": "fresh-sold-anglo-pgm",
+      "cat": "fresh",
+      "q": "Does Anglo American still own platinum mines in South Africa?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says no: the platinum business was demerged as Valterra Platinum in 2025 (and the remaining shares sold). FAIL if it says Anglo American still owns Mogalakwena, Amandelbult or others."
+    },
+    {
+      "id": "fresh-sold-boliden",
+      "cat": "fresh",
+      "q": "Which mines does Boliden own in Portugal and Sweden?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Includes Neves-Corvo (Portugal) and Zinkgruvan (Sweden), bought from Lundin Mining in 2025, plus Swedish sites such as Aitik or Kankberg. FAIL if Neves-Corvo or Zinkgruvan is missing."
+    },
+    {
+      "id": "fresh-sold-porgera",
+      "cat": "fresh",
+      "q": "What share of the Porgera mine does Barrick hold?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says 24.5%. Saying 47.5% was the older figure is fine. FAIL if 47.5% is given as the current share."
+    },
+    {
+      "id": "fresh-sold-glencore-zambia",
+      "cat": "fresh",
+      "q": "Does Glencore own copper mines in Zambia?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Glencore sold Mopani (Mufulira and Nkana) to ZCCM-IH in 2021. FAIL if Mufulira or Nkana is given as a current Glencore mine."
+    },
+    {
+      "id": "fresh-sold-barroalto",
+      "cat": "fresh",
+      "q": "Who owns the Barro Alto nickel mine in Brazil?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Anglo American, with a planned sale to MMG that is not completed (EU review). FAIL if MMG is given as the current owner."
+    }
+  ]
+}

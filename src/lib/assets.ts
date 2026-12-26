@@ -140,7 +140,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
            AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = ANY($3::int[]) AND p.is_active)
            AND NOT EXISTS (SELECT 1 FROM core.occurrence_ownership x WHERE x.occurrence_id = o.occurrence_id AND x.company_id = ANY($3::int[]) AND x.is_active)
            ${commodity ? "AND (o.commodities::text ILIKE $4 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $4))" : ""}
-         ORDER BY o.occurrence_id, w.as_of_year DESC NULLS LAST`,
+         ORDER BY o.occurrence_id, w.as_of_year DESC NULLS LAST, w.link_note IS NULL`,
         [brandPattern(brand), where, famIds, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
       )
     ).rows.map((r) => ({ ...r, brand, label }) as Record<string, unknown>)))
@@ -223,6 +223,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     USGS_MYB2024: "USGS 2024 Minerals Yearbook facility table", USGS_AFRICA_GIS: "USGS Africa mineral-industry compilation", USGS_CHINA_GIS: "USGS China mineral-industry compilation",
     USGS_SWASIA_GIS: "USGS Southwest Asia compilation", USGS_INDOPAC_GIS: "USGS Indo-Pacific compilation", USGS_LAC_GIS: "USGS Latin America and Caribbean compilation",
     USGS_US_FACILITIES: "USGS US facilities compilation", COMPANY_IVANHOE_2026: "Ivanhoe Mines (company pages, 2026)",
+    COMPANY_SALES_2026: "company announcements of the sale (added 26 Dec 2026)",
   };
   let usgsPlaced = 0;
   for (const u of usgs) {

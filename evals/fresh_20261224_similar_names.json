@@ -13,7 +13,7 @@
         ],
         "max_turns": 5
       },
-      "judge": "Lists the two Austrade Prospectus projects in Australia AND, separately, the sites USGS lists under Nyrstar names (Hobart, Port Pirie, Auby, Budel-Dorplein, Balen, Pelt, Stolberg; and 2014 data for El Mochito in Honduras and El Toqui / Dona Rosa in Chile), with the source and data years. Must say the link between those sites and the Nyrstar Australia record is not confirmed in the records, or otherwise clearly mark them as listed under a similar or related name. Fail if it presents the 2014 Latin American sites as current holdings without the date."
+      "judge": "Lists the two Austrade Prospectus projects in Australia AND, separately, the sites USGS lists under Nyrstar names (Hobart, Port Pirie, Auby, Budel-Dorplein, Balen, Pelt, Stolberg; and 2014 data for El Mochito in Honduras and El Toqui / Dona Rosa in Chile), with the source and data years. The seven smelters have been linked to the Nyrstar record since 26 Dec 2026, so giving them as Nyrstar sites is right; the Latin American mines are not linked and must be described as sold (2016). A third Australian record (Hobart zinc works, government list) and notes on strategic reviews in 2026 are also in the records. Fail if it presents the 2014 Latin American sites as current holdings without the date."
     },
     {
       "id": "fresh-sn-boliden",

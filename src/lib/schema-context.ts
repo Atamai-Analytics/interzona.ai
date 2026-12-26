@@ -2654,8 +2654,9 @@ First Quantum, Ivanhoe Mines, Lundin, Zijin, CMOC, Ganfeng, Tianqi Lithium Corpo
 Industries, Boliden, Jiangxi Copper, Sumitomo Metal Mining, Harita Nickel, Vale Indonesia, Gecamines, China Rare Earth Group, Nornickel, Valterra
 Platinum (formerly Anglo American Platinum), Northam, Anglo American plc, CBMM, Lithium Americas, Sigma, Standard Lithium, ioneer, USA Rare Earth,
 Perpetua, Almonty, Graphite One, Westwater, Largo, AMG, Jupiter Mines) with ticker, exchange, HQ country, website and main commodities, and Taseko
-was renamed Trekor Metals (June 2026). core.external_ids (source_system 'SEC_CIK') holds SEC identifiers. 1,881 USGS ownership rows
-(core.occurrence_ownership.company_id, 162 companies) are linked to a company: link_basis 'subsidiary' = the owner named is a unit carrying the company's name (say 'through' it;
+was renamed Trekor Metals (June 2026). core.external_ids (source_system 'SEC_CIK') holds SEC identifiers. 2,034 USGS ownership rows
+(core.occurrence_ownership.company_id, 169 companies) are linked to a company (core.companies.parent_company_id names the parent for ten subsidiaries, e.g. Nyrstar -> Trafigura; NULL does not mean independent; core.occurrence_ownership.link_note is
+our own note on why a row is not linked, such as a sold mine, or what changed since the data year: quote it): link_basis 'subsidiary' = the owner named is a unit carrying the company's name (say 'through' it;
 its share_pct is the unit's share, not the company's), any other value = the owner named IS that company (or its former name). Joint-venture strings and sites that seem to have been sold are not linked, so a company's USGS-linked sites are not a complete list. The company_assets tool returns these USGS-listed
 sites next to the company's own asset records.
 COMPANY CLASSIFICATION AND ASSETS. core.companies has primary_commodity_id (filled for the 26 single-commodity companies; NULL on purpose for the

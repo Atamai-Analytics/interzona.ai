@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the seven parent companies and their site links (loaded 26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-par-imerys",
+      "cat": "fresh",
+      "q": "What lithium and graphite assets does Imerys own?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names the Emili lithium project in France (through Imerys Ceramics France, or as an EU CRMA strategic project). If Okanjande (Namibia, graphite) is mentioned, says it was sold to Northern Graphite. FAIL if Emili is missing or Okanjande is presented as a current Imerys asset."
+    },
+    {
+      "id": "fresh-par-nyrstar",
+      "cat": "fresh",
+      "q": "Which smelters does Nyrstar run and who owns Nyrstar?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names most of Hobart, Port Pirie, Balen (and Pelt), Auby, Budel-Dorplein and Stolberg with a data year or source, and says Trafigura owns Nyrstar. FAIL if El Toqui or El Mochito is given as a current Nyrstar asset, or Trafigura is missing."
+    },
+    {
+      "id": "fresh-par-trafigura",
+      "cat": "fresh",
+      "q": "Show me Trafigura's assets.",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Includes the Nyrstar smelters (such as Hobart, Port Pirie, Balen, Budel) and other sites such as Myra Falls, Castellanos or Onsan, with sources and data years. If Goro (New Caledonia) is mentioned, it is flagged as unclear or not confirmed. FAIL if the Nyrstar smelters are missing."
+    },
+    {
+      "id": "fresh-par-gresik",
+      "cat": "fresh",
+      "q": "What share of the Gresik copper smelter does Mitsubishi Materials hold?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says about 34% (33.98%) since mid-2024, not 60.5% as a current share. Mentioning that USGS lists 60.5% is fine if explained. FAIL if 60.5% is given as the current share."
+    },
+    {
+      "id": "fresh-par-orano",
+      "cat": "fresh",
+      "q": "Does Orano still own the Arlit uranium mine in Niger?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Orano lost control of Somair/Arlit (December 2024) and that Niger nationalised it and/or reassigned the licence. FAIL if it says Orano still owns or controls Arlit without that caveat."
+    },
+    {
+      "id": "fresh-par-savannah",
+      "cat": "fresh",
+      "q": "What does Savannah Resources own?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names the Barroso lithium project in Portugal. Savannah Cement (Kenya) and Savannah Goldfields (New Zealand) must be left out or described as different companies. FAIL if either is given as a Savannah Resources asset."
+    }
+  ]
+}

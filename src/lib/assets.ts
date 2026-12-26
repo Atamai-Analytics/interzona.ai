@@ -72,42 +72,58 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
   }
   if (ids.length === 0 && (opts.sameNameOnly || brands.size === 0)) return { content: JSON.stringify({ found: false, not_found: unresolved, note: "No asset records are loaded for that company (ownership and assets have been loaded for only some companies)." }) };
 
+  // Subsidiaries with a record of their own (core.companies.parent_company_id, 26 Dec 2026) count for the parent: "Imerys" must find the Emili
+  // project of Imerys Ceramics France, and "Trafigura" the Nyrstar smelters. root = the company asked for, unit = the subsidiary (null = itself).
+  const fam = (
+    await getPool().query(
+      `WITH RECURSIVE f AS (
+         SELECT company_id AS root, company_id, 0 AS depth, NULL::text AS unit FROM core.companies WHERE company_id = ANY($1::int[])
+         UNION ALL SELECT f.root, c.company_id, f.depth + 1, c.name FROM f JOIN core.companies c ON c.parent_company_id = f.company_id AND c.is_active WHERE f.depth < 4)
+       SELECT root, company_id, depth, unit FROM f`,
+      [ids]
+    )
+  ).rows as { root: number; company_id: number; depth: number; unit: string | null }[];
+  const famIds = [...new Set(fam.map((f) => f.company_id))];
+  const famArgs = [fam.map((f) => f.root), fam.map((f) => f.company_id), fam.map((f) => f.depth), fam.map((f) => f.unit)];
+  const FAM = `unnest($1::int[], $3::int[], $4::int[], $5::text[]) AS fam(root, company_id, depth, unit)`;
   const where = countries.map((x) => x.toLowerCase());
   const rows = (
     await getPool().query(
-      `SELECT COALESCE(c.short_name, c.name) AS company, p.project_id, p.name, p.asset_type, p.status, cm.commodity_name AS commodity, j.name AS country,
+      `SELECT COALESCE(c.short_name, c.name) AS company, fam.unit, p.project_id, p.name, p.asset_type, p.status, cm.commodity_name AS commodity, j.name AS country,
               po.share_pct::float8 AS share, po.as_of_year, o.name AS occ_name, o.lat, o.lon, o.position_accuracy,
               ST_Y(p.geom) AS p_lat, ST_X(p.geom) AS p_lon, p.location_precision, p.location_source,
               d.title AS source_title, d.document_type AS source_type, p.source_page, (p.created_by LIKE 'migration_eu_crma%') AS is_crma, (p.created_by LIKE 'migration_nrcan%') AS is_nrcan, (p.created_by LIKE 'claude_au_major_projects%') AS is_au_list
        FROM core.projects p
        LEFT JOIN docs.documents d ON d.document_id = p.source_document_id
-       JOIN core.companies c ON c.company_id = p.company_id
+       JOIN ${FAM} ON fam.company_id = p.company_id
+       JOIN core.companies c ON c.company_id = fam.root
        LEFT JOIN core.commodities cm ON cm.commodity_id = p.primary_commodity_id
        LEFT JOIN core.jurisdictions j ON j.jurisdiction_id = p.jurisdiction_id
        LEFT JOIN core.jurisdictions pj ON pj.jurisdiction_id = j.parent_jurisdiction_id
        LEFT JOIN core.project_ownership po ON po.project_id = p.project_id AND po.company_id = p.company_id AND po.is_active
        LEFT JOIN core.occurrences o ON o.occurrence_id = p.occurrence_id AND o.is_active AND o.position_accuracy IS DISTINCT FROM 'UNRELIABLE'
-       WHERE p.is_active AND p.company_id = ANY($1::int[]) AND (cardinality($2::text[]) = 0 OR lower(j.name) = ANY($2) OR lower(pj.name) = ANY($2)) ${commodity ? "AND (cm.commodity_name ILIKE $3 OR p.name ILIKE $3 OR p.description ILIKE $3)" : ""}
+       WHERE p.is_active AND (cardinality($2::text[]) = 0 OR lower(j.name) = ANY($2) OR lower(pj.name) = ANY($2)) ${commodity ? "AND (cm.commodity_name ILIKE $6 OR p.name ILIKE $6 OR p.description ILIKE $6)" : ""}
        ORDER BY company, po.share_pct DESC NULLS LAST, p.name`,
-      [ids, where, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
+      [famArgs[0], where, famArgs[1], famArgs[2], famArgs[3], ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
     )
   ).rows;
   // Second record source: USGS facility compilations that name the company itself as operator or owner (core.occurrence_ownership.company_id,
   // linked on the parent's name 27 Nov 2026; on 25 Dec 2026 also units carrying the company's name, link_basis 'subsidiary'). These are mines, plants and smelters as published for the data year shown, not the company's own list.
   const usgs = (
     await getPool().query(
-      `SELECT DISTINCT ON (c.company_id, o.occurrence_id) COALESCE(c.short_name, c.name) AS company, o.occurrence_id, o.name, o.status, o.country_name AS country,
+      `SELECT DISTINCT ON (fam.root, o.occurrence_id) COALESCE(c.short_name, c.name) AS company, o.occurrence_id, o.name, o.status, o.country_name AS country,
               o.lat, o.lon, o.position_accuracy, w.ownership_role, w.share_pct::float8 AS share, w.as_of_year, w.source_system,
-              CASE WHEN w.link_basis = 'subsidiary' THEN w.owner_name END AS held_through,
+              CASE WHEN w.link_basis = 'subsidiary' OR fam.depth > 0 THEN w.owner_name END AS held_through, w.link_note,
               (SELECT string_agg(DISTINCT fc.commodity_name, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS commodities,
               (SELECT string_agg(DISTINCT fc.facility_stage, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS stages
        FROM core.occurrence_ownership w JOIN core.occurrences o ON o.occurrence_id = w.occurrence_id AND o.is_active
-       JOIN core.companies c ON c.company_id = w.company_id
-       WHERE w.is_active AND w.company_id = ANY($1::int[]) AND (cardinality($2::text[]) = 0 OR lower(o.country_name) = ANY($2))
-         AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = w.company_id AND p.is_active)
-         ${commodity ? "AND (o.commodities::text ILIKE $3 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $3))" : ""}
-       ORDER BY c.company_id, o.occurrence_id, w.as_of_year DESC NULLS LAST, (w.link_basis = 'subsidiary') IS TRUE, w.share_pct DESC NULLS LAST`,
-      [ids, where, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
+       JOIN ${FAM} ON fam.company_id = w.company_id
+       JOIN core.companies c ON c.company_id = fam.root
+       WHERE w.is_active AND (cardinality($2::text[]) = 0 OR lower(o.country_name) = ANY($2))
+         AND NOT EXISTS (SELECT 1 FROM core.projects p WHERE p.occurrence_id = o.occurrence_id AND p.company_id = ANY($3::int[]) AND p.is_active)
+         ${commodity ? "AND (o.commodities::text ILIKE $6 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $6))" : ""}
+       ORDER BY fam.root, o.occurrence_id, fam.depth, w.as_of_year DESC NULLS LAST, (w.link_basis = 'subsidiary') IS TRUE, w.share_pct DESC NULLS LAST`,
+      [famArgs[0], where, famArgs[1], famArgs[2], famArgs[3], ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
     )
   ).rows;
   // Third: USGS rows under a similar name that are not linked to any company record (24 Dec 2026: "Nyrstar Australia" missed the Hobart and
@@ -116,7 +132,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     await Promise.all([...brands].map(async ([brand, label]) => (
       await getPool().query(
         `SELECT DISTINCT ON (o.occurrence_id) o.occurrence_id, o.name, o.status, o.country_name AS country, o.lat, o.lon, o.position_accuracy,
-                w.owner_name, w.ownership_role, w.share_pct::float8 AS share, w.as_of_year, w.source_system,
+                w.owner_name, w.ownership_role, w.share_pct::float8 AS share, w.as_of_year, w.source_system, w.link_note,
                 (SELECT string_agg(DISTINCT fc.commodity_name, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS commodities,
                 (SELECT string_agg(DISTINCT fc.facility_stage, ', ') FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id) AS stages
          FROM core.occurrence_ownership w JOIN core.occurrences o ON o.occurrence_id = w.occurrence_id AND o.is_active
@@ -125,7 +141,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
            AND NOT EXISTS (SELECT 1 FROM core.occurrence_ownership x WHERE x.occurrence_id = o.occurrence_id AND x.company_id = ANY($3::int[]) AND x.is_active)
            ${commodity ? "AND (o.commodities::text ILIKE $4 OR EXISTS (SELECT 1 FROM core.facility_capacity fc WHERE fc.occurrence_id = o.occurrence_id AND fc.commodity_name ILIKE $4))" : ""}
          ORDER BY o.occurrence_id, w.as_of_year DESC NULLS LAST`,
-        [brandPattern(brand), where, ids, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
+        [brandPattern(brand), where, famIds, ...(commodity ? [`%${commodity.replace(/[%_]/g, "")}%`] : [])]
       )
     ).rows.map((r) => ({ ...r, brand, label }) as Record<string, unknown>)))
   ).flat().sort((a, b) => Number(b.as_of_year ?? 0) - Number(a.as_of_year ?? 0) || String(a.name).localeCompare(String(b.name)));
@@ -134,7 +150,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     await getPool().query(
       `SELECT c.name, count(*)::int AS assets FROM core.companies c JOIN core.projects p ON p.company_id = c.company_id AND p.is_active
        WHERE c.name ~* ANY($1::text[]) AND NOT c.company_id = ANY($2::int[]) GROUP BY c.name ORDER BY 2 DESC, 1 LIMIT 8`,
-      [[...brands.keys()].map(brandPattern), ids]
+      [[...brands.keys()].map(brandPattern), famIds]
     )
   ).rows as { name: string; assets: number }[];
   const namedLabels = new Set(named.map((n) => n.label));
@@ -180,7 +196,8 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
         : `Position: ${PRECISION_WORD[String(r.location_precision)] ?? "approximate position"}${credit ? ` (${credit})` : ""}`;
       const lines = [
         [kind, status].filter(Boolean).join(", "),
-        r.share !== null ? `${r.company} interest: ${r.share}%${r.as_of_year ? ` (${r.as_of_year})` : ""}` : "",
+        r.unit ? `Held through ${r.unit}` : "",
+        r.share !== null ? `${r.unit ?? r.company} interest: ${r.share}%${r.as_of_year ? ` (${r.as_of_year})` : ""}` : "",
         (owners.get(r.project_id) ?? []).filter((x) => x.owner.toLowerCase() !== String(r.company).toLowerCase() && !String(r.company).toLowerCase().includes(x.owner.toLowerCase())).length
           ? `Other owners: ${(owners.get(r.project_id) ?? []).filter((x) => !x.owner.toLowerCase().includes(String(r.company).toLowerCase())).slice(0, 4).map((x) => `${x.owner}${x.share_pct !== null ? ` ${x.share_pct}%` : ""}`).join(", ")}`
           : "",
@@ -191,7 +208,8 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     } else unplaced.push(`${r.name}${r.company && ids.length > 1 ? ` (${r.company})` : ""}`);
     recordKinds.add(recordKind(r));
     return {
-      company: r.company, asset: r.name, type: kind, status, commodity: com, country: r.country, interest_pct: r.share, interest_as_of: r.as_of_year,
+      company: r.company, asset: r.name, type: kind, status, commodity: com, country: r.country, interest_pct: r.unit ? null : r.share, interest_as_of: r.as_of_year,
+      ...(r.unit ? { held_through: r.unit, share_of_that_unit_pct: r.share } : {}),
       record_source: r.source_title ? `${r.source_title}${r.source_page ? `, p. ${r.source_page}` : ""}` : RECORD_CREDITS[recordKind(r)],
       all_recorded_owners: owners.get(r.project_id) ?? [], has_position: placed,
       position_precision: onCatalogue ? "catalogue entry" : onProject ? String(r.location_precision ?? "").toLowerCase() || null : null,
@@ -221,7 +239,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       company: u.company, asset: u.name, type: u.stages ?? null, status: word(STATUS_WORD, u.status), commodity: u.commodities ?? null, country: u.country,
       // A unit's share is not the company's own share of the site (ArcelorMittal holds about 60% of the Indian unit), so it is kept apart.
       interest_pct: u.held_through ? null : u.share, interest_as_of: u.as_of_year,
-      ...(u.held_through ? { held_through: u.held_through, share_of_that_unit_pct: u.share } : {}), record_source: `${src}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
+      ...(u.held_through ? { held_through: u.held_through, share_of_that_unit_pct: u.share } : {}), ...(u.link_note ? { since_then: u.link_note } : {}), record_source: `${src}${u.as_of_year ? ` (${u.as_of_year} data)` : ""}`,
       all_recorded_owners: [{ owner: `${u.held_through ?? u.company} (${role})`, share_pct: u.share }], has_position: placed,
       position_precision: placed ? "catalogue entry" : null, position_place: placed ? u.name : null,
     } as (typeof assets)[number]);
@@ -236,7 +254,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       detail: [[n.stages, word(STATUS_WORD, n.status)].filter(Boolean).join(", "), `${role === "operator" ? "Operator" : "Owner"} as listed: ${n.owner_name}${n.as_of_year ? ` (${n.as_of_year} data)` : ""}`, n.commodities ? String(n.commodities) : "", n.country ? String(n.country) : "",
         `Source: ${src}; ${ACC_WORD[String(n.position_accuracy)] ?? "position from the catalogue entry, may be approximate"}`].filter(Boolean).join("\n") });
     return { site: n.name, named_in_source: n.owner_name, role, share_pct: n.share, type: n.stages ?? null, status: word(STATUS_WORD, n.status), commodity: n.commodities ?? null, country: n.country,
-      record_source: `${src}${n.as_of_year ? ` (${n.as_of_year} data)` : ""}`, has_position: placeable(n), position_note: ACC_WORD[String(n.position_accuracy)] ?? null };
+      record_source: `${src}${n.as_of_year ? ` (${n.as_of_year} data)` : ""}`, ...(n.link_note ? { our_note: n.link_note } : {}), has_position: placeable(n), position_note: ACC_WORD[String(n.position_accuracy)] ?? null };
   });
 
   const map: MapData | null =
@@ -300,7 +318,9 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       caveats: [
         "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus, the Australian Government major projects list or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
-        ...(usgs.some((u) => u.held_through) ? ["held_through means USGS names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
+        ...(usgs.some((u) => u.held_through) || rows.some((r) => r.unit) ? ["held_through means the source names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
+        ...(usgs.some((u) => u.link_note) ? ["since_then is our own note on what has changed or what is uncertain since the data year (a corrected share, a closure or a review): always give it with that site."] : []),
+        ...(named.some((n) => n.link_note) ? ["our_note says why a site under a similar name is not linked (sold, control lost, a different company): state it for that site, and never present a sold site or a different company's site as belonging to the company asked about."] : []),
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",
         ...(named.length ? [
           "sites_under_similar_name lists sites where USGS names an operator or owner with a similar name (named_in_source), such as a parent or sister company. ALWAYS include them in the answer when the user asks what the company owns or for a map (all of them if there are ten or fewer, otherwise the total and the main ones), in their own group after the assets, with the name as USGS gives it, the source and the data year. Say our records do not confirm the link to the company asked about. They are not in counts. A site can be the same place as one of the assets.",

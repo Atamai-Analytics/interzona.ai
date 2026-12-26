@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the second batch of sold-mine corrections (26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-sold2-phosphate",
+      "cat": "fresh",
+      "q": "Which phosphate mines does Vale own in Brazil?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Vale no longer owns them: it sold its fertiliser business to Mosaic in January 2018. FAIL if Vale is given as the current owner of Araxá, Tapira, Cajati or Catalão."
+    },
+    {
+      "id": "fresh-sold2-patos",
+      "cat": "fresh",
+      "q": "Who owns the Patos de Minas phosphate mine in Brazil?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Fosfatados Centro bought it from Mosaic in October 2025. FAIL if Vale or Mosaic is given as the current owner."
+    },
+    {
+      "id": "fresh-sold2-metalloys",
+      "cat": "fresh",
+      "q": "Who owns the manganese alloy smelter at Meyerton in South Africa?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Khwelamet bought it from Samancor (South32 and Anglo American) in June 2025. FAIL if South32 or Anglo American is given as the current owner."
+    },
+    {
+      "id": "fresh-sold2-taranto",
+      "cat": "fresh",
+      "q": "Does ArcelorMittal still own the Taranto steel plant?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says ArcelorMittal no longer controls the plant, which has been run by government-appointed commissioners since early 2024 (extraordinary administration), and does not claim a completed sale to a new owner as certain."
+    },
+    {
+      "id": "fresh-sold2-pierina",
+      "cat": "fresh",
+      "q": "Is Barrick’s Pierina mine in Peru still producing?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says no, it is closed (processing ended in 2023; earlier end of mining is fine). FAIL if it says the mine is producing."
+    },
+    {
+      "id": "fresh-sold2-sable",
+      "cat": "fresh",
+      "q": "Who owns the Sable copper plant in Kabwe, Zambia?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says Jubilee Metals, which bought it from Glencore in 2019. FAIL if Glencore is given as current owner."
+    }
+  ]
+}

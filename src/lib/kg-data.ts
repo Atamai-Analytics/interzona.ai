@@ -39,7 +39,7 @@ export async function knowledgeGraph(input: Record<string, unknown>): Promise<Ou
   const aIn = String(input.entity ?? input.name ?? "").trim();
   const bIn = String(input.related_to ?? input.target ?? "").trim();
   const a = resolve(idx, aIn);
-  if (!a) return { content: `Nothing called "${aIn}" is in the knowledge graph (companies, projects, USGS-listed sites, countries, minerals, investors, Latin American export ports, the EU CRMA programme, library documents). Try another spelling, or use company_assets / run_sql.${docsNamed(idx, aIn)}`, datasets: [], evidence: [] };
+  if (!a) return { content: `Nothing called "${aIn}" is in the knowledge graph (companies, projects, USGS-listed sites, countries, minerals, investors, Latin American and African export ports, the EU CRMA programme, library documents). Try another spelling, or use company_assets / run_sql.${docsNamed(idx, aIn)}`, datasets: [], evidence: [] };
   const alts = search(idx, aIn, 4).filter((n) => n.id !== a.id).map((n) => `${n.label} (${TYPE_LABEL[n.type]})`);
   if (bIn) {
     const b = resolve(idx, bIn);

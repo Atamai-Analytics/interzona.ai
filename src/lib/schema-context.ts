@@ -261,8 +261,8 @@ core.gbase_stream_sediment_cells / core.gbase_topsoil_cells (cell_id, x_bng, y_b
   stream sediment also <analyte>_sd), core.gbase_layers (product, analyte, units, column_name, percentile_breaks) and core.occurrence_gbase
   (occurrence_id, ss_cell_id, ts_cell_id): BGS G-BASE INTERPOLATED 500 m geochemical grids for the UK only (modelled values, not samples) -
   see UK G-BASE GEOCHEMICAL GRIDS in the geochemistry notes.
-core.export_ports, markets.port_exports, markets.port_export_sources: mineral-exporting ports of Latin America and the Caribbean ONLY (no other region), what they ship, where to, and which mines feed them, about
-  2010-2016 (USGS) - for any question about a port or a mine's shipping route query these first; see EXPORT PORTS in the occurrences notes.
+core.export_ports, markets.port_exports, markets.port_export_sources: mineral-exporting ports of LATIN AMERICA AND THE CARIBBEAN (74, about 2010-2016) and AFRICA (81, about 2019) ONLY, no other region: what they ship, where to, and which
+  mines feed them (USGS) - for any question about a port or a mine's shipping route query these first; see EXPORT PORTS in the occurrences notes.
 core.usgs_critical_deposits (name, state two-letter, critical_minerals text[] in lower-case names, resources text, rank_description) and core.usgs_critical_deposit_resources: the USGS database of 1,271 critical mineral deposits of the
   United States (v3.0, 2026), NOT the older MRDS list - see US CRITICAL MINERAL DEPOSITS in the occurrences notes.
 markets.us_import_reliance, markets.us_import_sources, markets.mcs_us_statistics, markets.us_critical_minerals_summary, markets.mineral_trade_measures: USGS 2026 figures on how far the UNITED STATES depends on imports of each
@@ -274,11 +274,15 @@ export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data
 
 export const REFERENCE_NOTES: Record<TopicId, string> = {
   occurrences: `
-EXPORT PORTS, LATIN AMERICA AND THE CARIBBEAN ONLY (USGS 2016, loaded 23 Dec 2026): core.export_ports(port_id, name, country_iso3, country_name, admin1, owner_operator, lat, lon, position_suspect, position_note), markets.port_exports(export_id,
-  port_id, mineral (knowledge-graph key: copper, iron_ore, aluminium ...), commodity, product_form, tonnage_text, tonnage_kt = thousand metric tons a year, tonnage_basis, value_note, destinations text, destination_iso3 text[], feed_source) and
+EXPORT PORTS, LATIN AMERICA AND THE CARIBBEAN (USGS 2016) AND AFRICA (USGS 2021, loaded 26 Dec 2026) ONLY: core.export_ports(port_id, name, alt_names, country_iso3, country_name, admin1, owner_operator, lat, lon, position_suspect, position_note, source_system USGS_LAC_PORTS_2016 | USGS_AFRICA_PORTS_2021), markets.port_exports(export_id,
+  port_id, mineral (knowledge-graph key: copper, iron_ore, aluminium ...), commodity, product_form, tonnage_text, tonnage_kt = thousand metric tons a year, tonnage_basis, capacity_value, capacity_unit, capacity_note, likely_import, value_note, destinations text, destination_iso3 text[], feed_source) and
   markets.port_export_sources(export_id, feed_name, occurrence_id or project_id, link_basis named|group|inferred|not_linked, distance_km, note). For 'which port does Escondida / Antamina ship through', 'which ports export copper from Chile', 'what depends on
-  the port of X', 'which mines are hit if port X closes'. ALWAYS say the figures are single estimates for about 2010-2016, not current volumes; do not add products of different form (concentrate, cathode, contained metal) or Angamos and Mejillones
+  the port of X', 'which mines are hit if port X closes'. ALWAYS give the period: Latin American figures are single estimates for about 2010-2016, not current volumes; do not add products of different form (concentrate, cathode, contained metal) or Angamos and Mejillones
   (the same terminal); say when a link is group or inferred; other regions are not covered, so never read an empty result as 'no port'. Quote value_note when a row has one.
+  AFRICA differs: there are NO tonnages. capacity_value with capacity_unit is what the port or terminal could handle in a year (about 2019), given for about a quarter of the products: call it port capacity, never exports or shipments, and never compare or add it to
+  tonnage_kt. A capacity_note starting 'Shared capacity' means ONE figure covers several products: do not add them. likely_import = true: USGS lists the product as an export but it is probably an import (our judgement); leave it out of export answers or say so. Few
+  African rows name a destination: say it is not recorded. link_basis inferred there means USGS names no mine and the link is ours. Mines may have closed since (Kwale has): check the mine's own status. Several inland mines ship through another country (Lumwana in Zambia via
+  Dar es Salaam and Walvis Bay), so search by mine, not only by the mine's country. Port names follow USGS: Mitsiwa Harbor = Massawa, Bur Safaga = Safaga, Tôlanaro = Fort Dauphin.
 US CRITICAL MINERAL DEPOSITS (USGS v3.0, Sept 2026, loaded 23 Dec 2026): core.usgs_critical_deposits(cmd_id, name, state two-letter, lat, lon, mineral_system, deposit_type, critical_minerals text[] of plain names such as 'lithium', 'REE', 'copper', deposit_category,
   usgs_rank, rank_description, production, resources, comments text, source_references, occurrence_id, link_method), 1,271 deposits, and core.usgs_critical_deposit_resources(cmd_id, label, category, estimate_year, ore_tonnage, ore_unit, ore_tonnes, commodity, grade,
   grade_unit, statement) for the statements that could be read reliably. For 'which US deposits hold X', filter 'x' = ANY(critical_minerals). These resources are as compiled by USGS, many are historical and do not meet a reporting code: give estimate_year and

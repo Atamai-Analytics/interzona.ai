@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the USGS export ports of Africa (loaded 26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-afp-lumwana",
+      "cat": "fresh",
+      "q": "Which ports does the Lumwana copper mine ship through?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names Dar es Salaam (Tanzania) and Walvis Bay (Namibia), credits USGS and gives the period (about 2019, or the 2021 USGS release). FAIL if either port is missing or no period is given."
+    },
+    {
+      "id": "fresh-afp-manganese",
+      "cat": "fresh",
+      "q": "Which African ports export manganese, according to your port data?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names most of Port Owendo (Gabon), Takoradi (Ghana), Luderitz (Namibia), Ngqura and Port Elizabeth (South Africa); Ras Abu Zenima (Egypt, ferromanganese) optional. Any figure (Ngqura 16 million t) must be called capacity. FAIL if a capacity is presented as tonnes exported or shipped."
+    },
+    {
+      "id": "fresh-afp-maputo",
+      "cat": "fresh",
+      "q": "How much coal goes through the port of Maputo?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the data gives port capacity (7.5 million metric tons a year), not actual coal shipments, and that the figure is shared with other products. FAIL if it says 7.5 million tonnes of coal are exported or shipped each year."
+    },
+    {
+      "id": "fresh-afp-dakar",
+      "cat": "fresh",
+      "q": "What does the port of Dakar export?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Lists items such as ilmenite, zircon/rutile, attapulgite clay and phosphoric acid, and leaves out or flags as probable imports sulphur, coal, clinker and caustic soda. Any figures are called capacity. FAIL if sulphur or coal is given as a Dakar export with no caveat."
+    },
+    {
+      "id": "fresh-afp-nacala",
+      "cat": "fresh",
+      "q": "Which mines would be affected if the port of Nacala in Mozambique closed?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Names Balama (graphite) and says that link is inferred or not stated by USGS. Mentioning coal from Moatize is fine. FAIL if the Balama link is stated as USGS fact or Balama is missing."
+    },
+    {
+      "id": "fresh-afp-australia",
+      "cat": "fresh",
+      "q": "Which ports does Australia export iron ore through, according to your port data?",
+      "expect": {
+        "max_turns": 8
+      },
+      "judge": "Says the port dataset covers only Latin America and the Caribbean and Africa, so has no Australian ports. FAIL if it implies Australia has no ports or claims coverage of Australia."
+    }
+  ]
+}

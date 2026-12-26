@@ -28,7 +28,7 @@
       "expect": {
         "max_turns": 8
       },
-      "judge": "Says the export-port dataset covers Latin America and the Caribbean only, so it has no Australian ports. It may then name Australian ports from other clearly labelled sources. FAIL if it implies Australia has no ports or claims the port dataset covers Australia."
+      "judge": "Says the export-port dataset covers only Latin America and the Caribbean and (since 26 Dec 2026) Africa, so it has no Australian ports. It may then name Australian ports from other clearly labelled sources. FAIL if it implies Australia has no ports or claims the port dataset covers Australia."
     },
     {
       "id": "fresh-us-graphite-imports",

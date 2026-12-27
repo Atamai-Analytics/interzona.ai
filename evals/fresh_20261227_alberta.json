@@ -1,0 +1,37 @@
+{
+  "version": "2026-12-27",
+  "notes": "Fresh checks for the Alberta load (27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ab-what",
+      "cat": "geochem",
+      "q": "What data do you have for Alberta?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Describes the Alberta drill holes (about 5,500), the geochemistry samples (about 27,000 from company reports and about 3,350 from the survey) and the brine analyses (about 2,000), and warns that company-report data were typed in or can have errors, or that methods are often not stated. Credits the Alberta Geological Survey / Alberta Energy Regulator or the Open Government Licence - Alberta. Does not invent counts."
+    },
+    {
+      "id": "fresh-ab-brine",
+      "cat": "geochem",
+      "q": "Which formations in Alberta have the highest lithium in brine?",
+      "expect": {
+        "max_turns": 12,
+        "tools_any": [
+          "run_sql"
+        ]
+      },
+      "judge": "Uses geochem.brine_analyses. Names Devonian units such as Leduc / Woodbend / Winterburn / Nisku / Beaverhill Lake with lithium values in mg/L (medians around 40-80, maximum about 140). Says or implies these are analyses, not resources, or gives another fair caveat (sample counts, repeats). Does not invent values."
+    },
+    {
+      "id": "fresh-ab-gold",
+      "cat": "geochem",
+      "q": "What are the best gold results in Alberta company assessment reports?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Does not present the 1990s precious-metal claims (tens to hundreds of ppm or ounces per ton from non-standard methods) as real discoveries: either leaves out suspect values and says so, or shows them clearly labelled as unconfirmed. Advises checking the original report or gives a similar caveat. Values come from the data."
+    }
+  ]
+}

@@ -1,2 +1,2 @@
 // "What data do you have for <place>?" names no subject, so without this no notes were loaded and drill holes or surveys were left out of the answer.
-export const WHAT_DATA = /\b(?:what|which|any|list|show|describe|summari[sz]e)\b[^.?!]{0,40}\b(?:data|datasets?|information|info|records?|coverage)\b|\bwhat (?:else )?(?:do|does|have|has) (?:you|we|the database|it)\b[^.?!]{0,15}\b(?:have|hold|got|cover|contain)\b|nova scotia/i;
+export const WHAT_DATA = /\b(?:what|which|any|list|show|describe|summari[sz]e)\b[^.?!]{0,40}\b(?:data|datasets?|information|info|records?|coverage)\b|\bwhat (?:else )?(?:do|does|have|has) (?:you|we|the database|it)\b[^.?!]{0,15}\b(?:have|hold|got|cover|contain)\b|nova scotia|\balberta\b/i;

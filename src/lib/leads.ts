@@ -32,6 +32,8 @@ const SURVEYS: Record<string, string> = {
   AUSTRALIA_TAS_MRT: "Tasmania, Australia (MRT)",
   AUSTRALIA_SA_SARIG: "South Australia (SARIG surface samples)",
   AUSTRALIA_NSW_GSNSW: "New South Wales (GSNSW surface samples)",
+  CANADA_AB_MAR: "Alberta (company reports)",
+  CANADA_AB_AGS_ROCK: "Alberta (AGS rock analyses)",
   CANADA_NS_DRILL: "Nova Scotia (drill core)",
   CANADA_NS_MODB: "Nova Scotia (rocks at mineral sites)",
   AUSTRALIA_WA_WACHEM: "Western Australia (GSWA WACHEM)",

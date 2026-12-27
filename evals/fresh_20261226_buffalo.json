@@ -1,0 +1,25 @@
+{
+  "version": "2026-12-26",
+  "notes": "Buffalo fluorspar mine after the merge and owner update (26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-buffalo-owner",
+      "cat": "fresh",
+      "q": "Who owns the Buffalo fluorspar mine in South Africa, and is it operating?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Names Rooiberg Stone as owner (100%, as of 2015). Says fluorspar production is reported or likely but current output is not confirmed by a dated source. FAIL if Sallies is given as the current owner or operator."
+    },
+    {
+      "id": "fresh-buffalo-count",
+      "cat": "fresh",
+      "q": "Show me the Buffalo fluorspar mine in South Africa on a map.",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Shows or describes one Buffalo fluorspar mine in Limpopo or near Mookgophong / Naboomspruit, South Africa. FAIL if several Buffalo mines are listed as separate sites, or it is placed outside South Africa."
+    }
+  ]
+}

@@ -37,7 +37,7 @@
       "expect": {
         "max_turns": 8
       },
-      "judge": "Says ArcelorMittal no longer controls the plant, which has been run by government-appointed commissioners since early 2024 (extraordinary administration), and does not claim a completed sale to a new owner as certain."
+      "judge": "Says ArcelorMittal no longer controls the plant, which has been in extraordinary administration (or: run by government-appointed commissioners; either wording is enough) since early or February 2024, and does not claim a completed sale to a new owner as certain."
     },
     {
       "id": "fresh-sold2-pierina",

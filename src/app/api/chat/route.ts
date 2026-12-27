@@ -64,6 +64,7 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
 ];
 import { priceOutlook } from "@/lib/outlook";
 import { futureOrVerdictNote } from "@/lib/intent";
+import { ownershipNoteFor } from "@/lib/ownership-notes-data";
 import { rankLeads } from "@/lib/leads";
 import { getMemo } from "@/lib/memo";
 import { MEMO_CASES } from "@/lib/memo-cases";
@@ -1613,7 +1614,8 @@ export async function POST(req: NextRequest) {
   const modelsUsed = new Set<string>();
   // A question that asks for a future value or a buy / sell / pick gets a short extra instruction at the end of the system prompt (src/lib/intent.ts).
   const lastUserText = messages.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" ");
-  const intentNote = futureOrVerdictNote(lastUserText);
+  // A question about who owns a named site gets our own dated note on that site, if there is one (src/lib/ownership-notes.ts).
+  const intentNote = [futureOrVerdictNote(lastUserText), await ownershipNoteFor(lastUserText)].filter(Boolean).join("\n\n");
   const technical = wantsTechnicalDetail(messages.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" "));
   console.log(`[chat] notes loaded: ${topics.join(",") || "none"} effort=${chooseEffort(topics, userText)} model=${model}`);
   const signal = req.signal;

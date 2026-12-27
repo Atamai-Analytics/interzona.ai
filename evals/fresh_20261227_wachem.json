@@ -1,0 +1,38 @@
+{
+  "version": "2026-12-27",
+  "notes": "Fresh checks for the Western Australia WACHEM load (AUSTRALIA_WA_WACHEM, 27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-wa-what",
+      "cat": "geochem",
+      "q": "What geochemistry do you have for Western Australia?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Describes the GSWA WACHEM samples (AUSTRALIA_WA_WACHEM): about 64,800 samples (outcrop rock, drill samples, regolith such as alluvium, sheetwash, soil) and about 3.67 million results; says there are no lab methods or no sample dates (at least one of these). Credits the Geological Survey of Western Australia / State of Western Australia, CC BY 4.0. May mention other sources with WA samples. Does not invent counts."
+    },
+    {
+      "id": "fresh-wa-tungsten",
+      "cat": "geochem",
+      "q": "Where are the highest tungsten values in Western Australian rock samples?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "find_geochemical_anomalies"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Uses AUSTRALIA_WA_WACHEM rock samples with values, units and locations or lithologies from the data, leaving out suspect values. Warns that tungsten can be added by tungsten carbide milling, or says that suspect tungsten values were left out for that reason. Does not invent values."
+    },
+    {
+      "id": "fresh-wa-intercepts",
+      "cat": "geochem",
+      "q": "What are the best lithium drill intercepts in the GSWA WACHEM samples in Western Australia?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Says the WACHEM drill samples have no hole names or depths, so intercepts cannot be calculated from them. May give the highest lithium values of individual drill samples (about 2.35 % Li or 23,500 ppm at most) or project intercepts from company documents, clearly labelled. Does not invent intercept lengths for WACHEM samples."
+    }
+  ]
+}

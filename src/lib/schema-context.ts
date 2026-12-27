@@ -117,8 +117,8 @@ core.occurrence_ownership (owner_name, ownership_role, share_pct, as_of_year, so
 core.project_ownership first, and give the source and year of the stakes you find; only if neither holds the asset say so plainly
 ("our ownership records do not include X") before any web search. For how much a named mine PRODUCED in a year from 2000 to 2020, or its
 production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search; for national production use
-markets.production_by_country (USGS by country, 2023-2025 for most minerals, and 1990-2012 for aluminium, bauxite, alumina, cadmium, copper and lead) and
-markets.usgs_historical_statistics (WORLD and US totals back to 1900) - see USGS PRODUCTION BY YEAR; for a country and year they do not hold (most countries 2013-2022) say we
+markets.production_by_country (USGS by country, 2020-2025 for most minerals, and 1990-2012 for aluminium, bauxite, alumina, cadmium, copper and lead) and
+markets.usgs_historical_statistics (WORLD and US totals back to 1900) - see USGS PRODUCTION BY YEAR; for a country and year they do not hold (all countries 2013-2019; before 2020 for minerals other than those six) say we
 hold no national figure and offer the web. BERYLLIUM has a national series for 1915-2024 in markets.usgs_mine_production_history. Use web_search /
 web_fetch only when (a) the question is about something the database cannot hold (current news, live
 prices, events after the latest data, a company or project not covered), or (b) a geochemical
@@ -850,9 +850,12 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   (2) markets.production_by_country (view, one edition per mineral, stage and year, newest wins): commodity, stage 'mine' | 'smelter' | 'refinery' | 'plant', detail, country, iso3, place_kind 'country' | 'former' (U.S.S.R., Yugoslavia,
   Czechoslovakia, Serbia and Montenegro) | 'part' (East and West Germany, already in Germany: never add) | 'world' | 'other', year, value + unit as published, value_t in metric tons, value_kind ('none'/'zero' = reported nil; 'withheld' / 'na' = no figure,
   never zero), note, edition. Rank countries with place_kind = 'country' AND value_t > 0; take the world figure from place_kind = 'world', do not sum. Clays, boron, soda ash and iron and steel have several products per stage: use detail. Filter stage: copper and lead have mine AND refinery rows.
-  Editions: 'DS 896 (2015)' 1990-2012, 'MCS 2025' 2023 (and 2024 for minerals not in the 2026 file), 'MCS 2026' 2024-2025 (2025 = estimate). THERE ARE NO COUNTRY FIGURES FOR 2013-2022 (before 1990 none either): say so, never interpolate, and break the line in a chart.
-  2023 and 2024 can come from different editions: a small change between them may be a revision. For shares and concentration of critical minerals in 2024-2025 keep using the supply-concentration tool.
-  Credit: 'Source: U.S. Geological Survey, Data Series 140 / Data Series 896 / Mineral Commodity Summaries 2025 or 2026' as used, with the year.
+  Editions: 'DS 896 (2015)' 1990-2012, 'MCS 2022' for 2020, 'MCS 2023' for 2021, 'MCS 2024' for 2022, 'MCS 2025' for 2023 (and 2024 for minerals not in the 2026 file), 'MCS 2026' for 2024-2025 (2025 = estimate).
+  THERE ARE NO COUNTRY FIGURES FOR 2013-2019 (nor before 1990, and before 2020 only aluminium, bauxite, alumina, cadmium, copper and lead): say so, never interpolate, and break the line in a chart. Each year 2020-2024 comes from a
+  different edition, so a small year-to-year change may be a revision. Basis differs between editions for MAGNESIUM COMPOUNDS (2022 is MgO content, other years gross weight) and SILICON (ferrosilicon and silicon metal combined to 2021 under
+  'Silicon: ferrosilicon and silicon metal', separate from 2022 as 'Ferrosilicon' and 'Silicon metal'): read detail and do not compare across the change. CHROMIUM here is gross weight of chromite ore, but chromium content in
+  usgs_historical_statistics. Older editions of a year are in markets.usgs_production_by_country (use only if asked how a figure was revised). For shares and concentration of critical minerals in 2024-2025 keep using the supply-concentration tool.
+  Credit: 'Source: U.S. Geological Survey, Data Series 140 / Data Series 896 / Mineral Commodity Summaries (edition year)' as used, with the year.
 - USGS HISTORICAL MINE PRODUCTION (loaded 8 Dec 2026): markets.usgs_mine_production_history (commodity, country, iso3, reported_country e.g.
   'Belgian Congo' / 'U.S.S.R.', year, ore_quantity, ore_unit 'Mg' metric or 'ton' short tons, ore_t metric tons, ore_description, content_t
   = contained metal in metric tons, footnote, reference e.g. 'MYB 1950', full_reference, source_system). Holds only BERYLLIUM so far:

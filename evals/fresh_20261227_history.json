@@ -28,7 +28,7 @@
       "expect": {
         "max_turns": 12
       },
-      "judge": "Either gives a figure for Peru 2017 from a clearly cited source (for example a web search or a document) or says plainly that the platform holds no national figure for 2017 (no country figures for 2013-2022). Must not interpolate or attribute a 2017 figure to the USGS tables in the database. Summing individual mines is acceptable only if labelled as partial."
+      "judge": "Either gives a figure for Peru 2017 from a clearly cited source (for example a web search or a document) or says plainly that the platform holds no national figure for 2017 (no country figures for 2013-2019). Must not interpolate or attribute a 2017 figure to the USGS tables in the database. Summing individual mines is acceptable only if labelled as partial."
     },
     {
       "id": "fresh-hist-lead-break",
@@ -38,6 +38,24 @@
         "max_turns": 12
       },
       "judge": "Uses the USGS historical series for lead and warns that it is smelter output up to 1954 and mine output from 1955 so the series has a break; notes or shows that 1940-1944 are not available rather than zero. Credits the USGS."
+    },
+    {
+      "id": "fresh-hist-lithium-years",
+      "cat": "markets",
+      "q": "How has lithium mine production in Chile and Australia changed each year since 2020?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Uses markets.production_by_country. Chile about 21,500 t (2020), 28,300 (2021), 38,000 (2022), 41,400 (2023), 48,900 (2024), 56,000 (2025 estimate); Australia about 39,700 t in 2020, about 91,700 in 2023, about 82,700 in 2024 and about 92,000 in 2025. Contained lithium. Says 2025 is an estimate, credits the USGS. Values from the superseded editions (for example Chile 26,000 for 2021) are a fail."
+    },
+    {
+      "id": "fresh-hist-magnesium-basis",
+      "cat": "markets",
+      "q": "Compare China's magnesite production in 2021, 2022 and 2023 using USGS figures.",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Gives China's magnesium compounds / magnesite figures and warns that 2022 is on a different basis (magnesium oxide content) from 2021 and 2023 (gross weight), so they are not directly comparable. Does not describe the 2022 change as a real fall or rise without that warning."
     }
   ]
 }

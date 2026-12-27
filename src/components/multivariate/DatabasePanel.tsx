@@ -14,6 +14,8 @@ const DATASET_NAMES: Record<string, string> = {
   AUSTRALIA_TAS_MRT: "Tasmania, Australia (MRT)",
   AUSTRALIA_SA_SARIG: "South Australia (SARIG surface samples)",
   AUSTRALIA_NSW_GSNSW: "New South Wales (GSNSW surface samples)",
+  CANADA_NS_DRILL: "Nova Scotia (drill core)",
+  CANADA_NS_MODB: "Nova Scotia (rock samples at mineral sites)",
   AUSTRALIA_WA_WACHEM: "Western Australia (GSWA WACHEM rock, regolith and drill samples)",
   CANADA_QC_SIGEOM: "Québec, Canada (SIGÉOM rock)",
   CANADA_QC_SIGEOM_SED: "Québec, Canada (SIGÉOM sediment, soil, till)",

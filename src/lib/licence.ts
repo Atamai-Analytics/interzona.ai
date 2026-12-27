@@ -90,6 +90,7 @@ const CREDITS: [RegExp, string][] = [
   [/usa_nure_hssr/i, "U.S. Geological Survey, NURE HSSR data (Smith 1997, OFR 97-492), from the U.S. Department of Energy NURE program"],
   [/australia_vic|victoria/i, "Geological Survey of Victoria, State of Victoria (DEECA), CC BY 4.0"],
   [/australia_nsw_gsnsw|gsnsw/i, "(c) State of New South Wales (Geological Survey of NSW), licensed under CC BY 4.0"],
+  [/canada_ns_|nova scotia/i, "Contains information licensed under the Open Government Licence – Nova Scotia (Nova Scotia Department of Natural Resources: DP ME 2, DP ME 3 and DP ME 550)"],
   [/australia_wa_wachem|wachem/i, "Contains data from the Geological Survey of Western Australia, State Geochemistry (WACHEM), © State of Western Australia, licensed under CC BY 4.0"],
   [/australia_sa_sarig|sarig/i, "Contains SARIG data (Geological Survey of South Australia, Department for Energy and Mining), Government of South Australia, licensed under CC BY 4.0"],
   [/australia_tas|tasmania|drilling\./i, "Mineral Resources Tasmania, Department of State Growth (State of Tasmania), bulk data package BDR2023_01, CC BY 3.0 AU"],

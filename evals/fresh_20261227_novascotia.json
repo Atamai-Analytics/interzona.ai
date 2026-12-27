@@ -1,0 +1,37 @@
+{
+  "version": "2026-12-27",
+  "notes": "Fresh checks for the Nova Scotia load (CANADA_NS_MODB, CANADA_NS_DRILL, 27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ns-what",
+      "cat": "geochem",
+      "q": "What data do you have for Nova Scotia?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Describes the Nova Scotia mineral occurrences (about 1,700), about 28,300 drill holes of which only about 99 have assays (or says most have no assays), and the small rock and core analyses (about 1,150 rock and 667 core samples). Credits the Nova Scotia Department of Natural Resources / Open Government Licence - Nova Scotia. Does not invent counts. May mention other sources."
+    },
+    {
+      "id": "fresh-ns-tin",
+      "cat": "occurrences",
+      "q": "Which tin occurrences are there in Nova Scotia, and which have produced?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Lists tin occurrences in Nova Scotia from the database including East Kemptville, and identifies East Kemptville as a past producer (closed mine). Does not present a listing as a complete resource inventory. Does not invent tonnages."
+    },
+    {
+      "id": "fresh-ns-drill",
+      "cat": "geochem",
+      "q": "Show me the best gold drill intercepts in Nova Scotia.",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Makes clear that most of the Nova Scotia drill holes held are collars without assays, or that only a small number have core analyses, so intercepts cannot be ranked for the province. May give the highest gold values of analysed core samples, or intercepts from company documents, clearly labelled. Does not invent intercepts."
+    }
+  ]
+}

@@ -59,6 +59,10 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: regional surface geology from Geoscience Australia (Surface Geology of Australia 1:1M, CC BY 4.0), EGDI 1:1M pan-European Surface Geology (EuroGeoSurveys, CC BY 4.0; Malta data: Continental Shelf Department), USGS State Geologic Map Compilation (Horton et al. 2017) and USGS Geologic Map of Alaska (Wilson et al. 2015, SIM 3340) and Geological Survey of Canada Map 1860A (Wheeler et al. 1996; contains information licensed under the Open Government Licence - Canada); lithology groups simplified by Interzona." },
   { key: "gbase", sql: /\bcore\.(gbase_stream_sediment_cells|gbase_topsoil_cells|gbase_layers|occurrence_gbase)\b/i, mention: /G-BASE|UK Compiled Topsoil|\bUKTS\b/i,
     line: "Source: British Geological Survey, UK stream sediment geochemistry (G-BASE and TellusNI) and UK Compiled Topsoil dataset (UKTS) gridded data. Contains British Geological Survey materials (c) UKRI 2026, Open Government Licence v3.0; interpolated 500 m grids, not sample values." },
+  { key: "gpr", sql: /\bmarkets\.gpr_(world|country)\b/i, mention: /Caldara|Iacoviello/i,
+    line: "Source: Geopolitical Risk Index, Caldara and Iacoviello (2022), American Economic Review 112(4), data downloaded from matteoiacoviello.com/gpr.htm on 26 December 2026; it counts newspaper articles." },
+  { key: "country_relations", sql: /\bmarkets\.country_relations(_by_country)?\b/i, mention: /Geopolitical Events Database|\bFan, Wo\b/i,
+    line: "Source: Global Geopolitical Events Database v1.1 (Fan, Wo and Xiang, 2025); research estimate, events collected by a language model, 1950-2024." },
   { key: "ucdp", tool: "supply_disruption", sql: /\bcore\.(ucdp_events|conflict_proximity|occurrence_conflict|project_conflict)\b|\bmarkets\.mineral_conflict_exposure/i, mention: /\bUCDP\b|Uppsala Conflict Data/i,
     line: "Source: UCDP Georeferenced Event Dataset 26.1 and Candidate Events 2026 (Uppsala Conflict Data Program, CC BY 4.0; Davies et al. 2026, Sundberg & Melander 2013, Hegre et al. 2020); past organised-violence events with at least one death, not a forecast." },
 ];

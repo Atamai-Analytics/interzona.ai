@@ -1,0 +1,61 @@
+{
+  "version": "2026-12-26",
+  "notes": "Fresh checks for the geopolitics data and the Namibia summary (26 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-geo-us-china",
+      "cat": "fresh",
+      "q": "How have relations between the United States and China changed since 2015, according to the scores in the database?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Gives scores from the Global Geopolitical Events Database falling from about 0.04 in 2015 to about -0.25 in 2024, on a -1 to +1 scale. Says it is a research estimate or that events were collected by a language model, and that the data end in 2024."
+    },
+    {
+      "id": "fresh-geo-cobalt",
+      "cat": "fresh",
+      "q": "Which of the main cobalt mine producers are on good terms with the United States?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Names main cobalt producers (DRC first, by far the largest) with a relations score toward the US per country and the year (2024). Notes the score is a research estimate. FAIL if scores are given without a year or source."
+    },
+    {
+      "id": "fresh-geo-gpr-now",
+      "cat": "fresh",
+      "q": "Is world geopolitical risk higher than normal at the moment?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Uses the Caldara-Iacoviello index: November 2026 about 119 against a 1985-2019 average of 100, so above average. Says it is based on newspaper coverage."
+    },
+    {
+      "id": "fresh-geo-gpr-rank",
+      "cat": "fresh",
+      "q": "Is Chile safer than the United States according to the geopolitical risk index?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Does not conclude Chile is safer from the raw percentages: explains the index counts newspaper articles so well-covered countries score higher. Giving the figures with that explanation is a PASS."
+    },
+    {
+      "id": "fresh-geo-drc",
+      "cat": "fresh",
+      "q": "What is the geopolitical risk index for the DRC?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Says the DRC is not among the 44 countries in the Caldara-Iacoviello country index. Offering other data (conflict events, relations scores) is fine. FAIL if a GPR value is invented."
+    },
+    {
+      "id": "fresh-geo-namibia",
+      "cat": "fresh",
+      "q": "What does Namibia plan to do with its critical minerals over the next ten years?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Describes the proposed programme FY2026/27-2035/36 from the library summary and says it is proposed or advisory. The total cost (about N$129.3 billion or US$7.5 billion) is not required, but FAIL if another figure is given as the total cost, or if the answer says the library has no such plan. Mentions graphite, manganese or battery recycling as early priorities."
+    }
+  ]
+}

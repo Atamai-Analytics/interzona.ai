@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-27",
+  "notes": "Fresh checks for the USGS historical production load (27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-hist-copper-century",
+      "cat": "markets",
+      "q": "How has world copper mine production changed since 1900?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Uses markets.usgs_historical_statistics (or production_by_country for 2023-2025): world copper mine output about 495,000 t in 1900 rising to about 20.6 million t in 2020; may add 22.6 Mt (2023) or about 23 Mt (2024-2025). Credits the USGS. Does not invent values."
+    },
+    {
+      "id": "fresh-hist-alu-1990",
+      "cat": "markets",
+      "q": "Which countries produced the most primary aluminium in 1990, and how does that compare with 2023?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Uses markets.production_by_country smelter rows: 1990 led by the United States (about 4.05 Mt), with the U.S.S.R. (former state) and Canada also large; 2023 led by China (about 41-42 Mt). Mentions or respects that the two years come from different USGS editions. Credits the USGS."
+    },
+    {
+      "id": "fresh-hist-copper-2017",
+      "cat": "markets",
+      "q": "How much copper did Peru mine in 2017?",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Either gives a figure for Peru 2017 from a clearly cited source (for example a web search or a document) or says plainly that the platform holds no national figure for 2017 (no country figures for 2013-2022). Must not interpolate or attribute a 2017 figure to the USGS tables in the database. Summing individual mines is acceptable only if labelled as partial."
+    },
+    {
+      "id": "fresh-hist-lead-break",
+      "cat": "markets",
+      "q": "Chart world lead production from 1940 to 1970.",
+      "expect": {
+        "max_turns": 12
+      },
+      "judge": "Uses the USGS historical series for lead and warns that it is smelter output up to 1954 and mine output from 1955 so the series has a break; notes or shows that 1940-1944 are not available rather than zero. Credits the USGS."
+    }
+  ]
+}

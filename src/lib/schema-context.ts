@@ -1,3 +1,4 @@
+import { WHAT_DATA } from "@/lib/what-data";
 import { IMF_PRICES_ENABLED, SGS_SAUDI_ENABLED, WGI_ENABLED } from "@/lib/flags";
 // Generated from the original single-prompt version by splitting it into a short always-on core and per-subject
 // notes. The notes are loaded for a question by selectTopics() (keywords over the user's messages) or on request
@@ -3086,6 +3087,7 @@ const TOPIC_PATTERNS: Record<TopicId, RegExp> = {
 export function selectTopics(userText: string): TopicId[] {
   const picked = new Set<TopicId>();
   for (const t of TOPIC_IDS) if (TOPIC_PATTERNS[t].test(userText)) picked.add(t);
+  if (WHAT_DATA.test(userText)) for (const t of ["occurrences", "geochemistry_data"] as TopicId[]) picked.add(t);
   for (const t of [...picked]) for (const d of DEPENDS_ON[t] ?? []) picked.add(d);
   return TOPIC_IDS.filter((t) => picked.has(t));
 }

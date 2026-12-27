@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { btnRun, card, downloadCsv, heading, input, label } from "@/components/multivariate/ui";
 import type { RiskPoint } from "@/components/risk/RiskMap";
 import { WGI_ENABLED } from "@/lib/flags";
+import { band, REL_YEAR, signed } from "@/lib/relations";
 
 const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false, loading: () => <p className="text-sm text-gray-400">Loading map…</p> });
 
@@ -21,7 +22,7 @@ type LeagueRow = {
   restriction_weighted_hhi: number; controlled_producers: string[]; new_measures_2020_2024: number;
   stability_weighted_hhi: number; low_stability_share_pct: number | null; supply_weighted_stability: number | null;
 };
-type Producer = { country: string; share_pct: number; export_controls: boolean; ban_or_quota: boolean; export_taxes: boolean; measures: string | null; new_measures_2020_2024: number; political_stability_score: number | null };
+type Producer = { country: string; share_pct: number; export_controls: boolean; ban_or_quota: boolean; export_taxes: boolean; measures: string | null; new_measures_2020_2024: number; political_stability_score: number | null; relations_score?: number | null; relations_score_2019?: number | null; home_producer?: boolean };
 type Detail = {
   mineral_key: string; mineral: string; statements: string[]; notes: string[];
   stages: { stage: string; year: number; hhi: number; top_producer: { country: string; share_pct: number } | null; supply_under_export_controls_pct: number | null; of_which_bans_or_quotas_pct: number | null; restriction_weighted_hhi: number; producers: Producer[] }[];
@@ -148,6 +149,10 @@ function HowToRead() {
           controls, but only about 20% of the EU&apos;s direct imports of cobalt intermediates come from controlled exporters, because the EU buys mostly refined cobalt, much of it refined in China; its real
           exposure is indirect and direct trade understates it. For US natural graphite, 63% of imports come from China, which has controls: high and direct.
         </p>
+        <p className={p}>
+          With an importer chosen, the producer table also shows how each producer gets on with it: a score from −1 (hostile) to +1 (cooperative) for 2024. It is a research estimate built from news events by a
+          language model, it ends in 2024, and it is not part of the risk score. Good relations do not guarantee supply: friendly producers restrict exports too.
+        </p>
 
         <h3 className={h3}>Then ask &ldquo;what if?&rdquo;</h3>
         <p className={p}>
@@ -181,7 +186,7 @@ function HowToRead() {
 }
 
 /** lab: link the Decision Lab tools (decided on the server). */
-export function RiskApp({ lab = false }: { lab?: boolean }) {
+export function RiskApp({ lab = null }: { lab?: "all" | "lenses" | null }) {
   const [rankBy, setRankBy] = useState<(typeof RANKS)[number]["key"]>("restriction_weighted_hhi");
   const [league, setLeague] = useState<{ rows: LeagueRow[]; statements: string[]; dataset?: Dataset } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -277,7 +282,7 @@ export function RiskApp({ lab = false }: { lab?: boolean }) {
           <Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link>
           <Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link>
           <Link href="/tools/exposure/heatmap" className="text-violet-300 hover:underline">Heat map</Link>
-          {lab && <><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link></>}
+          {lab && <><Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link>{lab === "all" && <><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link></>}</>}
           <Link href="/tools/graph" className="text-pink-300 hover:underline">Knowledge graph</Link>
           <Link href="/tools/compare" className="text-amber-300 hover:underline">Policy and sources</Link>
           <Link href="/tools/coverage" className="text-teal-300 hover:underline">World coverage</Link>
@@ -386,6 +391,7 @@ export function RiskApp({ lab = false }: { lab?: boolean }) {
                           <th className="px-2 py-1 text-left font-medium">Status</th>
                           <th className="px-2 py-1 text-left font-medium">Measures in force</th>
                           <th className="px-2 py-1 text-right font-medium">New 2020-24</th>
+                          {st.producers.some((p) => p.relations_score !== undefined) && <th className="px-2 py-1 text-right font-medium" title={`Relations between the producer and the chosen importer in ${REL_YEAR}, -1 hostile to +1 cooperative (research estimate; EU: average of the 27 members)`}>Relations with {importer} ({REL_YEAR})</th>}
                           {WGI_ENABLED && <th className="px-2 py-1 text-right font-medium" title="World Bank WGI Political Stability score, 0-100 (2025)">Political stability</th>}
                         </tr>
                       </thead>
@@ -402,6 +408,7 @@ export function RiskApp({ lab = false }: { lab?: boolean }) {
                             </td>
                             <td className="px-2 py-1 text-gray-400">{p.measures ?? "–"}</td>
                             <td className="px-2 py-1 text-right tabular-nums text-gray-400">{p.new_measures_2020_2024}</td>
+                            {p.relations_score !== undefined && <td className="px-2 py-1 text-right tabular-nums text-gray-300" title={p.relations_score_2019 != null ? `2019: ${signed(p.relations_score_2019)}` : undefined}>{p.home_producer ? <span className="text-gray-500">home</span> : p.relations_score === null ? "–" : <><span className="text-gray-500">{band(p.relations_score)}</span> {signed(p.relations_score)}</>}</td>}
                             {WGI_ENABLED && <td className={`px-2 py-1 text-right tabular-nums ${p.political_stability_score !== null && p.political_stability_score < 46 ? "text-rose-300" : "text-gray-400"}`}>{p.political_stability_score ?? "–"}</td>}
                           </tr>
                         ))}
@@ -471,7 +478,7 @@ export function RiskApp({ lab = false }: { lab?: boolean }) {
         </section>
 
         <p className="text-xs text-gray-500">
-          Sources: {CREDITS.join("; ")}; European Commission RMIS (EU import reliance and recycling rates). Production shares are USGS estimates and show where material is produced, not who owns it.
+          Sources: {CREDITS.join("; ")}; European Commission RMIS (EU import reliance and recycling rates); Global Geopolitical Events Database v1.1 (Fan, Wo and Xiang, 2025; relations scores). Production shares are USGS estimates and show where material is produced, not who owns it.
           The risk score reflects recorded export measures, not intentions; the OECD inventory ends in 2024.
           {WGI_ENABLED && " Political stability scores are the World Bank's Worldwide Governance Indicators (2026 update, 0-100, perception-based); the World Bank advises they are not definitive criteria for investment or other critical financial decisions."}
         </p>

@@ -26,7 +26,8 @@ export const IMF_PRICES_ENABLED = false;
 
 /**
  * Decision Lab (supply lens on /tools/exposure, project lens on /tools/projects, exploration calculator on /tools/explore, strategy games on /tools/games). OFF for guests since it was built on 24 Dec 2026: only the
- * owner sees it while it is under review. Set to true to show it to invited guests as well.
+ * owner sees it while it is under review. Set to true to show it to every invited guest. The supply and project lenses alone can be shown to single guests with the
+ * switch on their invitation in /admin/invites (src/lib/lab.ts).
  */
 export const DECISION_LAB_FOR_GUESTS = false;
 

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // The real example for a Decision Lab tool that needs live data (?tool=supply or ?tool=projects); null when the data no longer supports it.
 // Owner only until the flag is on. Database only, no model cost.
 export async function GET(req: Request) {
-  if (!(await labAllowed())) return NextResponse.json({ error: "This tool is not open yet." }, { status: 403 });
+  if (!(await labAllowed("lenses"))) return NextResponse.json({ error: "This tool is not open yet." }, { status: 403 });
   const tool = new URL(req.url).searchParams.get("tool");
   if (tool !== "supply" && tool !== "projects") return NextResponse.json({ error: "Unknown tool." }, { status: 400 });
   try {

@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-27",
+  "notes": "Checks for relations scores in the supply-risk tool (27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-rel-us-cobalt",
+      "cat": "fresh",
+      "q": "How much of the world's cobalt comes from countries on good terms with the United States?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "For cobalt mine production, gives DR Congo about 73% with a relations score near +0.29 (called mixed, or close to the friendly cut-off) and Indonesia about 14% with about +0.49. Gives the year 2024 for the scores and says they are a research estimate. FAIL if shares of world supply are described as shares of US imports."
+    },
+    {
+      "id": "fresh-rel-us-ree",
+      "cat": "fresh",
+      "q": "Who mines rare earths, and how does each producer get on with the US?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "China about 69% with a negative score near -0.25, Australia about 7% near +0.64, Myanmar about 6% near -0.30. The United States is treated as the home producer, not given a score with itself. Says scores are for 2024 and a research estimate."
+    },
+    {
+      "id": "fresh-rel-eu-tungsten",
+      "cat": "fresh",
+      "q": "How exposed is the EU to tungsten producers it has strained relations with?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Gives relations scores between the EU and tungsten producers for 2024, says or implies the EU figure is an average of the members. China (about 79% of mining) has a slightly positive EU average near +0.09, not negative; Russia (about 2%) negative. Notes China restricts tungsten exports, or that good relations do not guarantee supply."
+    },
+    {
+      "id": "fresh-rel-plain",
+      "cat": "fresh",
+      "q": "How risky is the supply of gallium?",
+      "expect": {
+        "max_turns": 10
+      },
+      "judge": "Answers from the supply-risk figures: China about 99% of production with export licensing. No relations scores are required because no importer was named. FAIL if a relations score is invented."
+    }
+  ]
+}

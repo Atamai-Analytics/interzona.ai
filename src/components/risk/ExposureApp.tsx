@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rankCountries, mineralScores, countryStatements, scoreOf, meanOf, highOf, usd, METHOD, MAJOR_USD_M, HIGH, MINERAL_LABELS, type Basis, type ExpRow, type ExpSummary } from "@/lib/exposure";
-import { readLens, startState, writeLens, type LensState } from "@/lib/supplylens";
+import { readLens, REF_INFO, startState, writeLens, type LensState, type Refs } from "@/lib/supplylens";
 import { SupplyLens } from "@/components/risk/SupplyLens";
 import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 import { csvWithCredits } from "@/lib/csv";
@@ -13,7 +13,7 @@ import { csvWithCredits } from "@/lib/csv";
 
 // Sequential single hue (dataviz reference blue) for score bars; the other basis is a gray tick.
 const BAR = "#338ced", TICK = "#9ca3af";
-type Data = { summary: ExpSummary[]; rows: ExpRow[]; credits: string[] };
+type Data = { summary: ExpSummary[]; rows: ExpRow[]; credits: string[]; refs?: Refs | null };
 
 function ScoreBar({ v, other, title }: { v: number; other?: number; title?: string }) {
   return (
@@ -33,7 +33,8 @@ function download(name: string, cols: string[], rows: (string | number | null)[]
 }
 
 /** lab: show the supply lens (Decision Lab), decided on the server. */
-export function ExposureApp({ lab = false }: { lab?: boolean }) {
+/** lab: show the supply lens; preview: tell the owner who can see it. */
+export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; preview?: boolean }) {
   const [summary, setSummary] = useState<ExpSummary[] | null>(null);
   const [credits, setCredits] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export function ExposureApp({ lab = false }: { lab?: boolean }) {
   const [sel, setSel] = useState<string>("EU27");
   const [mineral, setMineral] = useState<string>("");
   const [rows, setRows] = useState<ExpRow[]>([]);
+  const [refs, setRefs] = useState<Refs | null>(null);
   const [loading, setLoading] = useState(false);
   const [lens, setLens] = useState<LensState>(startState);
   const [lensOpen, setLensOpen] = useState(false);
@@ -70,7 +72,7 @@ export function ExposureApp({ lab = false }: { lab?: boolean }) {
     fetch(`/api/exposure?${q}`).then((r) => r.json()).then((j: Data & { error?: string }) => {
       if (stale) return;
       if (j.error) { setError(j.error); return; }
-      setSummary(j.summary); setCredits(j.credits); setRows(j.rows);
+      setSummary(j.summary); setCredits(j.credits); setRows(j.rows); setRefs(j.refs ?? null);
     }).catch(() => { if (!stale) setError("Could not load the exposure data. Please reload the page."); }).finally(() => { if (!stale) setLoading(false); });
     const u = new URL(window.location.href);
     u.searchParams.delete("c"); u.searchParams.delete("m");
@@ -144,12 +146,12 @@ export function ExposureApp({ lab = false }: { lab?: boolean }) {
               {lab && !mineral && cur && (
                 <div className="flex items-center gap-2 text-sm">
                   {([[false, "Exposure"], [true, "Supply lens"]] as const).map(([v, l]) => <button key={l} aria-pressed={lensOpen === v} onClick={() => { if (v && !lensOpen) setBasis("2025"); setLensOpen(v); }} className={`rounded border px-3 py-1 ${lensOpen === v ? "border-sky-600 bg-sky-950/50 text-sky-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{l}</button>)}
-                  {!DECISION_LAB_FOR_GUESTS && <span className="text-xs text-gray-500">Supply lens is a preview: guests do not see it.</span>}
+                  {preview && !DECISION_LAB_FOR_GUESTS && <span className="text-xs text-gray-500">Supply lens is a preview: guests see it only if you switch it on for their invitation.</span>}
                 </div>
               )}
               {lab && lensOpen && !mineral && cur && countryRows.length > 0 && (
-                <SupplyLens importerName={cur.importer_name} rows={countryRows} basis={basis} state={lens} setState={setLens}
-                  onCsv={(cols, out, notes) => download(`supply_lens_${lens.lens}_${sel}.csv`, cols, out, [...credits, ...notes])} />
+                <SupplyLens importerName={cur.importer_name} rows={countryRows} refs={refs} basis={basis} state={lens} setState={setLens}
+                  onCsv={(cols, out, notes) => download(`supply_lens_${lens.lens}_${sel}.csv`, cols, out, [...credits, ...(refs ? [REF_INFO[refs.kind].credit] : []), ...notes])} />
               )}
               {!(lab && lensOpen) && !mineral && cur && (
                 <>

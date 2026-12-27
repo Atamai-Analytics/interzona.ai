@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { expectedLoss, lensRows, lensStatements, readLens, writeLens, startState, type LensState } from "../src/lib/supplylens.ts";
+import { refText, type Refs, expectedLoss, lensRows, lensStatements, readLens, writeLens, startState, type LensState } from "../src/lib/supplylens.ts";
 
 const f = JSON.parse(readFileSync(new URL("./fixtures/exposure.json", import.meta.url), "utf8"));
 const usa = f.rows.filter((r: { importer: string }) => r.importer === "USA");
@@ -51,4 +51,13 @@ test("page address round trip, and bad values are ignored", () => {
   assert.equal(readLens(new URLSearchParams("v=nonsense")), null);
   assert.deepEqual(readLens(new URLSearchParams("v=loss&a=9:0:1&o=x:1:1:1,5:-1:0:1,6::0:1")), st({ lens: "loss" }));
   writeLens(p, null); assert.equal(p.toString(), "c=USA&b=2025");
+});
+
+test("sourced figures: single value, range for several elements, missing stays missing", () => {
+  const us: Refs = { kind: "us_vulnerability", values: [{ mineral: "palladium", name: "Palladium", value: 0.809109 }, { mineral: "rare_earths", name: "Neodymium", value: 0.496 }, { mineral: "rare_earths", name: "Samarium", value: 0.054 }] };
+  assert.equal(refText(us, "palladium")!.text, "0.81");
+  assert.deepEqual(refText(us, "rare_earths"), { text: "0.05–0.50", detail: "Neodymium 0.50, Samarium 0.05" });
+  assert.equal(refText(us, "tin"), null); assert.equal(refText(null, "tin"), null);
+  const eu: Refs = { kind: "eu_recycling", values: [{ mineral: "bismuth", name: "Bismuth", value: 0 }, { mineral: "rare_earths", name: "Dysprosium", value: 0 }, { mineral: "rare_earths", name: "Neodymium", value: 1 }] };
+  assert.equal(refText(eu, "bismuth")!.text, "0%"); assert.equal(refText(eu, "rare_earths")!.text, "0–1%");
 });

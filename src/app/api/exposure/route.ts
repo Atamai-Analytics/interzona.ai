@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadSummary, loadAllRows, loadImporterRows, loadMineralRows, resolveMineral, EXPOSURE_CREDITS } from "@/lib/exposure-data";
+import { loadSummary, loadAllRows, loadImporterRows, loadMineralRows, loadRefs, resolveMineral, EXPOSURE_CREDITS } from "@/lib/exposure-data";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,8 @@ export async function GET(req: Request) {
     const m = resolveMineral(u.searchParams.get("m") ?? "");
     const summary = await loadSummary();
     const rows = u.searchParams.get("view") === "matrix" ? await loadAllRows() : c ? await loadImporterRows(c) : m ? await loadMineralRows(m) : [];
-    return NextResponse.json({ summary, rows, credits: EXPOSURE_CREDITS }, { headers: { "Cache-Control": "no-store" } });
+    const refs = c && u.searchParams.get("view") !== "matrix" ? await loadRefs(c) : null;
+    return NextResponse.json({ summary, rows, refs, credits: EXPOSURE_CREDITS }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[exposure] failed:", String(e).slice(0, 200));
     return NextResponse.json({ error: "The exposure data could not be loaded." }, { status: 503 });

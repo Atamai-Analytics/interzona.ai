@@ -487,7 +487,7 @@ export default function Home() {
   const [snapCompanies, setSnapCompanies] = useState<{ name: string; ticker: string | null; years: number }[]>([]);
   const [snapPick, setSnapPick] = useState("");
   // Who is signed in: the owner, or a guest on a personal invitation (with today's remaining questions).
-  type Who = { role: "owner" | "guest"; name?: string; left?: number; limit?: number; expires?: number; ended?: string;
+  type Who = { role: "owner" | "guest"; name?: string; left?: number; limit?: number; expires?: number; ended?: string; lenses?: boolean;
     introducedBy?: { name: string; logo: string; width: number; height: number } };
   const [who, setWho] = useState<Who | null>(null);
   const refreshWho = () =>
@@ -933,11 +933,11 @@ export default function Home() {
             Geostatistics
           </Link>
         )}
-        {(who?.role === "owner" || (DECISION_LAB_FOR_GUESTS && who?.role === "guest" && !who.ended)) && (
+        {(who?.role === "owner" || ((DECISION_LAB_FOR_GUESTS || who?.lenses) && who?.role === "guest" && !who.ended)) && (
           <Link
             href="/tools/lab"
             className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-lime-600 bg-lime-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-lime-100 hover:bg-lime-800/50"
-            title="Decision Lab: supply lens, project lens, explore or wait, and strategy games, for testing a decision against your own assumptions"
+            title={`Decision Lab: ${who.lenses ? "supply lens and project lens" : "supply lens, project lens, explore or wait, and strategy games"}, for testing a decision against your own assumptions`}
           >
             <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M6 1.8h4M6.8 1.8v4.4L2.8 13a1 1 0 0 0 .9 1.4h8.6a1 1 0 0 0 .9-1.4l-4-6.8V1.8M4.6 10.5h6.8" /></svg>
             Decision Lab

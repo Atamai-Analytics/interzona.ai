@@ -23,7 +23,8 @@ function Amount({ m }: { m: Money | null }) {
   return <><span>{money(m.usd)}</span>{m.fx && <span className="block text-[11px] text-gray-400" title={`Converted at ${m.fx.rate.toFixed(3)} per US$ (average for ${month(`${m.fx.month}-01`)})`}>{money(m.orig, SIGN[m.cur])}</span>}</>;
 }
 
-export function ProjectLensApp() {
+/** fullLab: the visitor may also use the other Decision Lab tools (the owner). */
+export function ProjectLensApp({ fullLab = false }: { fullLab?: boolean }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [st, setSt] = useState<LensState>(startState);
@@ -74,10 +75,10 @@ export function ProjectLensApp() {
         <Link href="/tools/risk" className="text-sm text-gray-400 hover:text-gray-200">← Supply risk</Link>
         <h1 className="text-lg font-semibold">Project lens</h1>
         <p className="text-xs text-gray-400">Mining projects ranked by their study&apos;s own value, and again once the odds and early costs are counted.</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link><Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs">{fullLab && <><Link href="/tools/explore" className="text-lime-300 hover:underline">Explore or wait</Link><Link href="/tools/games" className="text-lime-300 hover:underline">Strategy games</Link></>}<Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-7xl space-y-3 p-4">
-        {!DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests do not see it.</p>}
+        {fullLab && !DECISION_LAB_FOR_GUESTS && <p className="text-xs text-gray-500">This page is a preview: guests see it only if you switch it on for their invitation.</p>}
         <HowItWorks tool="projects" />
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}

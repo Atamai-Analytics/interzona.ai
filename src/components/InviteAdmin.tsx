@@ -11,6 +11,7 @@ type Row = {
   dailyLimit: number;
   status: "active" | "expired" | "revoked";
   createdBy?: string;
+  lenses?: boolean;
   stats: { questions: number; units: number; lastSeen: number | null; up: number; down: number };
 };
 type Limits = { maxDays: number; maxDaily: number; maxActive: number };
@@ -81,6 +82,15 @@ export function InviteAdmin() {
   async function setRevoked(id: string, revoke: boolean) {
     try {
       await api({ action: revoke ? "revoke" : "restore", id });
+      await load();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function setLenses(id: string, on: boolean) {
+    try {
+      await api({ action: "lenses", id, on });
       await load();
     } catch (err) {
       setError((err as Error).message);
@@ -181,6 +191,11 @@ export function InviteAdmin() {
                   {!inviter && (
                     <button className="rounded-md border border-gray-700 px-2 py-1 text-xs" onClick={() => showLog(r.id)}>
                       {openLog?.id === r.id ? "Hide questions" : "Recent questions"}
+                    </button>
+                  )}
+                  {!inviter && r.status === "active" && (
+                    <button aria-pressed={!!r.lenses} title="The supply lens and project lens of the Decision Lab, for this person only" className={`rounded-md border px-2 py-1 text-xs ${r.lenses ? "border-lime-600 text-lime-200" : "border-gray-700"}`} onClick={() => setLenses(r.id, !r.lenses)}>
+                      {r.lenses ? "Lenses on: hide them" : "Show supply and project lenses"}
                     </button>
                   )}
                   {r.status === "revoked" ? (

@@ -32,5 +32,5 @@ export async function GET(req: NextRequest) {
   const status = inviteStatus(invite);
   if (status !== "active") return NextResponse.json({ role: "guest", name: invite.name, ended: status, introducedBy });
   const used = await inviteQuestionsToday(invite.id).catch(() => 0);
-  return NextResponse.json({ role: "guest", name: invite.name, limit: invite.dailyLimit, left: Math.max(0, invite.dailyLimit - used), expires: invite.expires, introducedBy });
+  return NextResponse.json({ role: "guest", name: invite.name, limit: invite.dailyLimit, left: Math.max(0, invite.dailyLimit - used), expires: invite.expires, introducedBy, ...(invite.lenses ? { lenses: true } : {}) });
 }

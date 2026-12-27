@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, inviterLimits, sameOrigin } from "@/lib/auth";
-import { createInvite, getInvite, inviteLog, listInvites, revokeInvite } from "@/lib/invites";
+import { createInvite, getInvite, inviteLog, listInvites, revokeInvite, setInviteLenses } from "@/lib/invites";
 import { redisConfigured } from "@/lib/redis";
 import { listRequests } from "@/lib/requests";
 
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   }
   const all = await listInvites();
   if (w.role === "owner") return NextResponse.json({ role: "owner", invites: all }, { headers: { "Cache-Control": "no-store" } });
-  const own = all.filter((i) => i.createdBy === w.name).map((i) => ({ ...i, stats: { ...i.stats, units: 0 } }));
+  const own = all.filter((i) => i.createdBy === w.name).map((i) => ({ ...i, lenses: undefined, stats: { ...i.stats, units: 0 } }));
   const limits = inviterLimits();
   return NextResponse.json(
     {
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (!w) return deny();
   if (!sameOrigin(req)) return NextResponse.json({ error: "That request was not allowed." }, { status: 403 });
   if (productionWithoutRedis()) return NextResponse.json({ error: "No database is connected, so invitations cannot be stored." }, { status: 503 });
-  const b = (await req.json().catch(() => null)) as { action?: string; id?: string; name?: string; note?: string; days?: number; dailyLimit?: number } | null;
+  const b = (await req.json().catch(() => null)) as { action?: string; id?: string; name?: string; note?: string; days?: number; dailyLimit?: number; on?: boolean } | null;
   if (!b) return NextResponse.json({ error: "Bad request." }, { status: 400 });
   const limits = inviterLimits();
   const activeCount = async () => (await listInvites()).filter((i) => w.role === "inviter" && i.createdBy === w.name && i.status === "active").length;
@@ -77,6 +77,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `You already have ${limits.maxActive} active invitations, the most allowed.` }, { status: 400 });
       const ok = await revokeInvite(b.id, b.action === "revoke");
       return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "No such invitation." }, { status: 404 });
+    }
+    if (b.action === "lenses" && typeof b.id === "string" && typeof b.on === "boolean") {
+      if (w.role !== "owner") return deny();
+      return (await setInviteLenses(b.id, b.on)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "No such invitation." }, { status: 404 });
     }
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {

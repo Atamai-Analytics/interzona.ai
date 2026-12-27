@@ -72,6 +72,32 @@ export function lensStatements(importerName: string, rows: ExpRow[], st: LensSta
   return out;
 }
 
+// ---- sourced figures shown beside the assumptions (never fed into them) ----------------------------------------------------------------------
+// US: USGS economic vulnerability (EV, 0-1, data year 2018). EU: end-of-life recycling input rate (%, 2023 CRM assessment, 2016-2020 data).
+// Both exist per mineral, not per stage; rare earths are several elements, so they show as a range.
+export type RefKind = "us_vulnerability" | "eu_recycling";
+export type RefValue = { mineral: string; name: string; value: number };
+export type Refs = { kind: RefKind; values: RefValue[] };
+export const REF_INFO: Record<RefKind, { head: string; csv: string; title: string; note: string; credit: string }> = {
+  us_vulnerability: {
+    head: "US vuln.", csv: "USGS economic vulnerability (0-1, 2018)", title: "USGS economic vulnerability of US manufacturing to a loss of the mineral, 0-1 (data year 2018)",
+    note: "US vuln.: USGS economic vulnerability, 0 to 1, data year 2018. It says how hard a loss of the mineral would hit US manufacturers, so a high value is a reason to set a higher value lost per dollar. It is one figure per mineral, not per stage, and it is not a multiplier.",
+    credit: "Nassar, N.T., and Fortier, S.M., 2025, Data for assessment of mineral commodity supply risk 2018: U.S. Geological Survey data release, doi:10.5066/P17VZTQR (public domain)",
+  },
+  eu_recycling: {
+    head: "EU recycl.", csv: "EU end-of-life recycling input rate (%, 2016-2020 data)", title: "Share of EU demand met from recycled end-of-life products (2023 EU assessment, 2016-2020 data)",
+    note: "EU recycl.: the share of EU demand already met from recycled products (2023 EU assessment, 2016-2020 data). It is supply that exists today, not spare capacity, so it does not show how much of a cut could be replaced. It is one figure per mineral, not per stage.",
+    credit: "European Commission, Raw Materials Information System (2023 CRM assessment indicators)",
+  },
+};
+/** Text for one mineral, or null when the source has no figure (never shown as zero). */
+export function refText(refs: Refs | null, mineral: string): { text: string; detail: string } | null {
+  const v = (refs?.values ?? []).filter((x) => x.mineral === mineral);
+  if (!refs || !v.length) return null;
+  const f = (x: number) => (refs.kind === "us_vulnerability" ? x.toFixed(2) : `${Math.round(x)}%`), lo = f(Math.min(...v.map((x) => x.value))), hi = f(Math.max(...v.map((x) => x.value)));
+  return { text: lo === hi ? lo : `${lo.replace("%", "")}–${hi}`, detail: v.map((x) => `${x.name} ${f(x.value)}`).join(", ") };
+}
+
 export const LENS_LIMITS = [
   "A dollar ranking understates minerals with a small import bill and a large industry behind them, such as rare earths. The exposure score does the opposite: it ignores size.",
   "Controlled dollars count imports from suppliers that restrict the product in some way, including licensing. They are not imports that were stopped.",

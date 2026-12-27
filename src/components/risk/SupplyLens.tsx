@@ -1,7 +1,7 @@
 "use client";
 
 import { usd, scoreOf, type Basis, type ExpRow } from "@/lib/exposure";
-import { LENSES, LENS_LIMITS, START, assumeOf, controlledUsd, banUsd, lensRows, lensStatements, lensText, type Assume, type LensState } from "@/lib/supplylens";
+import { LENSES, LENS_LIMITS, START, assumeOf, controlledUsd, banUsd, lensRows, lensStatements, lensText, refText, REF_INFO, type Assume, type LensState, type Refs } from "@/lib/supplylens";
 import { HowItWorks } from "@/components/risk/HowItWorks";
 import { Num } from "@/components/risk/Num";
 
@@ -9,8 +9,8 @@ import { Num } from "@/components/risk/Num";
 
 const BAR = "#338ced";
 
-export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }: {
-  importerName: string; rows: ExpRow[]; basis: Basis; state: LensState; setState: (s: LensState) => void;
+export function SupplyLens({ importerName, rows, refs, basis, state, setState, onCsv }: {
+  importerName: string; rows: ExpRow[]; refs: Refs | null; basis: Basis; state: LensState; setState: (s: LensState) => void;
   onCsv: (cols: string[], rows: (string | number | null)[][], notes: string[]) => void;
 }) {
   const lens = LENSES.find((l) => l.key === state.lens)!;
@@ -19,11 +19,12 @@ export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }
   const loss = state.lens === "loss";
   const setOne = (id: number, a: Assume) => setState({ ...state, per: { ...state.per, [id]: a } });
   const dropOne = (id: number) => setState({ ...state, per: Object.fromEntries(Object.entries(state.per).filter(([k]) => +k !== id)) });
+  const info = refs ? REF_INFO[refs.kind] : null;
   const unit = state.lens === "score" ? "score 0-100" : "US$m a year";
 
   const csv = () => onCsv(
-    ["Mineral", "Stage", `${lens.label} (${unit})`, "Rank under this lens", "Rank on exposure score", "Exposure score", "Imports (US$m/yr, 2022-24)", "Controlled dollars 2024 (US$m)", "Controlled dollars with 2025 measures (US$m)", "Ban or quota dollars (US$m)", ...(loss ? ["Assumed chance of a cut (%)", "Assumed share replaceable (%)", "Assumed value lost per dollar"] : [])],
-    list.map(({ row: r, value, rank, scoreRank }) => { const a = assumeOf(state, r); return [r.mineral_label, r.stage, +value.toFixed(3), rank, scoreRank, scoreOf(r, basis), r.imports_usd_m, +controlledUsd(r, "2024").toFixed(3), +controlledUsd(r, "2025").toFixed(3), +banUsd(r).toFixed(3), ...(loss ? [a.q * 100, a.s * 100, a.m] : [])]; }),
+    ["Mineral", "Stage", `${lens.label} (${unit})`, "Rank under this lens", "Rank on exposure score", "Exposure score", "Imports (US$m/yr, 2022-24)", "Controlled dollars 2024 (US$m)", "Controlled dollars with 2025 measures (US$m)", "Ban or quota dollars (US$m)", ...(info ? [info.csv] : []), ...(loss ? ["Assumed chance of a cut (%)", "Assumed share replaceable (%)", "Assumed value lost per dollar"] : [])],
+    list.map(({ row: r, value, rank, scoreRank }) => { const a = assumeOf(state, r); return [r.mineral_label, r.stage, +value.toFixed(3), rank, scoreRank, scoreOf(r, basis), r.imports_usd_m, +controlledUsd(r, "2024").toFixed(3), +controlledUsd(r, "2025").toFixed(3), +banUsd(r).toFixed(3), ...(info ? [refText(refs, r.mineral)?.detail ?? null] : []), ...(loss ? [a.q * 100, a.s * 100, a.m] : [])]; }),
     [`Restrictions counted: ${basis === "2025" ? "OECD inventory 2024 plus listed 2025 measures" : "OECD inventory 2024"}`, ...(loss ? ["Expected loss uses assumptions entered by the user, not sourced values"] : [])]);
 
   return (
@@ -58,10 +59,11 @@ export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }
             {loss && <><th className="pl-3 text-right font-medium" title="Chance the controlled supply is cut">Cut %</th><th className="text-right font-medium" title="Share replaceable in time">Repl. %</th><th className="text-right font-medium" title="Value lost per dollar of missing input">Per $</th><th /></>}
             <th className={`pl-3 font-medium ${loss ? "text-right" : "w-[34%] text-left"}`}>{lens.label}{state.lens === "score" ? "" : "/yr"}</th>
             {state.lens !== "score" && <>{!loss && <th className="text-right font-medium">Score</th>}<th className="text-right font-medium">Score rank</th><th className="pl-2 text-right font-medium" title="Places higher (+) or lower (-) than on the exposure score">Change</th></>}
+            {info && <th className="pl-3 text-right font-medium" title={info.title}>{info.head}</th>}
             <th className="pl-3 text-right font-medium">Imports/yr</th>
           </tr></thead>
           <tbody>{list.map(({ row: r, value, other, rank, tied, scoreRank, change }) => {
-            const a = assumeOf(state, r), own = !!state.per[r.stage_id];
+            const a = assumeOf(state, r), own = !!state.per[r.stage_id], ref = refText(refs, r.mineral);
             return (
               <tr key={r.stage_id} className={`border-t border-gray-800 ${rank === null ? "text-gray-500" : ""}`} title={[r.controlled_suppliers ? `Restricted suppliers 2024: ${r.controlled_suppliers}` : "", r.measures_2025 ? `2025: ${r.measures_2025}` : ""].filter(Boolean).join("\n")}>
                 <td className="py-1 pr-3 text-right tabular-nums">{rank === null ? "–" : `${tied ? "=" : ""}${rank}`}</td>
@@ -75,12 +77,14 @@ export function SupplyLens({ importerName, rows, basis, state, setState, onCsv }
                   <span className="w-[5.5rem] whitespace-nowrap text-right tabular-nums">{lensText(value, state.lens)}</span></div></td>
                 {state.lens !== "score" && <>{!loss && <td className="text-right tabular-nums">{scoreOf(r, basis)}</td>}<td className="text-right tabular-nums">{scoreRank}</td>
                   <td className={`pl-2 text-right tabular-nums ${change && change > 0 ? "text-sky-300" : ""}`}>{change === null ? "–" : change > 0 ? `+${change}` : change}</td></>}
+                {info && <td className="whitespace-nowrap pl-3 text-right tabular-nums text-gray-300" title={ref?.detail ?? "No figure in the source"}>{ref?.text ?? "–"}</td>}
                 <td className="pl-3 text-right tabular-nums text-gray-300">{usd(r.imports_usd_m)}</td>
               </tr>
             );
           })}</tbody>
         </table>
         <p className="mt-2 text-xs text-gray-500">&quot;–&quot;: nothing counted under this lens. &quot;=&quot;: tied. Hover a row for the restricted suppliers and 2025 measures.</p>
+        {info && <p className="mt-1 text-xs text-gray-400">{info.note} Source: {info.credit}.</p>}
       </div>
       <ul className="list-disc space-y-1 rounded border border-gray-800 bg-gray-900/50 p-3 pl-8 text-xs text-gray-300">{LENS_LIMITS.map((l) => <li key={l}>{l}</li>)}</ul>
     </>

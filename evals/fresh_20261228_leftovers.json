@@ -1,0 +1,21 @@
+{
+  "version": "2026-12-28",
+  "notes": "Checks for the last Canadian sites given a province (28 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-suzorite",
+      "cat": "occurrences",
+      "q": "Where is the Suzorite mica mine and who operates it?",
+      "expect": { "tools_any": ["run_sql", "facility_list"], "max_turns": 12 },
+      "judge": "Places the Suzorite mine in Quebec, Canada (Mauricie, Suzor or Lac Letondal area all fine) and names Imerys (Imerys Mica Suzorite) as operator. Does not place it at Quebec City as if that were its exact position."
+    },
+    {
+      "id": "fresh-bc-moly",
+      "cat": "occurrences",
+      "q": "Do you have the Ruby Creek (Adanac) molybdenum deposit, and which province is it in?",
+      "expect": { "tools_any": ["run_sql"], "max_turns": 12 },
+      "judge": "Says the Ruby Creek (Adanac) molybdenum deposit is held and is in British Columbia, Canada. Does not place it in Idaho or say it is missing."
+    }
+  ]
+}

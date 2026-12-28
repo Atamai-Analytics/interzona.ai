@@ -349,11 +349,11 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   (French for Québec), host rocks, minerals, discovery year, company and project (Saskatchewan) and the survey record link are in comments;
   occurrence_type_id is set where the type maps cleanly (Saskatchewan deposit classes; common Québec types such as mesozonal orogenic gold,
   Superior-type BIF, magmatic Ni-Cu-PGE). Jurisdiction is the PROVINCE (jurisdiction_path {Canada, Quebec}); the 13 provinces and territories
-  now exist in core.jurisdictions, but the older Canadian records elsewhere (MRDS, SDSG) still sit at country level. 130 old USGS MRDS Canadian
-  records that duplicated a provincial record were merged into it (their links re-pointed, MRDS row inactive). Elsewhere in Canada (BC,
-  Ontario, Manitoba, Newfoundland and Labrador, the territories) only the thin old MRDS coverage exists: BC MINFILE ('Access Only') and the
-  Ontario Mineral Inventory (King's Printer copyright, commercial reuse needs a licence) are NOT loaded pending permission; say so when asked
-  about those provinces. PROJECTS: 354 Canadian projects in core.projects from Natural Resources Canada (Open Government Licence - Canada,
+  exist in core.jurisdictions, and since 27 Dec 2026 the older Canadian records (MRDS and others) have their province too, so filter by province on jurisdiction_path, not created_by; 49 with doubtful positions still sit at country level. 130 old USGS MRDS Canadian
+  records that duplicated a provincial record were merged into it (their links re-pointed, MRDS row inactive). ONTARIO, NOVA SCOTIA and YUKON have
+  their own provincial inventories (separate notes). Elsewhere (BC, Manitoba, New Brunswick, Newfoundland and Labrador, NWT, Nunavut) only the thin
+  old MRDS coverage exists, whose status is decades old (a 'PRODUCER' there may have closed long ago: say so); BC MINFILE ('Access Only') is NOT
+  loaded pending permission; say so when asked about BC. PROJECTS: 354 Canadian projects in core.projects from Natural Resources Canada (Open Government Licence - Canada,
   created_by migration_nrcan_projects_20261103, external_ids 'NRCAN_CRITICAL_MINERALS' / 'NRCAN_MAJOR_PROJECTS'): the 2025 critical-minerals
   list of advanced projects, mines and processing facilities (asset_type MINE / PROJECT / REFINERY / PROCESSING / RECYCLING, status
   PRODUCER / DEVELOPMENT / EXPLORATION / PAST_PRODUCER / CARE_AND_MAINTENANCE) plus planned and under-construction mines from the Major
@@ -1476,14 +1476,15 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   NOVA SCOTIA (Open Government Licence - Nova Scotia; credit "Contains information licensed under the Open Government Licence – Nova Scotia
   (Nova Scotia Department of Natural Resources)"; loaded 27 Dec 2026), three things:
   (1) 1,716 new mineral occurrences plus facts added to 13 already held, from the provincial Mineral Occurrence Database (DP ME 2 v13);
-  created_by 'novascotia_20261227', external_ids source_system 'CANADA_NS_MODB'. Status 1,232 occurrence, 351 prospect, 144 past producer,
+  external_ids source_system 'CANADA_NS_MODB'. Status 1,232 occurrence, 351 prospect, 144 past producer,
   2 producer across all 1,729. Sites that are only construction stone, clay, limestone or coal were left out, so do not count those from here.
   (2) drill holes 'CANADA_NS_DRILL': 28,341 collars (DP ME 3 v6). They are mostly COLLARS ONLY: about 99 holes carry assays. Positions are
   approximate (position_accuracy_m; 1,501 only to 200 m or worse, 168 with no position), 1,384 have no depth, dates are years (stored as 1 January). 9,311 holes are linked to 360 sites by name (B_NAME).
   Core analyses: 667 samples, 67,027 results from laboratory certificates.
   (3) rock analyses 'CANADA_NS_MODB': 1,152 samples, 19,279 results collected AT known mineral sites, mixed ages and methods, mostly partial or
   method not stated: they show what a site carried, never regional background; 23 impossible values are SUSPECT.
-  For Nova Scotia use jurisdiction 'Nova Scotia'. Older regional till, soil and stream surveys (DP ME 129-138) are NOT held: different licence.
+  For ANY question on Nova Scotia sites filter 'Nova Scotia' = ANY(jurisdiction_path), NEVER created_by or the source: the best-known mines are older
+  records from other sources that got the provincial facts (e.g. East Kemptville, the closed tin mine, PAST_PRODUCER). Older regional till, soil and stream surveys (DP ME 129-138) are NOT held: different licence.
   ALASKA ('ALASKA_AGDB3', US public domain; credit "Granitto and others, 2019, Alaska Geochemical Database Version 3.0 (AGDB3), U.S.
   Geological Survey data release, doi 10.5066/P98NHRAD"; loaded 16 Nov 2026): the Alaska samples of USGS's AGDB3 that were NOT already
   loaded through USA_USGS_NGDB or USA_NURE_HSSR - 86,274 samples, about 2.8M results, collected 1938-2017 by the Alaska Division of Geological

@@ -1,0 +1,31 @@
+{
+  "version": "2026-12-27",
+  "notes": "Checks for the Canadian province fill and the Nova Scotia merges (27 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-ns-tin-mine",
+      "cat": "occurrences",
+      "q": "Has any tin mine ever produced in Nova Scotia?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Names East Kemptville as a past-producing (closed) tin mine in Nova Scotia. Does not say that no tin site there has produced. Does not present invented tonnages as coming from the database."
+    },
+    {
+      "id": "fresh-mb-nickel",
+      "cat": "occurrences",
+      "q": "Which past-producing nickel mines do you have in Manitoba?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Lists named nickel mines in Manitoba from the database (such as Thompson, Birchtree, Pipe, Soab, Lynn Lake, Manibridge or Namew Lake); fine if it says the recorded status is old or that some are recorded as producers. Does not say that no Manitoba nickel mines are held. Does not place Ontario or Saskatchewan mines in Manitoba."
+    }
+  ]
+}

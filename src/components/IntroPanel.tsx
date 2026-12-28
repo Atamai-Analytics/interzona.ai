@@ -105,7 +105,7 @@ export function IntroPanel() {
             { href: "/tools/geostatistics", title: "Geostatistics", text: "Krige or IDW-grid one soil, till or lake-sediment survey, or map the chance of exceeding a threshold with indicator kriging. GeoTIFF download." },
             { href: "/tools/risk", title: "Supply risk", text: "Rank minerals by concentration and export controls, see an importer's exposure, run what-if scenarios, simulate rare-earth flows day by day, see where planned supply falls short of demand, and score each country's import exposure." },
             { href: "/tools/graph", title: "Knowledge graph", text: "Who owns what, where it is, what it produces, who restricts exports and who supplies whom - search any company, country or mineral, or trace how two are connected." },
-            { href: "/tools/coverage", title: "World coverage", text: "A world map of what the database holds by country: samples, analyses, occurrences, deposits, drill holes and documents." },
+            { href: "/tools/coverage", title: "World coverage", text: "A world map of what the database holds by country: samples, analyses, occurrences, deposits, drill holes, documents and critical-mineral companies." },
           ].map((t) => (
             <Link key={t.href} href={t.href} className="group block rounded-md border border-emerald-800/60 p-3 hover:border-emerald-500 hover:bg-emerald-900/40">
               <p className="text-sm font-semibold text-gray-100">{t.title} <span className="inline-block text-emerald-400 transition-transform group-hover:translate-x-0.5">→</span></p>

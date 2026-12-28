@@ -492,6 +492,11 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   crust fields are not here as points (use core.isa_exploration_contracts and document 442 for those). Left out: 1,169 Finnish Baltic
   underwater-video concretion sightings (not assessed), 32 Caribbean/Central American records already held as USGS MRDS sites, and the
   aggregate, evaporite, sapropel and gas-hydrate layers. Filter offshore points with created_by = 'migration_emodnet_marine_20261107'.
+- CRITICAL-MINERAL COMPANIES BY COUNTRY (28 Dec 2026): core.country_companies (adm0_a3 = ISO3 country code, company_name, company_id, is_mining, is_exploration, minerals text[],
+  sources) - for 'which / how many critical-mineral mining or exploration companies work in X'. Mining = named owner or operator of a critical-mineral mine not recorded as closed;
+  exploration = company with a critical-mineral mine or project at exploration or development stage. Gold-only, iron, coal and plant-only companies are left out; so say it is not every
+  mining company. Mine owners are well covered; EXPLORERS ARE INCOMPLETE (mostly Canada, Australia, USA): say so, never call a count complete. Parents and subsidiaries can both appear, and
+  owner data years run 2014-2026. Count a company once across countries with company_key. Map: /tools/coverage, Companies.
 - US MINES, SMELTERS, REFINERIES AND RECYCLING FACILITIES (USGS 2026 data release, CC0, source 'USGS_US_FACILITIES' in core.external_ids,
   id like USA0001; created_by migration_usgs_facilities_20261015): all 849 facilities in the source loaded (168 attached to occurrences that
   already existed, mostly MRDS, and 681 new occurrences with is_deposit = false). The last 9 were placed on 10 Nov 2026 from site research

@@ -62,6 +62,7 @@ export const DATASET_NAMES: Record<string, string> = {
   CANADA_AB_AGS_ROCK: "Alberta (Alberta Geological Survey laboratory analyses, mostly core from oil and gas wells)",
   CANADA_NS_DRILL: "Nova Scotia (government drill core analyses, laboratory certificates)",
   CANADA_NS_MODB: "Nova Scotia (rock analyses at known mineral sites, mixed ages and methods; not regional background)",
+  GLOBAL_DEPOSIT_GEOCHEM_GA: "Critical Minerals in Ores (Geoscience Australia, deposit samples)",
   AUSTRALIA_WA_WACHEM: "Western Australia (GSWA WACHEM: rock, regolith and drill samples; lab method and date not given)",
   CANADA_QC_SIGEOM: "Québec, Canada (SIGÉOM rock)",
   CANADA_QC_SIGEOM_SED: "Québec, Canada (SIGÉOM sediment, soil, till)",

@@ -1,3 +1,4 @@
+import { isoDay } from "@/lib/iso-day";
 import { runReadOnlyQuery } from "@/lib/db";
 import type { Dataset, Evidence, MapData, MapPoint } from "@/lib/types";
 import { WGI_ENABLED } from "@/lib/flags";
@@ -331,7 +332,7 @@ export async function supplyDisruption(input: Record<string, unknown>): Promise<
     });
     sites.sort((a, b) => Number(b.deaths_100km_3y) - Number(a.deaths_100km_3y) || Number(b.events_100km_3y) - Number(a.events_100km_3y));
     if (sites.length) {
-      const asOf = String(sites[0].as_of ?? "").slice(0, 10);
+      const asOf = isoDay(sites[0].as_of);
       const hit = sites.filter((s) => Number(s.events_100km_3y) > 0);
       const nOcc = sites.filter((s) => s.kind === "occurrence").length;
       const pl = (k: unknown, w: string) => `${Number(k)} ${w}${Number(k) === 1 ? "" : "s"}`;

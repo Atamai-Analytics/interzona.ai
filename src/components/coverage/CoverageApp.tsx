@@ -108,9 +108,9 @@ export function CoverageApp() {
       const r = byA3.get(a3);
       if (!r) return `<b>${esc(name)}</b><br/>Nothing in the database yet`;
       const lines = METRICS.map((x) => `${x.key === metric ? "<b>" : ""}${x.label}: ${fmt(r[x.key])}${x.key === metric ? "</b>" : ""}`);
-      const src = topSources(r.sample_sources, 3);
+      const all = topSources(r.sample_sources, 50), src = all.slice(0, 5), more = all.length - src.length;
       // Leaflet tooltips do not wrap by default; a fixed width keeps long source lists readable.
-      return `<div style="white-space:normal;width:230px;line-height:1.35"><b>${esc(r.name)}</b><br/>${lines.join("<br/>")}${src.length ? `<br/><span style="color:#6b7280;font-size:11px">Main sample sources: ${esc(src.map((x) => x.name).join("; "))}</span>` : ""}</div>`;
+      return `<div style="white-space:normal;width:230px;line-height:1.35"><b>${esc(r.name)}</b><br/>${lines.join("<br/>")}${src.length ? `<br/><span style="color:#6b7280;font-size:11px">Main sample sources: ${esc(src.map((x) => x.name).join("; "))}${more > 0 ? ` and ${more} more (click)` : ""}</span>` : ""}</div>`;
     };
     const layer = L.geoJSON(geo, {
       style: (f) => {

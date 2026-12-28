@@ -1,3 +1,4 @@
+import { isoDay } from "@/lib/iso-day";
 import { runReadOnlyQuery } from "@/lib/db";
 import type { Dataset, Evidence } from "@/lib/types";
 import { WGI_ENABLED } from "@/lib/flags";
@@ -61,7 +62,7 @@ async function conflictExposure(mineral?: string): Promise<Q[]> {
   return q(`SELECT * FROM markets.mineral_conflict_exposure${mineral ? ` WHERE mineral = '${esc(mineral)}'` : ""} ORDER BY mineral`, 100).catch(() => [] as Q[]);
 }
 async function exposureSentence(x: Q): Promise<{ statement: string; sites: Q[] }> {
-  const label = String(x.label).toLowerCase(), asOf = String(x.conflict_as_of ?? "").slice(0, 10);
+  const label = String(x.label).toLowerCase(), asOf = isoDay(x.conflict_as_of);
   if (!x.measurable) return { statement: `Mine supply near recorded violence cannot be measured for ${label}: ${x.not_measurable_reason} (UCDP events against listed mine sites), so no share is given.`, sites: [] };
   const sites = await q(`SELECT name, country, source, listed_t, share_of_listed_pct, location_precision, events_50km_3y, deaths_50km_3y, events_100km_3y, deaths_100km_3y
     FROM markets.mineral_conflict_exposure_sites WHERE mineral = '${esc(String(x.mineral))}' AND NOT vague AND deaths_50km_3y >= 10 ORDER BY share_of_listed_pct DESC, deaths_50km_3y DESC LIMIT 15`, 15).catch(() => [] as Q[]);
@@ -252,7 +253,7 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
         if (!ok.length) return [];
         evidence.push({ kind: "data", label: CREDITS.ucdp, detail: "share of listed mine supply within 50 km of organised violence, 3 years" });
         const no = cx.filter((x) => !x.measurable).map((x) => String(x.label));
-        return [`Mine supply near serious recorded violence, ranked by the share of LISTED mine-site supply at sites with 10 or more deaths within 50 km (UCDP, 3 years to ${String(ok[0].conflict_as_of).slice(0, 10)}; lead with this ranking - shares near 'any event' count single minor incidents): ${ok.slice(0, 8).map((x) => `${x.label} ${x.deaths10_pct}%`).join(", ")}; ${ok.filter((x) => Number(x.deaths10_pct) === 0).map((x) => x.label).join(", ")} 0%.${no.length ? ` Not measurable (too little of world output tied to placed sites): ${no.join(", ")}.` : ""} Recorded past violence, not a forecast; ask about one mineral for the sites and the three thresholds.`];
+        return [`Mine supply near serious recorded violence, ranked by the share of LISTED mine-site supply at sites with 10 or more deaths within 50 km (UCDP, 3 years to ${isoDay(ok[0].conflict_as_of)}; lead with this ranking - shares near 'any event' count single minor incidents): ${ok.slice(0, 8).map((x) => `${x.label} ${x.deaths10_pct}%`).join(", ")}; ${ok.filter((x) => Number(x.deaths10_pct) === 0).map((x) => x.label).join(", ")} 0%.${no.length ? ` Not measurable (too little of world output tied to placed sites): ${no.join(", ")}.` : ""} Recorded past violence, not a forecast; ask about one mineral for the sites and the three thresholds.`];
       })()),
       `Least exposed by this measure: ${scored.slice(-4).map((x) => `${x.r.label} ${STAGE_LABEL[x.r.usgs_stage] ?? x.r.usgs_stage} (${x.s.controlled_share_pct ?? 0}% under controls, HHI ${x.s.hhi})`).join("; ")}.`,
     ];
@@ -370,8 +371,8 @@ export async function supplyRisk(input: Record<string, unknown>): Promise<Out> {
   if (cx) {
     conflict = await exposureSentence(cx);
     statements.push(conflict.statement);
-    evidence.push({ kind: "data", label: CREDITS.ucdp, detail: `${mm.label}: listed mine supply within 50 km of organised violence, 3 years to ${String(cx.conflict_as_of).slice(0, 10)}` });
-    if (conflict.sites.length) datasets.push({ id: `risk-conflict-${mm.mineral}`, title: `${mm.label} mine sites with 10 or more deaths from organised violence within 50 km (UCDP, 3 years to ${String(cx.conflict_as_of).slice(0, 10)})`, columns: ["Site", "Country", "Supply figure", "Listed supply (t)", "Share of listed supply (%)", "Events 50 km", "Deaths 50 km", "Events 100 km", "Deaths 100 km", "Position"], rows: conflict.sites.map((t) => [String(t.name), String(t.country), String(t.source), Number(t.listed_t), Number(t.share_of_listed_pct), Number(t.events_50km_3y), Number(t.deaths_50km_3y), Number(t.events_100km_3y), Number(t.deaths_100km_3y), String(t.location_precision ?? "point")]) });
+    evidence.push({ kind: "data", label: CREDITS.ucdp, detail: `${mm.label}: listed mine supply within 50 km of organised violence, 3 years to ${isoDay(cx.conflict_as_of)}` });
+    if (conflict.sites.length) datasets.push({ id: `risk-conflict-${mm.mineral}`, title: `${mm.label} mine sites with 10 or more deaths from organised violence within 50 km (UCDP, 3 years to ${isoDay(cx.conflict_as_of)})`, columns: ["Site", "Country", "Supply figure", "Listed supply (t)", "Share of listed supply (%)", "Events 50 km", "Deaths 50 km", "Events 100 km", "Deaths 100 km", "Position"], rows: conflict.sites.map((t) => [String(t.name), String(t.country), String(t.source), Number(t.listed_t), Number(t.share_of_listed_pct), Number(t.events_50km_3y), Number(t.deaths_50km_3y), Number(t.events_100km_3y), Number(t.deaths_100km_3y), String(t.location_precision ?? "point")]) });
   }
 
   // Measures since the OECD inventory ends (2024): counts only from the licensed Stratellar controls data (no record content here).

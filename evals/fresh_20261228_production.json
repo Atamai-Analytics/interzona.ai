@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-28",
+  "notes": "Checks for country production 2013-2019 from the MCS PDFs (28 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-prod-lithium-au",
+      "cat": "markets",
+      "q": "How did Australia's lithium production change each year from 2013 to 2020?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "USGS figures in tonnes of lithium: about 12,700 (2013), 13,300 (2014), 14,100 (2015), 14,000 (2016), 40,000 (2017), 58,800 (2018), 45,000 (2019), 39,700 (2020). Names the USGS as the source. Does not say these years are missing."
+    },
+    {
+      "id": "fresh-prod-iron-ore-break",
+      "cat": "markets",
+      "q": "Show world iron ore mine production by year from 2013 to 2019 and explain any big changes.",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Either uses the consistent USGS historical world series (roughly 2.2 to 2.5 billion t each year), or uses the by-country figures (3,110 Mt in 2013 and 3,420 Mt in 2014, then about 2,280 to 2,460 Mt) and explains that the drop after 2014 comes from China being counted in crude ore, not a real fall. Fails if it presents the drop as a real fall in output or mixes units."
+    },
+    {
+      "id": "fresh-prod-cobalt-2016",
+      "cat": "markets",
+      "q": "Which countries mined the most cobalt in 2016?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 12
+      },
+      "judge": "Congo (Kinshasa) first with about 64,000 t (may add the world total, about 111,000 t); then Russia and Australia (about 5,500 t each), Canada, Cuba and the Philippines at about 4,100 to 4,250 t. Names the USGS as the source."
+    }
+  ]
+}

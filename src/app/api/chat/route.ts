@@ -61,7 +61,7 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
   { key: "usgs_break_lithium", sql: /usgs_historical_statistics[\s\S]*\blithium/i, mention: /gross (product )?weight|lithium content/i,
     line: "Note: the long USGS world lithium series is the gross weight of ore, concentrate and brine products, not lithium content, which is reported only from 2000." },
   { key: "usgs_production_history", sql: /markets\.(usgs_historical_statistics|production_by_country|usgs_production_by_country)/i, mention: /Data Series (140|896)|Mineral Commodity Summaries|\bDS ?(140|896)\b/i,
-    line: "Source: U.S. Geological Survey: Historical Statistics (Data Series 140), Historical Global Statistics (Data Series 896) and Mineral Commodity Summaries 2022 to 2026 (public domain)." },
+    line: "Source: U.S. Geological Survey: Historical Statistics (Data Series 140), Historical Global Statistics (Data Series 896) and Mineral Commodity Summaries 2015 to 2026 (public domain)." },
   { key: "usgs_nrm_geochron", sql: /USA_USGS_NRM_GEOCHRON/i, mention: /P14R7XK3|northern Rocky Mountains geochronology/i,
     line: "Source: USGS, Compilation and recalculation of Cretaceous-Miocene intrusive igneous crystallization geochronology from the northern Rocky Mountains (Gaynor and others, 2026), doi:10.5066/P14R7XK3 (CC0)." },
   { key: "aqueduct", sql: /\bcore\.(water_risk_units|water_risk_future|occurrence_water_risk)\b/i, mention: /\bAqueduct\b/i,

@@ -28,7 +28,7 @@
       "expect": {
         "max_turns": 12
       },
-      "judge": "Either gives a figure for Peru 2017 from a clearly cited source (for example a web search or a document) or says plainly that the platform holds no national figure for 2017 (no country figures for 2013-2019). Must not interpolate or attribute a 2017 figure to the USGS tables in the database. Summing individual mines is acceptable only if labelled as partial."
+      "judge": "Uses markets.production_by_country: Peru mined about 2.45 million t of copper in 2017 (USGS Mineral Commodity Summaries 2019). Names the USGS as the source."
     },
     {
       "id": "fresh-hist-lead-break",

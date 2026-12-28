@@ -349,7 +349,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   (French for Québec), host rocks, minerals, discovery year, company and project (Saskatchewan) and the survey record link are in comments;
   occurrence_type_id is set where the type maps cleanly (Saskatchewan deposit classes; common Québec types such as mesozonal orogenic gold,
   Superior-type BIF, magmatic Ni-Cu-PGE). Jurisdiction is the PROVINCE (jurisdiction_path {Canada, Quebec}); the 13 provinces and territories
-  exist in core.jurisdictions, and since 27 Dec 2026 the older Canadian records (MRDS and others) have their province too, so filter by province on jurisdiction_path, not created_by; 49 with doubtful positions still sit at country level. 130 old USGS MRDS Canadian
+  exist in core.jurisdictions, and since 27 Dec 2026 the older Canadian records (MRDS and others) have their province too, so filter by province on jurisdiction_path, not created_by; only one (Woodring Smelter, position doubtful) still sits at country level. 130 old USGS MRDS Canadian
   records that duplicated a provincial record were merged into it (their links re-pointed, MRDS row inactive). ONTARIO, NOVA SCOTIA and YUKON have
   their own provincial inventories (separate notes). Elsewhere (BC, Manitoba, New Brunswick, Newfoundland and Labrador, NWT, Nunavut) only the thin
   old MRDS coverage exists, whose status is decades old (a 'PRODUCER' there may have closed long ago: say so); BC MINFILE ('Access Only') is NOT

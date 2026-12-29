@@ -82,14 +82,19 @@ export const toPpm = (d: ElDef, rep: number) => (rep * (d.unit === "%" ? 10000 :
 
 export const PRICE_UNITS: Record<string, number> = { "$/g": 1, "$/oz": 31.1035, "$/kg": 1000, "$/lb": 453.592, "$/t": 1e6 }; // grams per unit
 
-export type Seg = { from: number; to: number; g: number; g2: number; sampled: boolean; assayed: boolean };
-export type Comp = { from: number; to: number; len: number; grade: number; grade2: number; eq: number; nSamples: number; dilutionM: number; unassayedM: number; maxSample: number; maxSample2: number };
+export type Seg = { from: number; to: number; g: number; g2: number; sampled: boolean; assayed: boolean; unknown?: boolean };
 
-/** OGWI compositing on one hole. `segs` are sorted, non-overlapping, with unsampled gaps already inserted as zero-grade segments. Grades in `eq` units. */
+/** Sources whose files miss many samples (rich and ordinary ones), so a short gap means "unknown", not barren: gaps up to this many metres are not
+ *  averaged in as zero grade. Everywhere else unsampled core counts as zero. */
+export const UNKNOWN_GAP_M: Record<string, number> = { AUSTRALIA_WA_IGC_DRILL: 5 };
+export type Comp = { from: number; to: number; len: number; grade: number; grade2: number; eq: number; nSamples: number; dilutionM: number; unassayedM: number; unknownM: number; maxSample: number; maxSample2: number };
+
+/** OGWI compositing on one hole. `segs` are sorted, non-overlapping, with unsampled gaps already inserted as zero-grade segments. Grades in `eq` units.
+ *  Segments marked `unknown` are bridged: they take no part in the average, the dilution limit or the minimum width, only in the from-to length. */
 export function composites(segs: Seg[], gradeOf: (s: Seg) => number, cutoff: number, minWidth: number, maxDil: number): Comp[] {
   const out: Comp[] = [];
   const n = segs.length;
-  const L = (s: Seg) => s.to - s.from;
+  const L = (s: Seg) => (s.unknown ? 0 : s.to - s.from);
   let i = 0;
   while (i < n) {
     if (!(segs[i].sampled && gradeOf(segs[i]) >= cutoff)) {
@@ -123,13 +128,14 @@ export function composites(segs: Seg[], gradeOf: (s: Seg) => number, cutoff: num
       out.push({
         from: segs[i].from,
         to: segs[end].to,
-        len,
+        len: segs[end].to - segs[i].from,
         grade: wsum((s) => s.g) / len,
         grade2: wsum((s) => s.g2) / len,
         eq: sum / len,
         nSamples: part.filter((s) => s.sampled).length,
         dilutionM: part.filter((s) => gradeOf(s) < cutoff).reduce((a, s) => a + L(s), 0),
         unassayedM: part.filter((s) => !s.assayed).reduce((a, s) => a + L(s), 0),
+        unknownM: part.filter((s) => s.unknown).reduce((a, s) => a + s.to - s.from, 0),
         maxSample: Math.max(...part.filter((s) => s.sampled).map((s) => s.g)),
         maxSample2: Math.max(...part.filter((s) => s.sampled).map((s) => s.g2)),
       });
@@ -144,8 +150,8 @@ export function composites(segs: Seg[], gradeOf: (s: Seg) => number, cutoff: num
 export type Interval = { from: number; to: number; g: number | null; g2?: number | null; bdl?: boolean; bdl2?: boolean };
 
 /** Sorts a hole's intervals, skips intervals that overlap one already kept (re-assays, composites) and point samples, sets impossible grades
- *  (above maxPpm) to zero, and fills unsampled gaps with zero-grade segments, ready for composites(). */
-export function buildSegments(intervals: Interval[], maxPpm: number): { segs: Seg[]; overlaps: number; impossible: number; pointSamples: number } {
+ *  (above maxPpm) to zero, and fills unsampled gaps with zero-grade segments (or `unknown` ones, up to unknownGapM metres), ready for composites(). */
+export function buildSegments(intervals: Interval[], maxPpm: number, unknownGapM = 0): { segs: Seg[]; overlaps: number; impossible: number; pointSamples: number } {
   const rows = intervals.filter((x) => Number.isFinite(x.from) && Number.isFinite(x.to)).sort((a, b) => a.from - b.from || a.to - b.to);
   const segs: Seg[] = [];
   let lastTo = -Infinity, overlaps = 0, impossible = 0, pointSamples = 0;
@@ -155,12 +161,16 @@ export function buildSegments(intervals: Interval[], maxPpm: number): { segs: Se
     let g = s.g == null || s.g < 0 ? 0 : s.g;
     if (g > maxPpm) { impossible++; g = 0; }
     const g2 = s.g2 == null || s.g2 < 0 ? 0 : s.g2;
-    if (Number.isFinite(lastTo) && s.from > lastTo + 1e-6) segs.push({ from: lastTo, to: s.from, g: 0, g2: 0, sampled: false, assayed: false });
+    if (Number.isFinite(lastTo) && s.from > lastTo + 1e-6) segs.push({ from: lastTo, to: s.from, g: 0, g2: 0, sampled: false, assayed: false, ...(s.from - lastTo <= unknownGapM + 1e-6 ? { unknown: true } : {}) });
     segs.push({ from: s.from, to: s.to, g, g2, sampled: true, assayed: s.g != null || Boolean(s.bdl) || s.g2 != null || Boolean(s.bdl2) });
     lastTo = s.to;
   }
   return { segs, overlaps, impossible, pointSamples };
 }
+
+/** Metres of an intercept that were really sampled (all of it, unless short gaps count as unknown), and whether that is too little to lean on. */
+export const knownM = (c: Comp) => c.len - c.unknownM;
+export const thinlySampled = (c: Comp) => knownM(c) < 0.6 * c.len;
 
 export type CompositeOptions = { cutPpm: number; minWidth: number; maxDil: number; inclPpm?: number; ratio?: number };
 export type HoleComposite = Comp & { incl: Comp | null };
@@ -174,7 +184,7 @@ export function compositeHole(segs: Seg[], o: CompositeOptions): HoleComposite[]
     if (o.inclPpm !== undefined && o.inclPpm > o.cutPpm) {
       // Same minimum width (at most 1 m) and at most 1 m of dilution; only reported when it is a real part of the intercept (under 90 % of its length).
       const inner = composites(segs.filter((s) => s.from >= c.from - 1e-9 && s.to <= c.to + 1e-9), gradeOf, o.inclPpm, Math.min(o.minWidth, 1), Math.min(o.maxDil, 1));
-      const best = inner.sort((a, b) => b.eq * b.len - a.eq * a.len)[0];
+      const best = inner.sort((a, b) => b.eq * knownM(b) - a.eq * knownM(a))[0];
       if (best && best.len < 0.9 * c.len) incl = best;
     }
     return { ...c, incl };

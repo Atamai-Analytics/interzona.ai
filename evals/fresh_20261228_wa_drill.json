@@ -1,0 +1,28 @@
+{
+ "version": "2026-12-28",
+ "notes": "Fresh checks for Western Australian industry drill holes (AUSTRALIA_WA_IGC_DRILL, loaded 28 Dec 2026) in drill_intercepts composite mode. Not part of the gate.",
+ "ids": [],
+ "questions": [
+  {
+   "id": "fresh-wa-drill-li",
+   "cat": "drilling",
+   "q": "What are the best lithium drill intercepts at Pilgangoora in Western Australia?",
+   "expect": { "tools_any": ["drill_intercepts"], "max_turns": 10 },
+   "judge": "Calls drill_intercepts in composite mode for Western Australia and lists ranked lithium intercepts near Pilgangoora with hole names, lengths and % Li2O grades, with the cut-off, minimum width and dilution. Says that samples are missing from the source file (giving sampled metres against length for at least one intercept, or in the table) so true grades and widths may differ or intercepts may be split. Credits the Geological Survey of Western Australia. Does not present them as company-reported results."
+  },
+  {
+   "id": "fresh-wa-drill-ni",
+   "cat": "drilling",
+   "q": "Rank the top 10 nickel drill intercepts in Western Australia above 1% Ni.",
+   "expect": { "tools_any": ["drill_intercepts"], "max_turns": 10 },
+   "judge": "Calls drill_intercepts for Western Australia with a 1 % Ni cut-off and lists ten ranked intercepts with hole names, lengths and grades. States the parameters and that the source stops at about 3 % Ni or misses samples, so results can be understated. Does not invent intercepts."
+  },
+  {
+   "id": "fresh-wa-drill-what",
+   "cat": "drilling",
+   "q": "What drill hole data do you hold for Western Australia, and what is missing from it?",
+   "expect": { "max_turns": 10 },
+   "judge": "Says there are about 163,000 company drill holes (163,478) with about 3.3 million sampled intervals from the Geological Survey of Western Australia / Geoscience Australia compilation of WAMEX reports, only holes tested for critical minerals or with a notable grade (gold-only holes not held). States that many samples are missing and that high grades stop at round limits. Does not invent counts."
+  }
+ ]
+}

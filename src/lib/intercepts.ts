@@ -1,7 +1,7 @@
 import { runReadOnlyQuery } from "@/lib/db";
 import { creditsForSource } from "@/lib/licence";
 import type { Dataset, Evidence, MapData, MapPoint } from "@/lib/types";
-import { ELEMENTS, PRICE_UNITS, buildSegments, compositeHole, fromPpm, gxlLabel, r, resolveElement, toPpm, unitLabel, type Comp, type ElDef } from "@/lib/composite";
+import { ELEMENTS, PRICE_UNITS, UNKNOWN_GAP_M, buildSegments, compositeHole, fromPpm, gxlLabel, knownM, r, resolveElement, thinlySampled, toPpm, unitLabel, type Comp, type ElDef } from "@/lib/composite";
 
 // Drill intercepts: find and rank them.
 //  - REPORTED: the mineralised intercepts the source itself reported (drilling.intercepts; Québec SIGÉOM only so far), converted to one reporting form per element
@@ -9,21 +9,45 @@ import { ELEMENTS, PRICE_UNITS, buildSegments, compositeHole, fromPpm, gxlLabel,
 //  - COMPOSITE: significant intercepts calculated from the analysed downhole sample intervals (Tasmania MRT, South Australia SARIG, Athabasca OF 7792, SGU Sweden), with the method of the
 //    Grade-Width Intercepts (OGWI) Shiny app: intervals at or above a cut-off grade are joined across low-grade or unsampled core as long as each run of
 //    internal dilution is no longer than a set length and the whole composite stays at or above the cut-off; composites shorter than a minimum width are dropped.
-//    Grades are length-weighted. Below-detection and unsampled core count as zero grade (conservative). Optional metal equivalent from prices and recoveries.
+//    Grades are length-weighted. Below-detection and unsampled core count as zero grade (conservative), except short gaps in Western Australian holes, whose source misses many samples: those are unknown (UNKNOWN_GAP_M). Optional metal equivalent from prices and recoveries.
 // Physically impossible grades (over 100 %) are left out and counted; exceptionally high grades are kept but flagged for checking against the source.
 
 type Out = { content: string; evidence?: Evidence[]; datasets?: Dataset[]; maps?: MapData[] };
 
 
-export const INTERCEPT_SOURCES = { reported: ["CANADA_QC_SIGEOM"], composite: ["AUSTRALIA_TAS_MRT", "AUSTRALIA_SA_SARIG", "CANADA_ATHABASCA_OF7792", "SWEDEN_SGU_LITHOGEOCHEMISTRY"] };
+export const INTERCEPT_SOURCES = { reported: ["CANADA_QC_SIGEOM"], composite: ["AUSTRALIA_TAS_MRT", "AUSTRALIA_SA_SARIG", "AUSTRALIA_WA_IGC_DRILL", "CANADA_ATHABASCA_OF7792", "SWEDEN_SGU_LITHOGEOCHEMISTRY"] };
 export const SOURCE_LABEL: Record<string, string> = {
   CANADA_QC_SIGEOM: "SIGÉOM (Québec Ministère des Ressources naturelles et des Forêts)",
   AUSTRALIA_TAS_MRT: "Mineral Resources Tasmania",
+  AUSTRALIA_WA_IGC_DRILL: "Geological Survey of Western Australia / Geoscience Australia (industry drill-hole assays)",
   AUSTRALIA_SA_SARIG: "Geological Survey of South Australia (SARIG drill-hole assays)",
   CANADA_ATHABASCA_OF7792: "Geological Survey of Canada Open File 7792 (Athabasca)",
   SWEDEN_SGU_LITHOGEOCHEMISTRY: "Geological Survey of Sweden (SGU) lithogeochemistry, drill core",
 };
 
+
+/** Holes whose intervals are reread to rank them by their highest assay (three times the 1,000 composited). */
+const SHORTLIST_HOLES = 3000;
+
+/** Runs a query over many holes in small parts, four at a time, so a large read from disk stays within the time limit of each query. A part
+ *  that still runs out of time is tried once more: the first try leaves most of its data in the database's memory. */
+async function byHoles(ids: number[], sql: (list: string) => string, maxRows: number) {
+  const parts: string[] = [];
+  for (let i = 0; i < ids.length; i += 100) parts.push(ids.slice(i, i + 100).join(", "));
+  const rows: Record<string, unknown>[] = [];
+  let next = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    while (next < parts.length) {
+      const q1 = sql(parts[next++]);
+      const res = await runReadOnlyQuery(q1, maxRows).catch((e) => {
+        if (!/timeout|canceling statement/i.test(String(e?.message ?? e))) throw e;
+        return runReadOnlyQuery(q1, maxRows);
+      });
+      rows.push(...res.rows);
+    }
+  }));
+  return rows;
+}
 
 const num = (v: unknown): number | undefined => {
   const n = typeof v === "string" && v.trim() === "" ? NaN : Number(v);
@@ -297,15 +321,22 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
   const candidates = `SELECT m.drillhole_id FROM drilling.hole_grade_max m WHERE m.source_system IN (${srcList}) AND m.col IN (${allCols})
      GROUP BY m.drillhole_id HAVING ${ubSql} >= ${cutPpm}`;
   const g1Cols = g1.parts.map((p) => q(p.col)).join(", ");
-  // 2. Exact per-hole maximum, only for the candidates in the area; 3. how many holes in the area have the element assayed at all.
-  const [reach, cand] = await Promise.all([
+  // 2. Exact per-hole maximum: rereads the intervals, so only for the SHORTLIST_HOLES candidates with the highest upper bound (tens of thousands of
+  //    holes can reach a low cut-off, and reading them all runs into the query time limit). 3. How many holes in the area have the element assayed.
+  const exactMaxSql = (ids: string) =>
+    `SELECT h.drillhole_id, max(${eqSql}) AS mx, max(c.n_intervals) AS n FROM drilling.drillholes h LEFT JOIN core.occurrences o ON o.occurrence_id = h.occurrence_id
+       JOIN geochem.sample_chemistry_wide w ON w.drillhole_id = h.drillhole_id
+       LEFT JOIN drilling.hole_sample_count c ON c.drillhole_id = h.drillhole_id AND c.source_system = w.source_system
+     WHERE ${area.where.join(" AND ")} AND h.drillhole_id IN (${ids}) AND w.source_system IN (${srcList}) AND w.depth_to_m > w.depth_from_m
+     GROUP BY h.drillhole_id HAVING max(${eqSql}) >= ${cutPpm} ORDER BY max(${eqSql}) DESC, h.drillhole_id`;
+  const exactMax = (ids: string) => runReadOnlyQuery(exactMaxSql(ids), 50000);
+  const [short, cand] = await Promise.all([
     runReadOnlyQuery(
-      `SELECT h.drillhole_id, max(${eqSql}) AS mx, max(c.n_intervals) AS n FROM drilling.drillholes h LEFT JOIN core.occurrences o ON o.occurrence_id = h.occurrence_id
-         JOIN geochem.sample_chemistry_wide w ON w.drillhole_id = h.drillhole_id
-         LEFT JOIN drilling.hole_sample_count c ON c.drillhole_id = h.drillhole_id AND c.source_system = w.source_system
-       WHERE ${area.where.join(" AND ")} AND h.drillhole_id IN (${candidates}) AND w.source_system IN (${srcList}) AND w.depth_to_m > w.depth_from_m
-       GROUP BY h.drillhole_id HAVING max(${eqSql}) >= ${cutPpm} ORDER BY max(${eqSql}) DESC`,
-      50000,
+      `SELECT m.drillhole_id, m.ub::float AS ub, m.ncol::int AS ncol, c.n_intervals AS n, count(*) OVER ()::int AS total FROM (${candidates.replace("SELECT m.drillhole_id FROM", `SELECT m.drillhole_id, ${ubSql} AS ub, count(*) FILTER (WHERE m.max_value IS NOT NULL) AS ncol FROM`)}) m
+         JOIN drilling.drillholes h ON h.drillhole_id = m.drillhole_id LEFT JOIN core.occurrences o ON o.occurrence_id = h.occurrence_id
+         LEFT JOIN (SELECT drillhole_id, max(n_intervals) AS n_intervals FROM drilling.hole_sample_count WHERE source_system IN (${srcList}) GROUP BY 1) c ON c.drillhole_id = m.drillhole_id
+       WHERE ${area.where.join(" AND ")} ORDER BY m.ub DESC, m.drillhole_id`,
+      SHORTLIST_HOLES,
     ),
     runReadOnlyQuery(
       `SELECT count(DISTINCT h.drillhole_id) AS n FROM drilling.drillholes h LEFT JOIN core.occurrences o ON o.occurrence_id = h.occurrence_id
@@ -314,20 +345,42 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
       1,
     ),
   ]);
+  const nCand = Number(short.rows[0]?.total ?? 0);
+  let shortlisted = nCand > short.rows.length;
+  // A hole with values in one column only has its exact maximum in the summary already; the others are reread.
+  const single = short.rows.filter((x) => Number(x.ncol) === 1).map((x) => ({ drillhole_id: x.drillhole_id, mx: x.ub, n: x.n }));
+  const mixed = await byHoles(short.rows.filter((x) => Number(x.ncol) !== 1).map((x) => Number(x.drillhole_id)), exactMaxSql, 50000);
+  let reach: { rows: Record<string, unknown>[]; truncated: boolean } = {
+    rows: [...single, ...mixed].sort((a, b) => Number(b.mx) - Number(a.mx) || Number(a.drillhole_id) - Number(b.drillhole_id)),
+    truncated: false,
+  };
   // Highest-grade holes first, up to 1,000 holes and 200,000 intervals so no chosen hole is cut short.
-  const chosen: number[] = [];
-  let nInt = 0;
-  for (const row of reach.rows) {
-    const n = Number(row.n ?? 0);
-    if (chosen.length >= holeLimit || (chosen.length > 0 && nInt + n > sampleCap)) break;
-    chosen.push(Number(row.drillhole_id)); nInt += n;
+  const pick = () => {
+    const ids: number[] = [];
+    let nInt = 0, lowest = Infinity;
+    for (const row of reach.rows) {
+      const n = Number(row.n ?? 0);
+      if (ids.length >= holeLimit || (ids.length > 0 && nInt + n > sampleCap)) return { ids, lowest, full: true };
+      ids.push(Number(row.drillhole_id)); nInt += n; lowest = Number(row.mx);
+    }
+    return { ids, lowest, full: ids.length >= holeLimit };
+  };
+  let picked = pick();
+  // No hole outside the shortlist can beat the shortlist's lowest upper bound. If a chosen hole is below that, also check every hole whose upper bound
+  // reaches the lowest chosen hole (nothing else could be chosen); if the choice was not full, check every candidate.
+  if (shortlisted && !(picked.full && picked.lowest >= Number(short.rows[short.rows.length - 1].ub))) {
+    if (picked.full) reach = await exactMax(candidates.replace(`>= ${cutPpm}`, `>= ${picked.lowest}`));
+    else { reach = await exactMax(candidates); shortlisted = false; }
+    picked = pick();
   }
+  const chosen = picked.ids;
   const holes = chosen.length ? chosen.join(", ") : "NULL";
   const [samples, holeInfo] = await Promise.all([
-    runReadOnlyQuery(
-      `SELECT w.drillhole_id, w.source_system AS ssrc, w.sample_id, w.depth_from_m::float AS f, w.depth_to_m::float AS t, ${g1.value} AS g, ${g1.basis} AS basis, ${g1.bdl} AS bdl
+    byHoles(
+      chosen,
+      (list) => `SELECT w.drillhole_id, w.source_system AS ssrc, w.sample_id, w.depth_from_m::float AS f, w.depth_to_m::float AS t, ${g1.value} AS g, ${g1.basis} AS basis, ${g1.bdl} AS bdl
          ${g2 ? `, ${g2.value} AS g2, ${g2.bdl} AS bdl2` : ""}
-       FROM geochem.sample_chemistry_wide w WHERE w.drillhole_id IN (${holes}) AND w.source_system IN (${srcList})`,
+       FROM geochem.sample_chemistry_wide w WHERE w.drillhole_id IN (${list}) AND w.source_system IN (${srcList})`,
       sampleCap + 50000,
     ),
     runReadOnlyQuery(
@@ -337,17 +390,17 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
       holeLimit,
     ),
   ]);
-  const nReach = reach.truncated ? `more than ${reach.rows.length}` : String(reach.rows.length);
+  const nReach = shortlisted ? `about ${nCand}` : reach.truncated ? `more than ${reach.rows.length}` : String(reach.rows.length);
   const info = new Map(holeInfo.rows.map((h) => [Number(h.drillhole_id), h]));
   const byHole = new Map<number, Record<string, unknown>[]>();
-  for (const s of samples.rows) {
+  for (const s of samples) {
     const k = Number(s.drillhole_id);
     if (!byHole.has(k)) byHole.set(k, []);
     byHole.get(k)!.push(s);
   }
   let overlapsDropped = 0, impossible = 0;
   const sampleSources = new Map<number, string>();
-  for (const s of samples.rows) sampleSources.set(Number(s.drillhole_id), String(s.ssrc));
+  for (const s of samples) sampleSources.set(Number(s.drillhole_id), String(s.ssrc));
   const basisCount: Record<string, number> = {};
   type Hit = Comp & { hole: number; including: string | null; flag: string };
   const hits: Hit[] = [];
@@ -357,6 +410,7 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
     const built = buildSegments(
       rows.map((s) => ({ from: Number(s.f), to: Number(s.t), g: s.g == null ? null : Number(s.g), g2: s.g2 == null ? null : Number(s.g2), bdl: Boolean(s.bdl), bdl2: Boolean(s.bdl2) })),
       1e6 / Math.max(d.toReport, 1),
+      UNKNOWN_GAP_M[sampleSources.get(hole) ?? ""] ?? 0,
     );
     overlapsDropped += built.overlaps;
     impossible += built.impossible;
@@ -367,10 +421,10 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
         excluded.push(`${info.get(hole)?.hole_name ?? hole}: ${r(c.len, 1)} m at ${r(fromPpm(d, c.eq))} ${unitLabel(d)} from ${r(c.from, 1)} m (highest sample ${r(fromPpm(d, c.maxSample))} ${unitLabel(d)}${eq ? `, ${r(fromPpm(eq.d, c.maxSample2))} ${unitLabel(eq.d)}` : ""})`);
         continue;
       }
-      hits.push({ ...c, hole, including, flag: exc ? "exceptional sample grade inside - check the source" : "" });
+      hits.push({ ...c, hole, including, flag: [exc ? "exceptional sample grade inside - check the source" : "", thinlySampled(c) ? `only ${r(knownM(c), 1)} of ${r(c.len, 1)} m sampled in the source` : ""].filter(Boolean).join("; ") });
     }
   }
-  const metric = (h: Hit) => (rankBy === "grade" ? h.eq : rankBy === "length" ? h.len : h.eq * h.len);
+  const metric = (h: Hit) => (rankBy === "grade" ? h.eq : rankBy === "length" ? h.len : h.eq * knownM(h));   // grade x SAMPLED length
   let ranked = hits.sort((a, b) => metric(b) - metric(a));
   const holesWithHits = new Set(ranked.map((h) => h.hole)).size;
   if (perHole) {
@@ -390,7 +444,7 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
     columns: [
       "Rank", "Hole", "Source", "Company", "Prospect / deposit", "From (m)", "To (m)", "Length (m)", `Grade (${u})`,
       ...(eq ? [`${eq.d.reportAs} (${unitLabel(eq.d)})`, `${d.reportAs} equivalent (${u})`] : []),
-      gxlLabel(d) + (eq ? " (equivalent)" : ""), "Including", "Samples", "Low-grade core inside, total (m)", "Unassayed core inside (m)", "Highest sample", "Year drilled",
+      gxlLabel(d) + (eq ? " (equivalent)" : ""), "Including", "Samples", "Low-grade core inside, total (m)", "Unassayed core inside (m)", "Missing samples inside (m)", "Highest sample", "Year drilled",
       ...(area.distSql ? ["Distance (km)"] : []), "Latitude", "Longitude", "Check",
     ],
     rows: top.map((h, k) => {
@@ -399,13 +453,13 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
         k + 1, name(h), SOURCE_LABEL[sampleSources.get(h.hole) ?? ""] ?? sampleSources.get(h.hole) ?? "", (x.company as string) ?? null,
         [x.occurrence, x.prospect].filter(Boolean).join(" / ") || null, r(h.from, 1), r(h.to, 1), r(h.len, 1), r(fromPpm(d, h.grade)),
         ...(eq ? [r(fromPpm(eq.d, h.grade2)), r(fromPpm(d, h.eq))] : []),
-        r(fromPpm(d, h.eq) * h.len), h.including, h.nSamples, r(h.dilutionM, 1), r(h.unassayedM, 1), r(fromPpm(d, h.maxSample)), (x.year_drilled as number) ?? null,
+        r(fromPpm(d, h.eq) * knownM(h)), h.including, h.nSamples, r(h.dilutionM, 1), r(h.unassayedM, 1), r(h.unknownM, 1), r(fromPpm(d, h.maxSample)), (x.year_drilled as number) ?? null,
         ...(area.distSql ? [r(Number(x.dist_km))] : []), r(Number(x.lat), 5), r(Number(x.lon), 5), h.flag,
       ];
     }),
   };
   const maps = mapOf(
-    top.map((h, k) => ({ lat: Number(info.get(h.hole)?.lat), lon: Number(info.get(h.hole)?.lon), hole: name(h), rank: k + 1, gxl: h.eq * h.len, text: `${r(h.len, 1)} m at ${r(fromPpm(d, h.eq))} ${u}${eq ? " eq." : ""} from ${r(h.from, 1)} m` })),
+    top.map((h, k) => ({ lat: Number(info.get(h.hole)?.lat), lon: Number(info.get(h.hole)?.lon), hole: name(h), rank: k + 1, gxl: h.eq * knownM(h), text: `${r(h.len, 1)} m at ${r(fromPpm(d, h.eq))} ${u}${eq ? " eq." : ""} from ${r(h.from, 1)} m` })),
     `Best calculated ${d.name} intercepts`,
   );
   const credits = [...new Set((srcUsed.length ? srcUsed : sources).flatMap((s) => creditsForSource(s)))];
@@ -415,9 +469,9 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
     parameters: { cutoff: `${cutoff} ${u}${eq ? " equivalent" : ""}`, min_width_m: minWidth, max_internal_dilution_m: maxDil, including_cutoff: incl ?? null, equivalent: eq?.text ?? null },
     area: area.note.length ? area.note : ["all holes with assays in these sources"],
     holes_with_assays_in_area: Number(cand.rows[0]?.n ?? 0),
-    holes_with_an_assay_at_or_above_cutoff: reach.truncated ? nReach : reach.rows.length,
+    holes_with_an_assay_at_or_above_cutoff: shortlisted || reach.truncated ? nReach : reach.rows.length,
     holes_composited: byHole.size,
-    holes_note: reach.rows.length > byHole.size ? `Only the ${byHole.size} holes with the highest single assays were composited (of ${nReach} reaching the cut-off; limits 1,000 holes and 200,000 intervals); narrow the area to see all.` : "Every hole reaching the cut-off was composited.",
+    holes_note: shortlisted || reach.rows.length > byHole.size ? `Only the ${byHole.size} holes with the highest single assays were composited (of ${nReach} reaching the cut-off; limits 1,000 holes and 200,000 intervals); narrow the area to see all.` : "Every hole reaching the cut-off was composited.",
     holes_with_an_intercept: holesWithHits,
     intercepts_found: hits.length,
     overlapping_sample_intervals_skipped: overlapsDropped,
@@ -438,11 +492,13 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
         length_m: r(h.len, 1),
         grade: r(fromPpm(d, h.grade)),
         ...(eq ? { [`${d.reportAs}_grade_${d.unit}`]: r(fromPpm(d, h.grade)), [`${eq.d.reportAs}_grade_${eq.d.unit}`]: r(fromPpm(eq.d, h.grade2)), [`${d.reportAs}_equivalent_${d.unit}`]: r(fromPpm(d, h.eq)) } : {}),
-        grade_x_length: r(fromPpm(d, h.eq) * h.len),
+        grade_x_length: r(fromPpm(d, h.eq) * knownM(h)),
         including: h.including ?? undefined,
         samples: h.nSamples,
         low_grade_core_inside_total_m: r(h.dilutionM, 1),
         unassayed_m: r(h.unassayedM, 1) || undefined,
+        missing_samples_m: r(h.unknownM, 1) || undefined,
+        sampled_m: h.unknownM ? r(knownM(h), 1) : undefined,
         highest_sample: r(fromPpm(d, h.maxSample)),
         year_drilled: x.year_drilled ?? null,
         ...(area.distSql ? { distance_km: r(Number(x.dist_km)) } : {}),
@@ -456,10 +512,13 @@ async function composite(input: Record<string, unknown>, el: string, d: ElDef, a
       ...(eq ? [`Metal equivalent: give each intercept's ${d.reportAs} and ${eq.d.reportAs} grades beside the ${d.reportAs}-equivalent grade, and state the prices and recoveries used (${eq.text}). An equivalent is a value comparison only; it ignores metallurgy, payability and costs.`] : []),
       "Downhole lengths, not true widths: the orientation of the mineralisation is not known.",
       "Below-detection results and unsampled core inside a composite count as zero grade (conservative); 'unassayed core inside' says how much of an intercept had no assay for this element. Overlapping sample intervals (re-assays, composites) were skipped so no metre is counted twice.",
+      ...((srcUsed.length ? srcUsed : sources).includes("AUSTRALIA_WA_IGC_DRILL")
+        ? ["WESTERN AUSTRALIA: the source file misses many samples, rich and ordinary, and stops at round limits (about Li2O 2.6 %, Ni 3 %, Ta / Sn / Cs 0.1 %, Pt / Pd 1 g/t, Au 9.9 g/t). Gaps up to 5 m are treated as UNKNOWN, not zero: the grade is the average of the metres sampled and grade x length uses only those metres. ALWAYS give 'sampled_m of length_m' for a Western Australian intercept with missing_samples_m, say that true grade and width may differ and that intercepts can come out split, and point to the company's WAMEX report for the full result. Only holes tested for critical minerals, or with a notable grade, are held; gold in these holes is incomplete and less reliable."]
+        : []),
       "Total-digestion values are used where present, otherwise partial (e.g. aqua regia) values, which can under-report resistant minerals; see digestion_basis_of_samples_used.",
       `A high 'highest sample' in a short intercept can mean one nugget or vein drives the grade. By default composites containing a single assay above ${d.exceptional} ${unitLabel(d)}${eq ? ` (or above ${eq.d.exceptional} ${unitLabel(eq.d)} for the second metal)` : ""} are left out of the ranking (usually source errors, occasionally real); say how many, and set include_exceptional to rank them.`,
       "These are calculated from government-compiled assays, not company-reported or resource figures; do not present them as either, or imply economic grades. They must not be used in public reporting without independent verification.",
-      "Downhole assay intervals are held for Tasmania (MRT), Athabasca (GSC Open File 7792) and about 1,500 Swedish holes (SGU; sections parsed from SGU's sampling remarks, mostly selective sampling of mineralised core by exploration companies, so unsampled core between sections counts as zero grade); Québec assays have no from-to depths, so for Québec use mode 'reported'.",
+      "Downhole assay intervals are held for Tasmania (MRT), South Australia (SARIG), Western Australia (industry drilling, about 163,000 holes), Athabasca (GSC Open File 7792) and about 1,500 Swedish holes (SGU; sections parsed from SGU's sampling remarks, mostly selective sampling of mineralised core by exploration companies, so unsampled core between sections counts as zero grade); Québec assays have no from-to depths, so for Québec use mode 'reported'.",
       "To try other cut-offs, widths, dilution or a metal equivalent and see each hole's strip log, the user can open the Drill intercepts page (the orange 'Drill intercepts' button at the top of the app); it uses the same calculation and also takes their own CSV. Mention it in one sentence at the end.",
       maps.length ? "A map of the ranked holes is shown to the user automatically; the full table is downloadable." : "",
     ].filter(Boolean),

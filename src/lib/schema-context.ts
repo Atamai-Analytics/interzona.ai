@@ -1449,7 +1449,7 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   WESTERN AUSTRALIA ('AUSTRALIA_WA_WACHEM', CC BY 4.0, credit "Contains data from the Geological Survey of Western Australia, State
   Geochemistry (WACHEM), © State of Western Australia, licensed under CC BY 4.0"; loaded 27 Dec 2026): the State Geochemistry database of
   samples collected or compiled by the Geological Survey of Western Australia - 64,771 samples, 3.67M results, 84 elements / oxides. It is
-  NOT a compilation of company exploration assays (those are in WA's WAMEX reports, not loaded). Types: outcrop rock 25,584, drill samples
+  NOT a compilation of company exploration assays (those are AUSTRALIA_WA_IGC_DRILL, below). Types: outcrop rock 25,584, drill samples
   14,078 (DRILL_SAMPLE, no hole name and NO DEPTH: never use them for intercepts), alluvium and lake sediment 11,069 (SEDIMENT_SAMPLE; the
   source says 'Alluvium', do not call them stream sediments without saying so), sheetwash / sand / colluvium 7,835 (SOIL_TRANSPORTED), soil
   4,834, residual regolith 438, gossan / ironstone and similar 199, unknown 733. sample_type_local = 'Outcr|Regol|Drill: <lithology>'.
@@ -1462,6 +1462,16 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   Highest rock W that passed is pegmatite 178617 (1,644 ppm). Co and Ta may be slightly raised in milled samples. Several batches can analyse one sample, and repeats can differ by more than 2x. Nb and Zr are low in some regolith
   batches, probably from incomplete digestion. 24,345 samples lie within 2 km of a catalogued occurrence
   (geochem.sample_occurrence_links). Very high Y and heavy rare earths (Y 23-24 %) are two real ore-grade breccia samples.
+  WESTERN AUSTRALIA DRILLING ('AUSTRALIA_WA_IGC_DRILL', CC BY 4.0, credit "Contains data from the Geological Survey of Western Australia and
+  Geoscience Australia (industry drill-hole geochemistry), licensed under CC BY 4.0"; loaded 28 Dec 2026): company drill holes from WAMEX
+  reports - 163,478 holes in drilling.drillholes (hole_name, prospect = project, company, WAMEX report number and target in comments), 3.34M
+  downhole intervals with drillhole_id and depths, 42.5M values for 47 elements (all in ppm, TiO2 in %). ONLY holes tested for critical
+  minerals (Li, Cs, Ta, Nb, REE, PGE ...) or with a notable grade; gold-only holes are NOT held, so never use it for how much gold drilling
+  WA has. For intercepts call drill_intercepts with this source_system. TWO LIMITS TO STATE: (1) values stop at round limits (Li 1.2 % =
+  Li2O 2.6 %, Ni 3 %, Cu 10 %, Co 1 %, Ta / Sn / Cs 0.1 %, Pt / Pd 1 ppm, Au 9.9 ppm), so say 'at least' for a value near one; (2) many
+  samples, rich and ordinary, are missing, so a gap means unknown, not barren (Pilgangoora PLS459: 27 of 58 published metres held). Values that
+  looked wrong for a whole report were left out before loading; single wrong values can remain, above all in gold. Lab method is one per
+  sample and often 'not recorded' (package 'WA-IGC-...'). No major oxides except TiO2, no logs, no surveys, no drilling date.
   ALBERTA (Open Government Licence - Alberta; credit "Contains information licensed under the Open Government Licence – Alberta. Source: Alberta
   Energy Regulator / Alberta Geological Survey"; loaded 27 Dec 2026), four things:
   (1) drill holes 'CANADA_AB_MAR': 5,478 holes from company assessment reports; 2,734 have no depth, 45 no position; what each was drilled for is not recorded. (2) 'CANADA_AB_MAR' geochemistry: 27,006 samples, 972,099 results (16,864 samples are drill
@@ -1815,7 +1825,7 @@ geochem.samples: sample_id (PK), occurrence_id (nullable), sample_type_id (join 
   'DRILLHOLE_INTERVAL' for drill samples with depths, 'DRILLHOLE_POINT' for drill samples without), drillhole_id
   (-> drilling.drillholes), depth_from_m, depth_to_m.
 drilling.drillholes (AUSTRALIA_TAS_MRT 34,871 holes, 10,976 with analysed samples; CANADA_AB_MAR 5,478 Alberta holes from company reports, half without depth, many with assayed intervals, no logs or reported intercepts; CANADA_NS_DRILL 28,341 Nova Scotia collars, about 99 with core assays, no logs or reported intercepts; AUSTRALIA_SA_SARIG 100,578 holes, all with assayed
-  intervals but positioned at the first sampled interval, no depth / date / surveys (see SOUTH AUSTRALIA); CANADA_QC_SIGEOM 190,035 diamond holes; CANADA_SK_SGS
+  intervals but positioned at the first sampled interval, no depth / date / surveys (see SOUTH AUSTRALIA); AUSTRALIA_WA_IGC_DRILL 163,478 holes, all with assayed intervals (see WESTERN AUSTRALIA DRILLING); CANADA_QC_SIGEOM 190,035 diamond holes; CANADA_SK_SGS
   33,490 collars, about 1,040 of them with Athabasca core assays; CANADA_ATHABASCA_OF7792 245 further Athabasca holes; IRELAND_GSI_EXPL_BOREHOLES
   10,012 Republic of Ireland mineral-exploration collars 1957-2002 from Geological Survey Ireland's Open File (CC BY 4.0, credit "Contains Irish
   Public Sector Data (Geological Survey Ireland) licensed under ... CC BY 4.0"), mostly the Midlands zinc-lead belt (Tipperary, Kildare, Galway,
@@ -1843,7 +1853,7 @@ drilling.drillholes (AUSTRALIA_TAS_MRT 34,871 holes, 10,976 with analysed sample
   intercepts and NO logs, and assays ONLY where the Athabasca compilation sampled them (about 1,040 holes, 2000-2011 assessment work: check
   for geochem.samples with that drillhole_id and source_system 'CANADA_ATHABASCA_OF7792' before offering assays, and never offer assays for
   a hole that has none); CANADA_ATHABASCA_OF7792 holes have core assays but no logs or intercepts; drilling.intercepts holds Québec
-  (CANADA_QC_SIGEOM) only; analysed downhole samples exist for Tasmania (AUSTRALIA_TAS_MRT), South Australia (AUSTRALIA_SA_SARIG, about 98,000 holes with intervals in the wide table), Québec, the Athabasca holes and about 1,500 Swedish SGU holes
+  (CANADA_QC_SIGEOM) only; analysed downhole samples exist for Tasmania (AUSTRALIA_TAS_MRT), South Australia (AUSTRALIA_SA_SARIG, about 98,000 holes with intervals in the wide table), Western Australia (AUSTRALIA_WA_IGC_DRILL, about 163,000 holes), Québec, the Athabasca holes and about 1,500 Swedish SGU holes
   (SWEDEN_SGU_LITHOGEOCHEMISTRY samples; drill_intercepts composites them - mostly exploration-company mineralisation sampling, so sections
   are selective, not continuous). When presenting
   drill holes name the publisher: Saskatchewan Mining and Petroleum GeoAtlas (Saskatchewan Geological Survey) for the collars and the
@@ -1862,7 +1872,7 @@ drilling.drillholes (AUSTRALIA_TAS_MRT 34,871 holes, 10,976 with analysed sample
   are gold; Au grades are mostly ppb. To FIND OR RANK intercepts (best X intercepts in Québec / near a place / at a deposit, intercepts above a grade or a
   grade x length, 'what did drilling at X hit') call drill_intercepts, not SQL: it converts element and oxide forms and ppb / ppm / % to one unit (Li as % Li2O,
   Au as g/t ...), drops impossible rows (over 100 %, longer than the hole), leaves exceptional grades (usually source errors, e.g. 50,000 g/t Au) out of the
-  ranking and lists them, and gives a map and a download. For Tasmania, South Australia, Athabasca and Swedish holes it CALCULATES intercepts from the downhole assays (mode 'composite':
+  ranking and lists them, and gives a map and a download. For Tasmania, South Australia, Western Australia, Athabasca and Swedish holes it CALCULATES intercepts from the downhole assays (mode 'composite':
   cut-off, minimum width, maximum internal dilution, optional 'including' and metal equivalent); Québec assays have no from-to depths, so Québec has reported
   intercepts only. State the mode and the parameters used. Use SQL on drilling.intercepts only for what the tool does not do (counts by year or area, etc.;
   compare grades only within one unit_code). ALWAYS filter

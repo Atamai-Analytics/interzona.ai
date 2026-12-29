@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { parseCsv, type Table } from "@/lib/dimred/math";
 import {
-  ELEMENTS, PRICE_UNITS, buildSegments, compositeHole, equivalentRatio, fromPpm, gxlLabel, r, toPpm, unitLabel,
+  ELEMENTS, PRICE_UNITS, UNKNOWN_GAP_M, buildSegments, compositeHole, equivalentRatio, fromPpm, gxlLabel, knownM, r, thinlySampled, toPpm, unitLabel,
   type ElDef, type HoleComposite, type Interval, type Seg,
 } from "@/lib/composite";
 import { Check, DataGrid, Notice, Num, Select, btn, btnGreen, card, downloadCsv, downloadSvgPng, heading, input, label } from "@/components/multivariate/ui";
@@ -19,15 +19,15 @@ const InterceptMap = dynamic(() => import("./InterceptMap"), { ssr: false });
 // part and an optional metal equivalent. Data come from the Interzona database (Tasmania MRT, South Australia SARIG, Athabasca OF 7792, SGU Sweden) or a CSV the user uploads; the
 // calculation runs in the browser (the same code as the assistant's tool), so an uploaded file never leaves the computer.
 
-type Hole = { id: string; name: string; prospect: string | null; company: string | null; lat: number | null; lon: number | null; year: number | null; intervals: Interval[]; partial: number };
+type Hole = { id: string; name: string; prospect: string | null; company: string | null; lat: number | null; lon: number | null; year: number | null; intervals: Interval[]; partial: number; source?: string };
 type Loaded = { holes: Hole[]; el: string; el2: string | null; credits: string[]; label: string; fromDb: boolean };
 type DbHole = { id: number; name: string; source: string; prospect: string | null; company: string | null; lat: number | null; lon: number | null; depth: number | null; year: number | null; assayed: number; maxGrade: number | null };
 
 const EL_KEYS = Object.keys(ELEMENTS);
 const EL_LABELS: Record<string, string> = Object.fromEntries(EL_KEYS.map((k) => [k, `${ELEMENTS[k].name} (${unitLabel(ELEMENTS[k])})`]));
-const SOURCES = ["", "AUSTRALIA_TAS_MRT", "AUSTRALIA_SA_SARIG", "CANADA_ATHABASCA_OF7792", "SWEDEN_SGU_LITHOGEOCHEMISTRY"] as const;
-const SOURCE_LABELS: Record<string, string> = { "": "Tasmania, South Australia, Athabasca and Sweden", AUSTRALIA_TAS_MRT: "Tasmania (Mineral Resources Tasmania)", AUSTRALIA_SA_SARIG: "South Australia (SARIG drill holes)", CANADA_ATHABASCA_OF7792: "Athabasca (GSC Open File 7792)", SWEDEN_SGU_LITHOGEOCHEMISTRY: "Sweden (SGU drill core)" };
-const SHORT_SOURCE: Record<string, string> = { AUSTRALIA_TAS_MRT: "Tasmania", AUSTRALIA_SA_SARIG: "South Australia", CANADA_ATHABASCA_OF7792: "Athabasca", SWEDEN_SGU_LITHOGEOCHEMISTRY: "Sweden" };
+const SOURCES = ["", "AUSTRALIA_TAS_MRT", "AUSTRALIA_SA_SARIG", "AUSTRALIA_WA_IGC_DRILL", "CANADA_ATHABASCA_OF7792", "SWEDEN_SGU_LITHOGEOCHEMISTRY"] as const;
+const SOURCE_LABELS: Record<string, string> = { "": "Australia (Tas, SA, WA), Athabasca and Sweden", AUSTRALIA_TAS_MRT: "Tasmania (Mineral Resources Tasmania)", AUSTRALIA_SA_SARIG: "South Australia (SARIG drill holes)", AUSTRALIA_WA_IGC_DRILL: "Western Australia (industry drill holes)", CANADA_ATHABASCA_OF7792: "Athabasca (GSC Open File 7792)", SWEDEN_SGU_LITHOGEOCHEMISTRY: "Sweden (SGU drill core)" };
+const SHORT_SOURCE: Record<string, string> = { AUSTRALIA_TAS_MRT: "Tasmania", AUSTRALIA_SA_SARIG: "South Australia", AUSTRALIA_WA_IGC_DRILL: "Western Australia", CANADA_ATHABASCA_OF7792: "Athabasca", SWEDEN_SGU_LITHOGEOCHEMISTRY: "Sweden" };
 const IN_UNITS = ["ppm", "g/t", "ppb", "%"] as const;
 const PRICE_U = Object.keys(PRICE_UNITS);
 const RANKS = ["grade_x_length", "grade", "length"] as const;
@@ -153,7 +153,7 @@ export function InterceptsApp() {
       const holes = new Map<number, Hole>();
       for (const [hid, f, t, g, g2, flags] of j.intervals as [number, number, number | null, number | null, number | null, number][]) {
         const info = byId.get(hid);
-        if (!holes.has(hid)) holes.set(hid, { id: String(hid), name: info?.name ?? String(hid), prospect: info?.prospect ?? null, company: info?.company ?? null, lat: info?.lat ?? null, lon: info?.lon ?? null, year: info?.year ?? null, intervals: [], partial: 0 });
+        if (!holes.has(hid)) holes.set(hid, { id: String(hid), name: info?.name ?? String(hid), prospect: info?.prospect ?? null, company: info?.company ?? null, lat: info?.lat ?? null, lon: info?.lon ?? null, year: info?.year ?? null, intervals: [], partial: 0, source: info?.source });
         const h = holes.get(hid)!;
         h.intervals.push({ from: f, to: t == null ? NaN : t, g, g2, bdl: Boolean(flags & 1), bdl2: Boolean(flags & 2) });
         if (flags & 4) h.partial++;
@@ -234,7 +234,7 @@ export function InterceptsApp() {
     const rows: Row[] = [];
     const leftOut: Row[] = [];
     for (const h of loaded.holes) {
-      const b = buildSegments(h.intervals, 1e6 / Math.max(d.toReport, 1));
+      const b = buildSegments(h.intervals, 1e6 / Math.max(d.toReport, 1), UNKNOWN_GAP_M[h.source ?? ""] ?? 0);
       overlaps += b.overlaps; impossible += b.impossible; points += b.pointSamples;
       const comps = compositeHole(b.segs, { cutPpm, minWidth: Math.max(minWidth || 0, 0), maxDil: Math.max(maxDil || 0, 0), inclPpm, ratio });
       perHoleData.set(h.id, { segs: b.segs, comps });
@@ -243,7 +243,7 @@ export function InterceptsApp() {
         (exceptional && !withExceptional ? leftOut : rows).push({ ...c, hole: h, exceptional });
       }
     }
-    const metric = (x: Row) => (rankBy === "grade" ? x.eq : rankBy === "length" ? x.len : x.eq * x.len);
+    const metric = (x: Row) => (rankBy === "grade" ? x.eq : rankBy === "length" ? x.len : x.eq * knownM(x));   // grade x sampled length
     let ranked = rows.sort((a, b) => metric(b) - metric(a));
     const holesHit = new Set(ranked.map((x) => x.hole.id)).size;
     if (perHole) {
@@ -256,14 +256,15 @@ export function InterceptsApp() {
   const u = d ? unitLabel(d) + (ratio ? " eq." : "") : "";
   const columns = d
     ? ["Rank", "Hole", "Prospect / deposit", "From (m)", "To (m)", "Length (m)", `Grade (${unitLabel(d)})`, ...(ratio && d2 ? [`${d2.reportAs} (${unitLabel(d2)})`, `${d.reportAs} eq. (${unitLabel(d)})`] : []),
-       gxlLabel(d) + (ratio ? " (eq.)" : ""), "Including", "Samples", "Low-grade core inside (m)", "Unassayed inside (m)", "Highest sample", "Check"]
+       gxlLabel(d) + (ratio ? " (eq.)" : ""), "Including", "Samples", "Low-grade core inside (m)", "Unassayed inside (m)", "Missing samples inside (m)", "Highest sample", "Check"]
     : [];
   const tableRows = calc && d
     ? calc.ranked.map((x, i) => [
         i + 1, x.hole.name, x.hole.prospect, r(x.from, 1), r(x.to, 1), r(x.len, 1), r(fromPpm(d, x.grade)),
         ...(ratio && d2 ? [r(fromPpm(d2, x.grade2)), r(fromPpm(d, x.eq))] : []),
-        r(fromPpm(d, x.eq) * x.len), x.incl ? `${r(x.incl.len, 1)} m at ${r(fromPpm(d, x.incl.eq))} from ${r(x.incl.from, 1)} m` : "",
-        x.nSamples, r(x.dilutionM, 1), r(x.unassayedM, 1), r(fromPpm(d, x.maxSample)), x.exceptional ? "exceptional assay inside" : "",
+        r(fromPpm(d, x.eq) * knownM(x)), x.incl ? `${r(x.incl.len, 1)} m at ${r(fromPpm(d, x.incl.eq))} from ${r(x.incl.from, 1)} m` : "",
+        x.nSamples, r(x.dilutionM, 1), r(x.unassayedM, 1), r(x.unknownM, 1), r(fromPpm(d, x.maxSample)),
+        [x.exceptional ? "exceptional assay inside" : "", thinlySampled(x) ? `only ${r(knownM(x), 1)} of ${r(x.len, 1)} m sampled` : ""].filter(Boolean).join("; "),
       ])
     : [];
 
@@ -273,7 +274,7 @@ export function InterceptsApp() {
   const collars: CollarPoint[] = useMemo(() => {
     if (!loaded || !calc || !d) return [];
     const best = new Map<string, number>();
-    for (const x of calc.ranked) best.set(x.hole.id, Math.max(best.get(x.hole.id) ?? 0, x.eq * x.len));
+    for (const x of calc.ranked) best.set(x.hole.id, Math.max(best.get(x.hole.id) ?? 0, x.eq * knownM(x)));
     const max = Math.max(1e-9, ...best.values());
     return loaded.holes
       .filter((h) => h.lat != null && h.lon != null && Number.isFinite(h.lat) && Number.isFinite(h.lon))
@@ -332,7 +333,7 @@ export function InterceptsApp() {
                   <button className={btnGreen} disabled={busy} onClick={findHoles}>Find holes</button>
                 </div>
                 <p className="text-[11px] text-gray-500">
-                  Tasmania, South Australia (about 98,000 SARIG holes; collar = first sampled interval, no surveys), Athabasca and about 1,500 Swedish holes have assays with from-to depths (Swedish sections are mostly selective sampling of mineralised core). Québec holes have reported intercepts only; ask the assistant for those.
+                  Tasmania, South Australia (about 98,000 SARIG holes; collar = first sampled interval, no surveys), Western Australia (about 163,000 industry holes tested for critical minerals), Athabasca and about 1,500 Swedish holes have assays with from-to depths (Swedish sections are mostly selective sampling of mineralised core). Québec holes have reported intercepts only; ask the assistant for those.
                 </p>
                 {found && (
                   <div className="space-y-2">
@@ -517,7 +518,9 @@ export function InterceptsApp() {
                 <Notice>No intercepts at this cut-off. Lower the cut-off or the minimum width, or allow more dilution.</Notice>
               )}
               {tableRows.length > 300 && <p className="text-xs text-gray-500">Showing the first 300 of {tableRows.length}; the download includes every row.</p>}
-              <p className="text-[11px] text-gray-500">Click a row (or a collar on the map) to see that hole&apos;s strip log. Lengths are downhole, not true widths. Below-detection and unsampled core count as zero grade.</p>
+              <p className="text-[11px] text-gray-500">Click a row (or a collar on the map) to see that hole&apos;s strip log. Lengths are downhole, not true widths. Below-detection and unsampled core count as zero grade.
+                {loaded.holes.some((h) => UNKNOWN_GAP_M[h.source ?? ""]) && " Western Australian holes are the exception: the source file misses many samples and stops at round grade limits, so gaps up to 5 m count as unknown, the grade is the average of the metres sampled, and intercepts can come out split. Check the company's report for the full result."}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

@@ -103,7 +103,7 @@ export function CompareApp() {
         </div>
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         {data && tab === "sources" && sel && (
-          <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300"><summary className="cursor-pointer text-sm text-gray-200">Method and sources</summary><ul className="mt-2 list-disc space-y-1 pl-5"><li>USGS shares are of its world figure including &quot;other countries&quot;; countries it withholds are left out. IEA shares are of its world total; the IEA names its six or so largest producers and groups the rest.</li><li>Disagreement = half the sum of share differences over countries both sources name (0 = identical).</li><li>{data.credits.join("; ")}.</li></ul></details>
+          <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300"><summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary><ul className="mt-2 list-disc space-y-1 pl-5"><li>USGS shares are of its world figure including &quot;other countries&quot;; countries it withholds are left out. IEA shares are of its world total; the IEA names its six or so largest producers and groups the rest.</li><li>Disagreement = half the sum of share differences over countries both sources name (0 = identical).</li><li>{data.credits.join("; ")}.</li></ul></details>
         )}
         {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
 

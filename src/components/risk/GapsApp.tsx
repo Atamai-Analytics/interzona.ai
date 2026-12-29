@@ -133,7 +133,7 @@ export function GapsApp() {
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-          <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
+          <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li><b>Supply</b>: IEA Global Critical Minerals Outlook 2026, base case - output from operating mines and plants plus announced projects judged likely to go ahead. It is not a capacity ceiling: more projects can be found and built.</li>
             <li><b>Demand</b>: IEA total demand for the mineral (battery-grade demand for graphite) under Stated Policies, Current Policies or High Demand; 2025 is the IEA base year.</li>

@@ -201,7 +201,7 @@ export function FlowSimApp() {
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-          <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
+          <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li><b>Mining and refining</b> by country: IEA Global Critical Minerals Outlook 2026 (base case; 2030-2040 horizons are IEA projections).</li>
             <li><b>Routes</b>: home supply first; the rest follows 2022-24 CEPII BACI trade shares (rare-earth compounds and metals by tonnes from mines, by value from refiners; NdFeB-grade magnets, at least US$10/kg, by tonnes). China&apos;s exports of separated oxides are kept even though China is short overall. Refinery feed not covered by IEA mine output is shown as &quot;other feed&quot; (stocks, recycling, unreported mining).</li>

@@ -96,7 +96,7 @@ function HowToRead() {
   return (
     <details className={`${card} group`}>
       <summary className="cursor-pointer list-none text-sm font-semibold text-rose-300 hover:text-rose-200">
-        <span className="mr-1 inline-block transition-transform group-open:rotate-90">▸</span> How to read this page
+        <span className="mr-1 inline-block transition-transform group-open:rotate-90">▸</span> How it works, and what it can&apos;t tell you
       </summary>
       <div className="mt-2 max-w-4xl">
         <p className={p}>

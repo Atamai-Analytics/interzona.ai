@@ -207,7 +207,7 @@ export function MonteCarloApp() {
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-          <summary className="cursor-pointer text-sm text-gray-200">Method and limits</summary>
+          <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li><b>Each run</b> is one pass of the day-by-day <Link href="/tools/risk/simulator" className="text-emerald-300 hover:underline">supply-chain simulator</Link> on the same network. Before it, every event is switched on with its assumed chance, and its size, start day and length are drawn evenly from the ranges you set; stocks (as a multiple of the base days), spare capacity, ramp-up time and shipping time are drawn the same way.</li>
             <li><b>The 1-in-20 bad case</b> is the 95th percentile of world demand not met across runs; &quot;runs short&quot; counts runs with more than 0.05% of demand unmet.</li>

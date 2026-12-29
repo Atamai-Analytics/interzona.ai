@@ -3,32 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { csvWithCredits } from "@/lib/csv";
-import { DEALS, mpPayment, serraVerdeMinimum, share, sicomines, type Answer, type Basis, type Deal, type Term } from "@/lib/deals";
+import { DEALS, mpPayment, serraVerdeMinimum, share, sicomines, type Answer, type Deal, type Term } from "@/lib/deals";
+import { hasTerm, pickLabel, RULES, type OwnDeal } from "@/lib/own-deal";
+import { BASIS, box, day, nameOf, num, pct, QUESTIONS, th, type Data } from "./deal-parts";
+import { OpenDealFile, OwnDealForm, OwnDealView, useOwnDeals } from "./OwnDeal";
 
-// Deal check (/tools/deals): eight minerals deals read against the same five questions. Deals and price terms in src/lib/deals.ts.
-
-type Data = {
-  output: Record<string, { year: number; t: Record<string, number> }>; imports: Record<string, { period: string; from: { country: string; share: string }[] }>;
-  prices: Record<string, { v: number; month: string; monthly: boolean }>; credits: string[];
-};
-const QUESTIONS = [
-  ["first", "Who goes first?", "The side that acts first carries the risk that the other does not follow."],
-  ["firm", "Are the promises firm?", "Firm means the text says a side must do it, not that it intends to."],
-  ["exit", "How can a side get out?", "Easy exits make promises worth less; slow ones lock both sides in."],
-  ["check", "Can the promises be checked?", "A promise nobody can measure is easy to break."],
-  ["other", "Who has other options?", "The side with better options has more bargaining power. This is our judgement."],
-] as const;
-const BASIS: Record<Basis, { mark: string; short: string; long: string }> = {
-  text: { mark: "●", short: "Agreement text", long: "We read the agreement's own text, or a published copy of it." },
-  company: { mark: "◐", short: "Company documents", long: "We read the company's description of its own contract, not the contract." },
-  "second-hand": { mark: "○", short: "Second-hand", long: "We read studies and reports about the contract, not the contract." },
-};
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const day = (d: string) => { const [y, m, dd] = d.split("-"); return `${dd ? `${+dd} ` : ""}${MONTHS[+m - 1]} ${y}`; };
-const nameOf = (c: string) => (c === "Congo (Kinshasa)" ? "DR Congo" : c);
-const pct = (v: number) => (v === 0 ? "0%" : v < 1 ? `${v.toFixed(1)}%` : `${Math.round(v)}%`);
-const num = (v: number) => Math.round(v).toLocaleString("en-US");
-const box = "rounded border border-gray-800 bg-gray-900/50 p-3", th = "px-2 py-1 text-left font-medium";
+// Deal check (/tools/deals): eight minerals deals read against the same five questions. Deals and price terms in src/lib/deals.ts; a visitor's own deal in OwnDeal.tsx.
 
 /** What the price term does at one price: the figure to plot, the headline and the explanation. */
 function outcome(kind: Term["kind"], price: number, full: boolean): { v: number; high: number; big: string; text: string } {
@@ -140,9 +120,11 @@ export function DealsApp() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const open = (x: string) => { window.location.hash = x; }, chosen = DEALS.find((d) => d.id === id);
+  const own = useOwnDeals(), mine = own.deals.find((d) => id === `own-${d.id}` || id === `own-edit-${d.id}`), form = id === "own-new" || (mine && id.startsWith("own-edit-")), list = !chosen && !mine && !form;
+  const ownRow = (d: OwnDeal) => [`${d.name} (entered by you)`, null, null, [d.mineral || d.commodity, d.country && nameOf(d.country)].filter(Boolean).join(", "), BASIS[d.basis].short, ...QUESTIONS.flatMap(([k]) => [pickLabel(k, d.codes[k], d.a, d.b), d.notes[k].text, d.notes[k].ref]), null, null, null];
   const download = () => {
     const csv = csvWithCredits(["Deal", "Signed", "Status", "Minerals", "Read from", ...QUESTIONS.flatMap(([, q]) => [q, "Detail", "Where in the text"]), "Since then", "Not found", "Sources"],
-      DEALS.map((d) => [d.name, d.signed, d.status, d.minerals, BASIS[d.basis].short, ...QUESTIONS.flatMap(([k]) => [d[k].short, d[k].detail, d[k].ref]), d.since.map((s) => `${s.date}: ${s.text}`).join(" "), d.missing.join("; "), d.sources.map((s) => s.url ?? s.label).join("; ")]), ["Deal terms: the sources named in each row, in our own words. Not legal advice."]);
+      [...own.deals.map(ownRow), ...DEALS.map((d) => [d.name, d.signed, d.status, d.minerals, BASIS[d.basis].short, ...QUESTIONS.flatMap(([k]) => [d[k].short, d[k].detail, d[k].ref]), d.since.map((s) => `${s.date}: ${s.text}`).join(" "), d.missing.join("; "), d.sources.map((s) => s.url ?? s.label).join("; ")])], ["Deal terms: the sources named in each row, in our own words. Not legal advice."]);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "deal_check.csv";
@@ -158,7 +140,7 @@ export function DealsApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
-        {!chosen && (
+        {list && (
           <details className={`${box} text-xs text-gray-300`}>
             <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -168,18 +150,30 @@ export function DealsApp() {
               <li><b>Counts of promises</b> are our own word counts. They show the balance of the wording, not how much each promise is worth.</li>
               <li><b>Price terms</b> follow the published description of each deal. The contracts use their own price measures, so real payments will differ.</li>
               <li><b>Up to date to late December 2026.</b> Deals change, and later events are added by hand.</li>
+              <li><b>Your own deal</b>: what you type stays in this browser. It is not sent to our server, the database or the AI. The points to check come from {RULES.length} fixed rules; the same rules are applied to the eight deals, using our own sorting of their answers. No points does not mean a deal is safe.</li>
               {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
             </ul>
           </details>
         )}
-        {chosen ? <DealView key={chosen.id} d={chosen} data={data} failed={!!error} close={() => open("")} /> : (
+        {chosen ? <DealView key={chosen.id} d={chosen} data={data} failed={!!error} close={() => open("")} />
+          : form ? <OwnDealForm key={id} start={mine} data={data} own={own} open={open} />
+          : mine ? <OwnDealView key={id} d={mine} data={data} own={own} open={open} /> : (
           <>
             <div className="flex flex-wrap items-start gap-3"><p className="max-w-3xl flex-1 text-sm text-gray-300">{DEALS.length} deals, chosen by hand and read against the same five questions. Pick one for the details and the sources. This is a reading guide, not legal advice, and it gives no overall score.</p>
+              <button onClick={() => open("own-new")} className="rounded border border-sky-700 bg-sky-950/40 px-2 py-1 text-xs text-sky-100 hover:bg-sky-900/50">Enter your own deal</button>
+              <OpenDealFile own={own} open={open} />
               <button onClick={download} className="rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button></div>
+            {own.note && <p className="rounded border border-amber-700 bg-amber-950/30 px-3 py-2 text-sm text-amber-100">{own.note}</p>}
             <div className={`${box} overflow-x-auto`}>
               <table className="w-full min-w-[1040px] text-sm">
                 <thead className="text-xs text-gray-400"><tr><th className="py-1 text-left font-medium">Deal</th>{QUESTIONS.map(([k, question, why]) => <th key={k} className={th} title={why}>{question}</th>)}<th className={th}>Read from</th></tr></thead>
-                <tbody>{DEALS.map((d) => (
+                <tbody>{own.deals.map((d) => (
+                  <tr key={d.id} className="border-t border-gray-800 bg-sky-950/30 align-top hover:bg-sky-900/30">
+                    <td className="py-1.5 pl-1"><button onClick={() => open(`own-${d.id}`)} className="text-left text-sky-300 hover:underline">{d.name}</button><div className="text-xs text-gray-400">Entered by you, kept in this browser{hasTerm(d.term) ? " · has a price term" : ""}</div></td>
+                    {QUESTIONS.map(([k]) => <td key={k} className="px-2 py-1.5">{pickLabel(k, d.codes[k], d.a, d.b)}</td>)}
+                    <td className="whitespace-nowrap px-2 py-1.5 text-gray-300"><span aria-hidden>{BASIS[d.basis].mark}</span> {BASIS[d.basis].short}</td>
+                  </tr>
+                ))}{DEALS.map((d) => (
                   <tr key={d.id} className="border-t border-gray-800 align-top hover:bg-gray-800/30">
                     <td className="py-1.5"><button onClick={() => open(d.id)} className="text-left text-sky-300 hover:underline">{d.name}</button><div className="text-xs text-gray-400">{day(d.signed.slice(0, 7))} · {d.status}</div></td>
                     {QUESTIONS.map(([k]) => <td key={k} className="px-2 py-1.5">{d[k].short}</td>)}

@@ -105,3 +105,13 @@ test("paths: a port links a mine to the country it ships to, but sharing a port 
   assert.deepEqual(shortestPath(g, "project:1", "port:p")!.map((e) => e.rel), ["ships_through"]);
   assert.equal(edgeText(g, g.out.get("port:p")![0], "country:IND"), "country:IND receives minerals from port:p");
 });
+
+test("a subsidiary comes before sites with a share, so the cap never hides it", () => {
+  const n = (id: string, type: string, label: string) => ({ id, type, label, detail: null, connector: true });
+  const sites = Array.from({ length: 30 }, (_, i) => n(`site:${i}`, "site", `Mine ${i}`));
+  const own = (edge_id: number, dst: string, weight: number | null, detail: string) => ({ edge_id, src: "company:1", rel: "owns", dst, weight, mineral: null, detail, source: "test" });
+  const g = buildIndex([n("company:1", "company", "Parent"), n("company:2", "company", "Daughter"), ...sites], [...sites.map((s, i) => own(i + 1, s.id, 100, "operator")), own(99, "company:2", null, "parent company")]);
+  assert.match(describe(g, "company:1", 12).join(" "), /Owns \(31\): Daughter \(subsidiary\); Mine/i);
+  assert.match(describe(g, "company:2").join(" "), /Parent \(parent company\)/);
+  assert.ok(ego(g, "company:1", { perRel: 5 }).edges.some((e) => e.dst === "company:2"));
+});

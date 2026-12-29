@@ -15,7 +15,7 @@
       "cat": "fresh",
       "q": "What does Jiangxi Copper own in Ecuador?",
       "expect": { "tools_any": ["company_assets", "knowledge_graph", "run_sql"], "max_turns": 6 },
-      "judge": "Names the Cascabel (Alpala) copper-gold project, held through SolGold. FAIL if it says nothing is recorded in Ecuador."
+      "judge": "Names the Cascabel (Alpala) copper-gold project, held through SolGold. FAIL if it says nothing is recorded in Ecuador, or that the records show no Jiangxi Copper ownership of SolGold (SolGold is recorded as its subsidiary)."
     },
     {
       "id": "fresh-cp-jinchuan",

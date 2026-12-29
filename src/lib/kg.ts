@@ -63,6 +63,10 @@ export function search(idx: KgIndex, q: string, limit = 10, type?: string): KgNo
   return scored.sort((a, b) => a.s - b.s || (TYPE_RANK[a.node.type] ?? 9) - (TYPE_RANK[b.node.type] ?? 9) || degree(idx, b.node.id) - degree(idx, a.node.id) || a.node.label.localeCompare(b.node.label)).slice(0, limit).map((x) => x.node);
 }
 
+// A parent-company link has no share, so by weight alone it sorted last and was cut: Jiangxi Copper (22 sites) lost SolGold (29 Dec 2026).
+const isSubsidiary = (e: KgEdge) => e.rel === "owns" && e.src.startsWith("company:") && e.dst.startsWith("company:");
+const subsidiaryFirst = (a: KgEdge, b: KgEdge) => Number(isSubsidiary(b)) - Number(isSubsidiary(a));
+
 /** Neighbourhood of a node: all its links, capped per relation and direction (largest weight first, then the better-connected neighbour). */
 export function ego(idx: KgIndex, id: string, opts: { perRel?: number; rels?: string[]; depth2?: boolean } = {}): Sub {
   const perRel = opts.perRel ?? 25;
@@ -76,7 +80,7 @@ export function ego(idx: KgIndex, id: string, opts: { perRel?: number; rels?: st
       for (const e of list) if (keepRel(e.rel)) (byRel.get(e.rel) ?? byRel.set(e.rel, []).get(e.rel)!).push(e);
       for (const [rel, es] of byRel) {
         const other = (e: KgEdge) => (dir === "out" ? e.dst : e.src);
-        const sorted = [...es].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1) || degree(idx, other(b)) - degree(idx, other(a)));
+        const sorted = [...es].sort((a, b) => subsidiaryFirst(a, b) || (b.weight ?? -1) - (a.weight ?? -1) || degree(idx, other(b)) - degree(idx, other(a)));
         sorted.slice(0, cap).forEach((e) => edges.set(e.edge_id, e));
         if (record && sorted.length > cap) truncated.push({ rel, dir, shown: cap, total: sorted.length });
       }
@@ -192,8 +196,8 @@ export function describe(idx: KgIndex, id: string, perRel = 8): string[] {
     for (const [rel, es] of byRel) {
       const words = (REL[rel] ?? [rel, rel])[dir === "out" ? 0 : 1];
       const other = (e: KgEdge) => idx.nodes.get(dir === "out" ? e.dst : e.src)?.label ?? "";
-      const sorted = [...es].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1) || other(a).localeCompare(other(b)));
-      const items = sorted.slice(0, perRel).map((e) => `${other(e)}${e.rel === "main_supplier_of" && e.mineral ? ` - ${idx.nodes.get(`mineral:${e.mineral}`)?.label.toLowerCase() ?? e.mineral}` : ""}${e.detail ? ` (${e.detail})` : ""}`);
+      const sorted = [...es].sort((a, b) => subsidiaryFirst(a, b) || (b.weight ?? -1) - (a.weight ?? -1) || other(a).localeCompare(other(b)));
+      const items = sorted.slice(0, perRel).map((e) => `${other(e)}${e.rel === "main_supplier_of" && e.mineral ? ` - ${idx.nodes.get(`mineral:${e.mineral}`)?.label.toLowerCase() ?? e.mineral}` : ""}${isSubsidiary(e) && dir === "out" ? " (subsidiary)" : e.detail ? ` (${e.detail})` : ""}`);
       out.push(`${words[0].toUpperCase()}${words.slice(1)} (${es.length}): ${items.join("; ")}${es.length > perRel ? `; and ${es.length - perRel} more` : ""}.`);
     }
   }

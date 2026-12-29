@@ -1,5 +1,6 @@
 // "Enter your own deal" on the deal check (/tools/deals): the pick-lists, the fixed weak-spot rules and the price arithmetic.
 // Everything here runs in the visitor's browser. An entered deal is kept in that browser only: never send one to the server, the database or the AI.
+// (Reading a contract is separate: contract.ts, where the visitor sees the text and agrees before it is sent.)
 import type { Basis } from "./deals";
 
 export const PICKS = {

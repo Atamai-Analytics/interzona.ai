@@ -7,6 +7,7 @@ import { DEALS, mpPayment, serraVerdeMinimum, share, sicomines, type Answer, typ
 import { hasTerm, pickLabel, RULES, type OwnDeal } from "@/lib/own-deal";
 import { BASIS, box, day, nameOf, num, pct, QUESTIONS, th, type Data } from "./deal-parts";
 import { hasNewDraft, OpenDealFile, OwnDealForm, OwnDealView, useOwnDeals } from "./OwnDeal";
+import { ReadContract, useReader } from "./ReadContract";
 
 // Deal check (/tools/deals): eight minerals deals read against the same five questions. Deals and price terms in src/lib/deals.ts; a visitor's own deal in OwnDeal.tsx.
 
@@ -120,7 +121,8 @@ export function DealsApp() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const open = (x: string) => { window.location.hash = x; }, chosen = DEALS.find((d) => d.id === id);
-  const own = useOwnDeals(), mine = own.deals.find((d) => id === `own-${d.id}` || id === `own-edit-${d.id}`), form = id === "own-new" || (mine && id.startsWith("own-edit-")), list = !chosen && !mine && !form;
+  const reader = useReader(), reading = id === "read" && reader.allowed;
+  const own = useOwnDeals(), mine = own.deals.find((d) => id === `own-${d.id}` || id === `own-edit-${d.id}`), form = id === "own-new" || (mine && id.startsWith("own-edit-")), list = !chosen && !mine && !form && !reading;
   const ownRow = (d: OwnDeal) => [`${d.name} (entered by you)`, null, null, [d.mineral || d.commodity, d.country && nameOf(d.country)].filter(Boolean).join(", "), BASIS[d.basis].short, ...QUESTIONS.flatMap(([k]) => [pickLabel(k, d.codes[k], d.a, d.b), d.notes[k].text, d.notes[k].ref]), null, null, null];
   const download = () => {
     const csv = csvWithCredits(["Deal", "Signed", "Status", "Minerals", "Read from", ...QUESTIONS.flatMap(([, q]) => [q, "Detail", "Where in the text"]), "Since then", "Not found", "Sources"],
@@ -150,17 +152,19 @@ export function DealsApp() {
               <li><b>Counts of promises</b> are our own word counts. They show the balance of the wording, not how much each promise is worth.</li>
               <li><b>Price terms</b> follow the published description of each deal. The contracts use their own price measures, so real payments will differ.</li>
               <li><b>Up to date to late December 2026.</b> Deals change, and later events are added by hand.</li>
-              <li><b>Your own deal</b>: what you type stays in this browser. It is not sent to our server, the database or the AI. The points to check come from {RULES.length} fixed rules; the same rules are applied to the eight deals, using our own sorting of their answers. No points does not mean a deal is safe.</li>
+              <li><b>Your own deal</b>: what you type stays in this browser. It is not sent to our server, the database or the AI{reader.allowed && ", unless you use “Read a contract”, which shows you the text first and asks before sending it"}. The points to check come from {RULES.length} fixed rules; the same rules are applied to the eight deals, using our own sorting of their answers. No points does not mean a deal is safe.</li>
               {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
             </ul>
           </details>
         )}
         {chosen ? <DealView key={chosen.id} d={chosen} data={data} failed={!!error} close={() => open("")} />
+          : reading ? <ReadContract r={reader} data={data} open={open} />
           : form ? <OwnDealForm key={id} start={mine} data={data} own={own} open={open} />
           : mine ? <OwnDealView key={id} d={mine} data={data} own={own} open={open} /> : (
           <>
             <div className="flex flex-wrap items-start gap-3"><p className="max-w-3xl flex-1 text-sm text-gray-300">{DEALS.length} deals, chosen by hand and read against the same five questions. Pick one for the details and the sources. This is a reading guide, not legal advice, and it gives no overall score.</p>
               <button onClick={() => open("own-new")} className="rounded border border-sky-700 bg-sky-950/40 px-2 py-1 text-xs text-sky-100 hover:bg-sky-900/50">{unfinished ? "Continue your deal" : "Enter your own deal"}</button>
+              {reader.allowed && <button onClick={() => open("read")} className="rounded border border-sky-700 bg-sky-950/40 px-2 py-1 text-xs text-sky-100 hover:bg-sky-900/50">{reader.holds ? "Back to your contract" : "Read a contract"}</button>}
               <OpenDealFile own={own} open={open} />
               <button onClick={download} className="rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button></div>
             {own.note && <p className="rounded border border-amber-700 bg-amber-950/30 px-3 py-2 text-sm text-amber-100">{own.note}</p>}

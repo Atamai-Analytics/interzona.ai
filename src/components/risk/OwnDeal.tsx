@@ -9,7 +9,7 @@ import { BASIS, box, nameOf, pct, QUESTIONS, type Data } from "./deal-parts";
 
 const STORE = "interzona-own-deals", DRAFT = "interzona-own-draft-", field = "mt-1 w-full rounded border border-gray-700 bg-gray-900 px-2 py-1.5 text-sm text-gray-100", button = "rounded border border-gray-700 px-3 py-1 text-sm hover:bg-gray-800";
 const dealName = (id: string) => DEALS.find((d) => d.id === id)?.name ?? id;
-const newId = () => `d${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+export const newId = () => `d${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 const money = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 2 : v < 1000 ? 1 : 0 });
 
 function readStore(): OwnDeal[] {
@@ -26,6 +26,8 @@ function keepDraft(slot: string, d: OwnDeal | null) {
   try { if (d) window.sessionStorage.setItem(DRAFT + slot, JSON.stringify(d)); else window.sessionStorage.removeItem(DRAFT + slot); } catch { /* the form still works, it just cannot be brought back */ }
 }
 export const hasNewDraft = () => readDraftOf("new") !== null;
+/** Hands the form a deal to start from (the contract reader does this). It counts as unsaved. */
+export const startNewDeal = (d: OwnDeal) => keepDraft("new", d);
 export type Own = { deals: OwnDeal[]; note: string; setNote: (s: string) => void; save: (d: OwnDeal) => boolean; remove: (id: string) => void };
 export function useOwnDeals(): Own {
   const [deals, setDeals] = useState<OwnDeal[]>([]), [note, setNote] = useState("");
@@ -84,8 +86,8 @@ export function OwnDealForm({ start, data, own, open }: { start: OwnDeal | undef
       <div className={box}>
         <button type="button" onClick={() => open(back)} className="mb-2 text-sm text-sky-300 hover:underline">← {start ? "Back to the deal" : "All deals"}</button>
         <h2 className="text-xl font-semibold">{start ? "Change your deal" : "Enter your own deal"}</h2>
-        <p className="mt-1 max-w-3xl text-sm text-gray-300">What you type stays in this browser. It is not sent to our server, the database or the AI. Anyone who uses this browser can see saved deals, so delete them on a shared computer. If you leave before saving, a half-filled form is kept until you close this tab.</p>
-        {brought && <p role="status" className="mt-2 max-w-3xl rounded border border-sky-800 bg-sky-950/40 px-2 py-1 text-sm text-sky-100">We brought back what you had not saved. <button type="button" onClick={clear} className="underline hover:text-white">{start ? "Go back to the saved deal" : "Clear the form"}</button></p>}
+        <p className="mt-1 max-w-3xl text-sm text-gray-300">What you type here stays in this browser. This form does not send it to our server, the database or the AI. Anyone who uses this browser can see saved deals, so delete them on a shared computer. If you leave before saving, a half-filled form is kept until you close this tab.</p>
+        {brought && <p role="status" className="mt-2 max-w-3xl rounded border border-sky-800 bg-sky-950/40 px-2 py-1 text-sm text-sky-100">This form holds a deal you have not saved yet. <button type="button" onClick={clear} className="underline hover:text-white">{start ? "Go back to the saved deal" : "Clear the form"}</button></p>}
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Name of the deal"><input value={d.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} className={field} /></Field>
           <Field label="First side (for example the mine or the host country)"><input value={d.a} maxLength={60} onChange={(e) => set({ a: e.target.value })} className={field} /></Field>

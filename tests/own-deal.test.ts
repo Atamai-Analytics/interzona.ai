@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DEALS } from "../src/lib/deals.ts";
-import { blankDeal, CODED, hasTerm, KEYS, LOOK_FOR, PICKS, pickLabel, problems, readDeal, received, RULES, weakSpots, type OwnDeal } from "../src/lib/own-deal.ts";
+import { blankDeal, CODED, hasTerm, KEYS, LOOK_FOR, PICKS, pickLabel, problems, readDeal, readDraft, received, RULES, weakSpots, type OwnDeal } from "../src/lib/own-deal.ts";
 
 const deal = (codes: Partial<OwnDeal["codes"]> = {}, term: Partial<OwnDeal["term"]> = {}): OwnDeal => { const d = blankDeal("x"); return { ...d, name: "Test", a: "Mine Co", b: "Buyer Co", codes: { ...d.codes, ...codes }, term: { ...d.term, ...term } }; };
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -45,5 +45,9 @@ test("a saved file comes back the same; a bad one is refused or cleaned", () => 
   for (const bad of [null, 5, "x", [], {}, { name: "n" }]) assert.equal(readDeal(bad, "x"), null);
   const odd = readDeal({ ...d, codes: { first: "zzz" }, notes: 7, name: "n".repeat(500), term: { floor: "12", ceiling: -4 }, extra: 1 }, "new")!;
   assert.equal(odd.codes.first, "unknown"); assert.equal(odd.name.length, 120); assert.equal(odd.term.floor, null); assert.equal(odd.term.ceiling, null); assert.equal(odd.id, "new"); assert.ok(!("extra" in odd));
+});
+test("a half-filled form comes back as it was, but does not count as a finished deal", () => {
+  const d = { ...blankDeal("new1"), name: "Half", term: { ...blankDeal("x").term, floor: 10, ceiling: 5 } }, back = readDraft(JSON.parse(JSON.stringify(d)), "new1");
+  assert.deepEqual(back, d); assert.equal(readDeal(d, "new1"), null); assert.equal(readDraft(null, "x"), null);
 });
 test("labels carry the names of the sides", () => { assert.equal(pickLabel("firm", "b", "Mine Co", "Buyer Co"), "Mostly on Buyer Co"); assert.equal(pickLabel("first", "a", "", ""), "the first side"); });

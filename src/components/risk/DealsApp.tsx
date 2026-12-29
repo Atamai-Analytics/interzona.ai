@@ -6,7 +6,7 @@ import { csvWithCredits } from "@/lib/csv";
 import { DEALS, mpPayment, serraVerdeMinimum, share, sicomines, type Answer, type Deal, type Term } from "@/lib/deals";
 import { hasTerm, pickLabel, RULES, type OwnDeal } from "@/lib/own-deal";
 import { BASIS, box, day, nameOf, num, pct, QUESTIONS, th, type Data } from "./deal-parts";
-import { OpenDealFile, OwnDealForm, OwnDealView, useOwnDeals } from "./OwnDeal";
+import { hasNewDraft, OpenDealFile, OwnDealForm, OwnDealView, useOwnDeals } from "./OwnDeal";
 
 // Deal check (/tools/deals): eight minerals deals read against the same five questions. Deals and price terms in src/lib/deals.ts; a visitor's own deal in OwnDeal.tsx.
 
@@ -111,10 +111,10 @@ function DealView({ d, data, failed, close }: { d: Deal; data: Data | null; fail
 }
 
 export function DealsApp() {
-  const [data, setData] = useState<Data | null>(null), [error, setError] = useState<string | null>(null), [id, setId] = useState("");
+  const [data, setData] = useState<Data | null>(null), [error, setError] = useState<string | null>(null), [id, setId] = useState(""), [unfinished, setUnfinished] = useState(false);
   useEffect(() => {
     fetch("/api/deals").then((r) => r.json()).then((j) => (j.error ? setError(j.error) : setData(j))).catch(() => setError("The output and price data could not be loaded. The deals themselves are still shown."));
-    const read = () => { setId(window.location.hash.slice(1)); window.scrollTo(0, 0); };
+    const read = () => { setId(window.location.hash.slice(1)); setUnfinished(hasNewDraft()); window.scrollTo(0, 0); };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -160,7 +160,7 @@ export function DealsApp() {
           : mine ? <OwnDealView key={id} d={mine} data={data} own={own} open={open} /> : (
           <>
             <div className="flex flex-wrap items-start gap-3"><p className="max-w-3xl flex-1 text-sm text-gray-300">{DEALS.length} deals, chosen by hand and read against the same five questions. Pick one for the details and the sources. This is a reading guide, not legal advice, and it gives no overall score.</p>
-              <button onClick={() => open("own-new")} className="rounded border border-sky-700 bg-sky-950/40 px-2 py-1 text-xs text-sky-100 hover:bg-sky-900/50">Enter your own deal</button>
+              <button onClick={() => open("own-new")} className="rounded border border-sky-700 bg-sky-950/40 px-2 py-1 text-xs text-sky-100 hover:bg-sky-900/50">{unfinished ? "Continue your deal" : "Enter your own deal"}</button>
               <OpenDealFile own={own} open={open} />
               <button onClick={download} className="rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button></div>
             {own.note && <p className="rounded border border-amber-700 bg-amber-950/30 px-3 py-2 text-sm text-amber-100">{own.note}</p>}

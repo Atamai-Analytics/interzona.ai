@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { DEALS, share, type Basis } from "@/lib/deals";
-import { blankDeal, CODED, hasTerm, KEYS, LOOK_FOR, MAX_DEALS, MAX_FILE, PICKS, pickLabel, problems, readDeal, received, weakSpots, type Key, type OwnDeal, type OwnTerm } from "@/lib/own-deal";
+import { blankDeal, CODED, hasTerm, KEYS, LOOK_FOR, MAX_DEALS, MAX_FILE, PICKS, pickLabel, problems, readDeal, readDraft, received, weakSpots, type Key, type OwnDeal, type OwnTerm } from "@/lib/own-deal";
 import { BASIS, box, nameOf, pct, QUESTIONS, type Data } from "./deal-parts";
 
 // The visitor's own deal on the deal check. It is kept in the browser (localStorage) and in files the visitor saves; nothing on this page sends it anywhere.
 
-const STORE = "interzona-own-deals", field = "mt-1 w-full rounded border border-gray-700 bg-gray-900 px-2 py-1.5 text-sm text-gray-100", button = "rounded border border-gray-700 px-3 py-1 text-sm hover:bg-gray-800";
+const STORE = "interzona-own-deals", DRAFT = "interzona-own-draft-", field = "mt-1 w-full rounded border border-gray-700 bg-gray-900 px-2 py-1.5 text-sm text-gray-100", button = "rounded border border-gray-700 px-3 py-1 text-sm hover:bg-gray-800";
 const dealName = (id: string) => DEALS.find((d) => d.id === id)?.name ?? id;
 const newId = () => `d${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 const money = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 2 : v < 1000 ? 1 : 0 });
@@ -18,6 +18,14 @@ function readStore(): OwnDeal[] {
     return (Array.isArray(raw) ? raw : []).slice(0, MAX_DEALS).flatMap((x) => { const id = (x as { id?: unknown } | null)?.id, d = typeof id === "string" && /^[a-z0-9]{1,40}$/.test(id) ? readDeal(x, id) : null; return d ? [d] : []; });
   } catch { return []; }
 }
+/** A half-filled form is kept in this tab only (sessionStorage), so the Back button, a reload or another page does not lose it. `slot` is "new" or the id of the deal being changed. */
+function readDraftOf(slot: string): OwnDeal | null {
+  try { const raw = window.sessionStorage.getItem(DRAFT + slot); return raw ? readDraft(JSON.parse(raw), slot === "new" ? newId() : slot) : null; } catch { return null; }
+}
+function keepDraft(slot: string, d: OwnDeal | null) {
+  try { if (d) window.sessionStorage.setItem(DRAFT + slot, JSON.stringify(d)); else window.sessionStorage.removeItem(DRAFT + slot); } catch { /* the form still works, it just cannot be brought back */ }
+}
+export const hasNewDraft = () => readDraftOf("new") !== null;
 export type Own = { deals: OwnDeal[]; note: string; setNote: (s: string) => void; save: (d: OwnDeal) => boolean; remove: (id: string) => void };
 export function useOwnDeals(): Own {
   const [deals, setDeals] = useState<OwnDeal[]>([]), [note, setNote] = useState("");
@@ -37,7 +45,7 @@ export function useOwnDeals(): Own {
     write(at < 0 ? [d, ...now] : now.map((x) => (x.id === d.id ? d : x)));
     return true;
   }, [write]);
-  return { deals, note, setNote, save, remove: useCallback((id: string) => write(readStore().filter((x) => x.id !== id)), [write]) };
+  return { deals, note, setNote, save, remove: useCallback((id: string) => { keepDraft(id, null); write(readStore().filter((x) => x.id !== id)); }, [write]) };
 }
 
 export function OpenDealFile({ own, open }: { own: Own; open: (hash: string) => void }) {
@@ -57,7 +65,9 @@ const NumberField = ({ label, value, set, placeholder }: { label: string; value:
 );
 
 export function OwnDealForm({ start, data, own, open }: { start: OwnDeal | undefined; data: Data | null; own: Own; open: (hash: string) => void }) {
-  const [d, setD] = useState<OwnDeal>(() => start ?? blankDeal(newId())), [tried, setTried] = useState(false), [dirty, setDirty] = useState(false);
+  const slot = start?.id ?? "new", [draft] = useState(() => readDraftOf(slot)), [d, setD] = useState<OwnDeal>(() => draft ?? start ?? blankDeal(newId())), [tried, setTried] = useState(false), [dirty, setDirty] = useState(draft !== null), [brought, setBrought] = useState(draft !== null), [round, setRound] = useState(0);
+  useEffect(() => { if (dirty) keepDraft(slot, d); }, [dirty, slot, d]);
+  const clear = () => { keepDraft(slot, null); setD(start ?? blankDeal(newId())); setDirty(false); setBrought(false); setTried(false); setRound((n) => n + 1); };
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -70,11 +80,12 @@ export function OwnDealForm({ start, data, own, open }: { start: OwnDeal | undef
   const countries = [...new Set(outputs.filter(([k]) => k.startsWith(`${d.commodity}|`)).flatMap(([, o]) => Object.keys(o.t)))].filter((c) => c !== "World" && c !== "Other countries").sort((x, y) => nameOf(x).localeCompare(nameOf(y)));
   const back = start ? `own-${start.id}` : "";
   return (
-    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (!wrong.length && own.save({ ...d, name: d.name.trim(), a: d.a.trim(), b: d.b.trim() })) open(`own-${d.id}`); }}>
+    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (!wrong.length && own.save({ ...d, name: d.name.trim(), a: d.a.trim(), b: d.b.trim() })) { keepDraft(slot, null); open(`own-${d.id}`); } }}>
       <div className={box}>
-        <button type="button" onClick={() => { if (!dirty || window.confirm("Leave without saving your changes?")) open(back); }} className="mb-2 text-sm text-sky-300 hover:underline">← {start ? "Back to the deal" : "All deals"}</button>
+        <button type="button" onClick={() => open(back)} className="mb-2 text-sm text-sky-300 hover:underline">← {start ? "Back to the deal" : "All deals"}</button>
         <h2 className="text-xl font-semibold">{start ? "Change your deal" : "Enter your own deal"}</h2>
-        <p className="mt-1 max-w-3xl text-sm text-gray-300">What you type stays in this browser. It is not sent to our server, the database or the AI. Anyone who uses this browser can see saved deals, so delete them on a shared computer.</p>
+        <p className="mt-1 max-w-3xl text-sm text-gray-300">What you type stays in this browser. It is not sent to our server, the database or the AI. Anyone who uses this browser can see saved deals, so delete them on a shared computer. If you leave before saving, a half-filled form is kept until you close this tab.</p>
+        {brought && <p role="status" className="mt-2 max-w-3xl rounded border border-sky-800 bg-sky-950/40 px-2 py-1 text-sm text-sky-100">We brought back what you had not saved. <button type="button" onClick={clear} className="underline hover:text-white">{start ? "Go back to the saved deal" : "Clear the form"}</button></p>}
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Name of the deal"><input value={d.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} className={field} /></Field>
           <Field label="First side (for example the mine or the host country)"><input value={d.a} maxLength={60} onChange={(e) => set({ a: e.target.value })} className={field} /></Field>
@@ -98,7 +109,7 @@ export function OwnDealForm({ start, data, own, open }: { start: OwnDeal | undef
         <fieldset className={box}>
           <legend className="sr-only">Price term</legend>
           <div className="text-sm font-semibold" aria-hidden>Price term (optional)</div><p className="text-xs text-gray-400">Leave empty if the deal simply follows the market. Use the same unit throughout.</p>
-          <div className="mt-2 grid grid-cols-2 gap-3">
+          <div key={round} className="mt-2 grid grid-cols-2 gap-3">
             <Field label="Unit"><input maxLength={20} value={d.term.unit} onChange={(e) => term({ unit: e.target.value })} className={field} /></Field>
             <NumberField label="Market price now" value={d.term.market} set={(v) => term({ market: v })} />
             <NumberField label="Floor: lowest price the seller gets" value={d.term.floor} set={(v) => term({ floor: v })} />

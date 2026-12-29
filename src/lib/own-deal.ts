@@ -78,8 +78,8 @@ export function problems(d: OwnDeal): string[] {
 export const MAX_DEALS = 20, MAX_FILE = 100_000;
 export const blankDeal = (id: string): OwnDeal => ({ id, name: "", a: "", b: "", commodity: "", mineral: "", country: "", basis: "text", term: { unit: "$/t", market: null, floor: null, ceiling: null, share: null },
   codes: { first: "unknown", firm: "unknown", exit: "unknown", check: "unknown", other: "unknown" }, notes: { first: { text: "", ref: "" }, firm: { text: "", ref: "" }, exit: { text: "", ref: "" }, check: { text: "", ref: "" }, other: { text: "", ref: "" } } });
-/** Reads a deal from a saved file or the browser's store. Unknown codes become "not found", long text is cut, anything else is dropped; null when it is not a deal. */
-export function readDeal(raw: unknown, id: string): OwnDeal | null {
+/** Tidies a deal read from a file or the browser, finished or not. Unknown codes become "not found", long text is cut, anything else is dropped; null when it is not an object. */
+export function readDraft(raw: unknown, id: string): OwnDeal | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>, obj = (v: unknown) => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : ""), pos = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
@@ -91,5 +91,10 @@ export function readDeal(raw: unknown, id: string): OwnDeal | null {
     d.notes[k] = { text: str(obj(notes[k]).text, 1000), ref: str(obj(notes[k]).ref, 120) };
   }
   d.term = { unit: str(t.unit, 20) || "$/t", market: pos(t.market), floor: pos(t.floor), ceiling: pos(t.ceiling), share: pos(t.share) };
-  return problems(d).length ? null : d;
+  return d;
+}
+/** As readDraft, but only a finished deal will do: null when a name is missing or the prices do not fit together. */
+export function readDeal(raw: unknown, id: string): OwnDeal | null {
+  const d = readDraft(raw, id);
+  return d && !problems(d).length ? d : null;
 }

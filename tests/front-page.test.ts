@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { FRONT_EXAMPLES, TOOL_GROUPS } from "../src/lib/tools.ts";
+import { askForInvitation, CONTACT_EMAIL } from "../src/lib/contact.ts";
 import { DEMO_CARDS } from "../src/lib/demo-cards.ts";
 import { classLabel, outlines, tenClass, topCountries } from "../src/lib/coverage-map.ts";
 
@@ -31,4 +32,11 @@ test("the map draws the world, without Antarctica", () => {
 test("the largest countries are named in order, offshore left out", () => {
   const rows = [{ a3: "CAN", name: "Canada", v: 5 }, { a3: "OFF", name: "Offshore", v: 99 }, { a3: "USA", name: "United States of America", v: 9 }, { a3: "FRA", name: "France", v: 0 }];
   assert.equal(topCountries(rows, (r) => r.v, 5), "the USA and Canada");
+});
+
+test("the invitation button opens a ready-to-fill email to the public address", () => {
+  const u = new URL(askForInvitation("hello@interzona.example"));
+  assert.equal(u.protocol + u.pathname, "mailto:hello@interzona.example");
+  assert.ok(u.searchParams.get("body")?.includes("\r\nOrganisation:\r\n") && !u.href.includes("+"));
+  assert.ok(CONTACT_EMAIL === "" || (/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(CONTACT_EMAIL) && !CONTACT_EMAIL.endsWith("example.com")));
 });

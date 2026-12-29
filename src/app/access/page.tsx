@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AccessForm } from "@/components/AccessForm";
+import { askForInvitation, CONTACT_EMAIL } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in | Interzona", robots: { index: false, follow: false } };
@@ -49,6 +50,12 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
               Ask a question in plain English. The Interzona Critical Minerals AI Platform answers from geological surveys, company accounts, trade records and policy documents, and shows its sources.
             </p>
             <p className="mt-5 max-w-xl text-sm text-gray-400">This is a prototype, open by invitation. Already invited? Use the personal link you were sent.</p>
+            {CONTACT_EMAIL && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <a href={askForInvitation(CONTACT_EMAIL)} className="rounded-md bg-gray-100 px-4 py-2 font-medium text-gray-900 hover:bg-white">Ask for an invitation</a>
+                <span className="text-gray-400">or write to <span className="select-all break-all text-gray-200">{CONTACT_EMAIL}</span></span>
+              </div>
+            )}
           </div>
           {/* A real screen of the app (the question box of the front page); take it again when that page changes. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

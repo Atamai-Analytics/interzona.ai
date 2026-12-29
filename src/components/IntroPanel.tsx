@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import type { Coverage } from "@/lib/coverage";
 import { IMF_PRICES_ENABLED } from "@/lib/flags";
+import { DEMO_CARDS } from "@/lib/demo-cards";
+import { FRONT_EXAMPLES } from "@/lib/tools";
+import { topCountries } from "@/lib/coverage-map";
+import { HomeMap, type CountryRow } from "@/components/HomeMap";
+import { ToolList } from "@/components/ToolList";
 
 const n = (v: number) => v.toLocaleString("en-US");
 /** 80,132,032 -> "about 80 million"; 2,535,335 -> "about 2.5 million" (row counts here are planner estimates, so round them). */
@@ -12,7 +16,9 @@ const monthName = (ym: string) => new Date(ym + "-15").toLocaleDateString("en-GB
 
 type Tile = { title: string; figure: string; detail: string };
 
-function tiles(c: Coverage | null): Tile[] {
+/** What the data covers. Country lists come from the coverage counts, so they stay right as data is added. */
+function tiles(c: Coverage | null, rows: CountryRow[] | null): Tile[] {
+  const most = (k: "samples" | "drill_holes", n: number) => (rows ? topCountries(rows, (r) => r[k], n) : "");
   return [
     {
       title: "Deposits and occurrences",
@@ -22,12 +28,12 @@ function tiles(c: Coverage | null): Tile[] {
     {
       title: "Rock and sediment chemistry",
       figure: c ? `${n(c.samples)} samples` : "Millions of samples",
-      detail: `${c && c.analyses ? `${approx(c.analyses).replace(/^about/, "About")} analyses` : "Tens of millions of analyses"}${c && c.sampleSurveys ? ` from ${c.sampleSurveys} survey collections` : ""}: Canada (Québec, Saskatchewan, federal surveys), the USA, Australia (Tasmania, Victoria), Sweden, Spain, Finland, Greenland, Argentina and Germany.`,
+      detail: `${c && c.analyses ? `${approx(c.analyses).replace(/^about/, "About")} analyses` : "Tens of millions of analyses"}${c && c.sampleSurveys ? ` from ${c.sampleSurveys} survey collections` : ""}.${rows ? ` The most samples are from ${most("samples", 8)}.` : ""}`,
     },
     {
       title: "Drill holes",
       figure: c && c.drillHoles ? `${approx(c.drillHoles)} holes` : "Drill holes",
-      detail: "Collars, downhole assays and reported intercepts, mainly from Québec, Tasmania, Saskatchewan (Athabasca) and Sweden; ranked intercepts on the Drill intercepts page.",
+      detail: `Collars, downhole assays and reported intercepts.${rows ? ` Most are in ${most("drill_holes", 4)}.` : ""}`,
     },
     {
       title: "Mines, smelters and refineries",
@@ -72,71 +78,87 @@ const LIMITS = [
   "Answers are written by AI from this data and show the sources they used. Please check anything you will rely on. Nothing here is investment advice.",
 ];
 
-export function IntroPanel() {
+export type Guest = { left?: number; limit?: number };
+
+/** The front page: ask a question, see what the database holds, pick a tool. */
+export function IntroPanel({ input, setInput, onAsk, onExamples, onSnapshot, guest, busy }: {
+  input: string; setInput: (v: string) => void; onAsk: (prompt?: string) => void; onExamples: () => void; onSnapshot: () => void; guest: Guest | null; busy: boolean;
+}) {
   const [cov, setCov] = useState<Coverage | null>(null);
+  const [rows, setRows] = useState<CountryRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
     fetch("/api/coverage")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => live && d && !d.error && setCov(d as Coverage))
       .catch(() => undefined);
+    fetch("/api/country-coverage")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => live && (d?.rows ? setRows(d.rows as CountryRow[]) : setFailed(true)))
+      .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
   }, []);
+  const examples = FRONT_EXAMPLES.flatMap((t) => DEMO_CARDS.filter((c) => c.title === t));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-2 text-sm text-gray-300">
-      <div>
-        <h2 className="text-lg font-semibold text-gray-100">Ask a question about critical minerals, in plain English</h2>
-        <p className="mt-1 text-gray-400">
-          The assistant looks things up in the database, runs the analysis, searches the document library and shows what it used. It can draw charts and maps, and compare companies
-          against commodity prices. Start with one of the examples (the panel on the left, or the &quot;Examples &amp; history&quot; tab on a phone), or type your own question below.
-        </p>
-      </div>
-
-      <div className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">Explore the data yourself</p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { href: "/tools/geochemistry", title: "Geochemistry", text: "Pick samples and run classification, alteration, fertility and rare-earth diagrams, with an AI reading of each chart." },
-            { href: "/tools/intercepts", title: "Drill intercepts", text: "Rank reported and calculated drill intercepts by element, grade and length, on a map." },
-            { href: "/tools/multivariate", title: "Multivariate", text: "Correlation, PCA, clustering, UMAP and t-SNE on database samples or your own CSV, with CLR transforms and downloads." },
-            { href: "/tools/geostatistics", title: "Geostatistics", text: "Krige or IDW-grid one soil, till or lake-sediment survey, or map the chance of exceeding a threshold with indicator kriging. GeoTIFF download." },
-            { href: "/tools/risk", title: "Supply risk", text: "Rank minerals by concentration and export controls, see an importer's exposure, run what-if scenarios, simulate rare-earth flows day by day, see where planned supply falls short of demand, and score each country's import exposure." },
-            { href: "/tools/graph", title: "Knowledge graph", text: "Who owns what, where it is, what it produces, who restricts exports and who supplies whom - search any company, country or mineral, or trace how two are connected." },
-            { href: "/tools/coverage", title: "World coverage", text: "A world map of what the database holds by country: samples, analyses, occurrences, deposits, drill holes, documents and critical-mineral companies." },
-          ].map((t) => (
-            <Link key={t.href} href={t.href} className="group block rounded-md border border-emerald-800/60 p-3 hover:border-emerald-500 hover:bg-emerald-900/40">
-              <p className="text-sm font-semibold text-gray-100">{t.title} <span className="inline-block text-emerald-400 transition-transform group-hover:translate-x-0.5">→</span></p>
-              <p className="mt-1 text-xs leading-relaxed text-gray-400">{t.text}</p>
-            </Link>
+    <div className="mx-auto max-w-5xl px-1 pb-8 text-sm text-gray-300">
+      <section className="mx-auto max-w-3xl pb-10 pt-6 md:pb-12 md:pt-12">
+        <h2 className="text-balance text-2xl font-semibold leading-tight text-gray-100 md:text-3xl">Ask about critical minerals, in plain English</h2>
+        <p className="mt-2 max-w-xl text-gray-400">Deposits, chemistry, companies, prices and policy, answered from the database with the sources shown.</p>
+        <form
+          onSubmit={(e) => { e.preventDefault(); onAsk(); }}
+          className="mt-5 flex gap-2 rounded-xl border border-gray-600 bg-gray-900 p-2 focus-within:border-teal-400"
+        >
+          <input
+            aria-label="Your question"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask a question…"
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-gray-100 placeholder-gray-400 focus:outline-none"
+          />
+          <button type="submit" disabled={busy || !input.trim()} className="rounded-lg bg-teal-300 px-5 py-2 font-semibold text-gray-950 hover:bg-teal-200 disabled:opacity-60">Ask</button>
+        </form>
+        {guest && (
+          <p className="mt-2 text-xs text-gray-400">
+            {typeof guest.left === "number" && typeof guest.limit === "number" && `${guest.left} of ${guest.limit} questions left today. `}Questions you ask are logged for the host.
+          </p>
+        )}
+        <div className="mt-3 grid gap-x-6 sm:grid-cols-2">
+          {examples.map((c) => (
+            <button key={c.title} type="button" disabled={busy} title={c.description} onClick={() => onAsk(c.prompt)} className="border-b border-gray-800 py-2.5 text-left text-teal-100 hover:border-gray-600 hover:text-white">
+              {c.title}
+            </button>
           ))}
         </div>
-      </div>
+        <button type="button" onClick={onExamples} className="mt-3 text-gray-400 underline hover:text-gray-200">More examples</button>
+      </section>
 
-      <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">What it can draw on</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {tiles(cov).map((t) => (
-            <div key={t.title} className="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
-              <p className="text-xs text-gray-500">{t.title}</p>
-              <p className="mt-0.5 text-base font-semibold text-gray-100">{t.figure}</p>
-              <p className="mt-1 text-xs leading-relaxed text-gray-400">{t.detail}</p>
+      <div className="border-t border-gray-800 py-7"><HomeMap rows={rows} documents={cov?.documents ?? null} failed={failed} /></div>
+      <div className="border-t border-gray-800 py-7"><ToolList onSnapshot={onSnapshot} /></div>
+
+      <details className="border-t border-gray-800 py-3">
+        <summary className="cursor-pointer text-gray-100">What the data covers</summary>
+        <div className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {tiles(cov, rows).map((t) => (
+            <div key={t.title}>
+              <p className="font-medium text-gray-100">{t.title}: {t.figure}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-gray-400">{t.detail}</p>
             </div>
           ))}
         </div>
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Good to know</h3>
-        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-gray-400">
+      </details>
+      <details className="border-y border-gray-800 py-3">
+        <summary className="cursor-pointer text-gray-100">Good to know before relying on an answer</summary>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-gray-400">
           {LIMITS.map((l) => (
             <li key={l}>{l}</li>
           ))}
-          <li>The demo flows open a saved, dated answer straight away. Asking in your own words runs live on the current data and usually takes 10 to 30 seconds.</li>
+          <li>The demo examples open a saved, dated answer straight away. Asking in your own words runs live on the current data and usually takes 10 to 30 seconds.</li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }

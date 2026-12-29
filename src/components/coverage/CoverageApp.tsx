@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { card, downloadText, heading } from "@/components/multivariate/ui";
 import { datasetName } from "@/lib/geochem-methods";
 import { capRows } from "@/lib/csv";
+import { RAMP } from "@/lib/coverage-map";
 
 // World coverage map (/tools/coverage): countries shaded by how many samples, analyses, occurrences, deposits, drill holes or library
 // documents the database holds there. Counts come from /api/country-coverage (core.country_coverage, rebuilt by
@@ -28,8 +29,6 @@ const METRICS: { key: Metric; label: string; note: string }[] = [
   { key: "documents", label: "Documents", note: "library documents tagged to the country or one of its states or provinces" },
   { key: "companies", label: "Companies", note: "companies that mine or explore for critical minerals there. Mine owners are well covered; exploration companies are still incomplete, especially outside Canada, Australia and the USA" },
 ];
-// Dark (few) to bright (many) on the dark base map; class i covers [10^i, 10^(i+1)).
-const RAMP = ["#3b2a6e", "#3e4a8c", "#35648f", "#2a7e8e", "#20978a", "#35b07a", "#7cc75a", "#c8dc3c", "#fde725"];
 const fmt = (v: number) => v.toLocaleString("en-US");
 const short = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(v));
 // Miners and explorers separately; a company can be both, so the two can add up to more than the total.

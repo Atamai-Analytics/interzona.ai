@@ -3,11 +3,11 @@ import { getSession } from "@/lib/auth";
 import { readInviteStatus } from "@/lib/invite-state";
 import { redisConfigured } from "@/lib/redis";
 
-// Public: snapshot share links (signed, expiring tokens checked in the page), invite links, the sign-in page and its API, and the two logo images
+// Public: snapshot share links (signed, expiring tokens checked in the page), invite links, the sign-in page and its API, and the images
 // the sign-in page shows. Everything else needs the owner password or a personal invite link; /admin needs the owner, except that an inviter
 // (partner password) may use /admin/invites for their own invitations and nothing else.
 const PUBLIC = ["/s/", "/m/", "/a/", "/invite/", "/access", "/api/access/", "/credits"];
-const PUBLIC_FILES = ["/interzona-mark.png", "/mapbox-logo.png"];
+const PUBLIC_FILES = ["/interzona-mark.png", "/mapbox-logo.png", "/front-page.png"];
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;

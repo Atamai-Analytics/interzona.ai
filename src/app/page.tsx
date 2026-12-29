@@ -18,6 +18,8 @@ import { ShareAnswer } from "@/components/ShareAnswer";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { PrintView } from "@/components/PrintView";
 import { RequestButton } from "@/components/RequestButton";
+import { HeaderMenu } from "@/components/HeaderMenu";
+import { ToolList } from "@/components/ToolList";
 
 // Leaflet touches window on import, so the map is loaded in the browser only.
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
@@ -472,6 +474,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState<string>(DEMO_DOMAIN);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [history, setHistory] = useState<ConversationMeta[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -479,7 +482,8 @@ export default function Home() {
   const createdAtRef = useRef(0);
   const titleRef = useRef("");
   const [tab, setTab] = useState<"tools" | "history">("tools");
-  // On a phone one pane shows at a time: the chat, or the examples and history. From md up both show side by side and this is ignored.
+  // The side panel (examples and history). On a phone one pane shows at a time. From md up the panel sits beside a conversation, and beside the
+  // front page only once it is asked for.
   const [pane, setPane] = useState<"chat" | "explore">("chat");
   const [printConv, setPrintConv] = useState<Conversation | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -498,6 +502,16 @@ export default function Home() {
     refreshWho();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const guest = who?.role === "guest" && !who.ended ? { left: who.left, limit: who.limit } : null;
+  const home = messages.length === 0;
+  const snapRef = useRef<HTMLSelectElement>(null);
+  function openPanel(t: "tools" | "history", focus?: "snapshot") {
+    // History pressed again on the front page closes the panel it opened.
+    if (home && pane === "explore" && tab === t && !focus) return setPane("chat");
+    setTab(t);
+    setPane("explore");
+    if (focus) setTimeout(() => { snapRef.current?.scrollIntoView({ block: "center" }); snapRef.current?.focus(); }, 50);
+  }
   async function signOut() {
     await fetch("/api/access/logout", { method: "POST" }).catch(() => {});
     window.location.assign("/access");
@@ -667,7 +681,9 @@ export default function Home() {
   );
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // The front page starts at its top; only a conversation follows its newest message.
+    if (messages.length === 0) scrollRef.current?.scrollTo({ top: 0 });
+    else bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   function stop() {
@@ -842,165 +858,70 @@ export default function Home() {
   return (
     <>
     <div className="flex flex-col h-dvh bg-gray-950 text-gray-100 print:hidden">
-      <header className="border-b border-gray-800 px-3 py-2 md:px-4 md:py-3 shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1">
-        {/* Interzona mark: transparent, light ink so the brushwork reads on the dark theme */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/interzona-mark.png" alt="Interzona" width={56} height={56} className="h-9 w-9 md:h-14 md:w-14 shrink-0 select-none" />
-        <div className="min-w-0 flex-1 md:min-w-[22rem]">
-          <h1 className="text-base md:text-xl font-semibold leading-tight">Critical Minerals AI Platform</h1>
-          <p className="hidden md:block text-xs text-gray-400">
-            Ask about mineral deposits, geochemistry and exploration targets, company financials, commodity prices and exchange rates, and the research, policy and industry literature — with analyses, charts and sources.
-          </p>
-          {/* Partner co-branding, shown only to guests invited through that partner (src/lib/partners.ts); sits under the title so it takes no header width */}
-          {who?.introducedBy && (
-            <div className="mt-1 hidden md:flex items-center gap-2" title={`In collaboration with ${who.introducedBy.name}`}>
-              <span className="text-[11px] text-gray-400 whitespace-nowrap">In collaboration with</span>
-              <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-5 w-auto max-w-none select-none" />
-              </span>
-            </div>
-          )}
-        </div>
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/coverage"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-teal-600 bg-teal-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-teal-100 hover:bg-teal-800/50"
-            title="World map of what the database holds: samples, analyses, occurrences, deposits, drill holes and documents by country"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5c2 2 2.6 4.2 2.6 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.4 5.7 5.4 8S6 12.5 8 14.5" /></svg>
-            Coverage
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/risk"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-rose-600 bg-rose-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-rose-100 hover:bg-rose-800/50"
-            title="Supply risk: concentration and export controls by mineral, an importer's exposure, and what-if scenarios for a country cutting supply"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M8 1.8 14.5 13.5h-13z" /><path d="M8 6v3.6" /><circle cx="8" cy="11.6" r="0.6" fill="currentColor" /></svg>
-            Supply risk
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/graph"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-pink-600 bg-pink-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-pink-100 hover:bg-pink-800/50"
-            title="Knowledge graph: who owns what, where it is, what it produces, who restricts exports and who supplies whom, each link with its source"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M4 4.5 8 8l4-3.5M8 8v4.5" /><circle cx="3.5" cy="4" r="1.8" fill="currentColor" /><circle cx="12.5" cy="4" r="1.8" fill="currentColor" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /><circle cx="8" cy="13" r="1.8" fill="currentColor" /></svg>
-            Graph
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/multivariate"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-900/40 px-2.5 py-1.5 text-xs md:text-sm font-medium text-emerald-100 hover:bg-emerald-800/60"
-            title="Correlation, PCA, clustering, maps, UMAP and t-SNE on database samples or your own CSV"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><circle cx="3.5" cy="11" r="1.6" /><circle cx="6.5" cy="6" r="1.6" /><circle cx="10" cy="9" r="1.6" /><circle cx="12.5" cy="4" r="1.6" /></svg>
-            Multivariate tools
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/intercepts"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-orange-600 bg-orange-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-orange-100 hover:bg-orange-800/50"
-            title="Significant drill intercepts from downhole assays: cut-off, width, dilution, including and metal equivalent, on database holes or your own CSV"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><rect x="7" y="1" width="2" height="14" rx="0.5" /><rect x="5" y="6" width="6" height="3" rx="0.5" /></svg>
-            Drill intercepts
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/geochemistry"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-sky-600 bg-sky-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-sky-100 hover:bg-sky-800/50"
-            title="Classification diagrams, norms, alteration, fertility and REE plots on chosen samples, with a written interpretation"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><path d="M8 1.5 14.5 13h-13z" fillOpacity="0.35" /><circle cx="6" cy="10" r="1.3" /><circle cx="9" cy="8" r="1.3" /><circle cx="10.5" cy="11" r="1.3" /></svg>
-            Geochemistry
-          </Link>
-        )}
-        {who && !(who.role === "guest" && who.ended) && (
-          <Link
-            href="/tools/geostatistics"
-            className="shrink-0 md:self-center flex items-center gap-1.5 rounded-lg border border-violet-600 bg-violet-900/30 px-2.5 py-1.5 text-xs md:text-sm font-medium text-violet-100 hover:bg-violet-800/50"
-            title="Kriging, indicator kriging and inverse-distance grids of one soil, till or lake-sediment survey, with the variogram, error map and cross-validation"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.3"><ellipse cx="8" cy="8" rx="6.5" ry="5" /><ellipse cx="8.6" cy="7.6" rx="3.8" ry="2.8" /><circle cx="9.2" cy="7.2" r="1" fill="currentColor" /></svg>
-            Geostatistics
-          </Link>
-        )}
-        {who && (
-          <div className="order-last md:order-none w-full md:w-auto md:ml-auto shrink-0 md:self-start text-left md:text-right text-xs text-gray-400 flex flex-wrap items-baseline gap-x-3 gap-y-0 md:block">
-            {who.role === "guest" ? (
-              who.ended ? (
-                <p className="text-amber-300">Your invitation has {who.ended === "expired" ? "expired" : "ended"}.</p>
-              ) : (
-                <>
-                  <p className="text-gray-200">Welcome, {who.name}</p>
-                  {typeof who.left === "number" && typeof who.limit === "number" && (
-                    <p>
-                      {who.left} of {who.limit} questions left today
-                    </p>
-                  )}
-                  <p className="text-[11px] text-gray-500 w-full md:w-auto order-last md:order-none">Questions you ask are logged for the host.</p>
-                  {/* Partner badge on phones (on wider screens it sits under the title) */}
-                  {who.introducedBy && (
-                    <div className="md:hidden w-full order-last flex items-center gap-2 mt-1">
-                      <span className="text-[11px] text-gray-400 whitespace-nowrap">In collaboration with</span>
-                      <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-4 w-auto max-w-none select-none" />
-                      </span>
-                    </div>
-                  )}
-                </>
-              )
-            ) : (
-              <span className="flex gap-3 md:justify-end">
-                <Link href="/admin/activity" className="underline">
-                  Activity
-                </Link>
-                <Link href="/admin/invites" className="underline">
-                  Invitations
-                </Link>
-                <Link href="/admin/requests" className="underline">
-                  Requests
-                </Link>
-              </span>
-            )}
-            {!(who.role === "guest" && who.ended) && (
-              <span className="md:mt-1 md:block">
-                <RequestButton />
-              </span>
-            )}
-            <Link href="/credits" className="md:mt-1 md:block underline" title="Data sources, credits and licences">
-              Data sources
-            </Link>
-            <button onClick={signOut} className="md:mt-1 md:block md:ml-auto ml-auto underline">
-              Sign out
-            </button>
+      <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-gray-800 px-3 py-2 md:px-6">
+        {/* The name leads back to the front page; the conversation on screen is already saved in the history. */}
+        <button type="button" onClick={newConversation} disabled={loading} title="Front page" className="flex min-w-0 flex-1 basis-0 items-center gap-2 text-left">
+          {/* Interzona mark: transparent, light ink so the brushwork reads on the dark theme */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/interzona-mark.png" alt="" width={40} height={40} className="h-9 w-9 shrink-0 select-none md:h-10 md:w-10" />
+          <h1 className="text-sm font-semibold leading-tight md:text-base">Critical Minerals AI Platform</h1>
+        </button>
+        {/* Partner co-branding, shown only to guests invited through that partner (src/lib/partners.ts) */}
+        {who?.introducedBy && (
+          <div className="order-last flex w-full items-center gap-2 md:order-none md:w-auto" title={`In collaboration with ${who.introducedBy.name}`}>
+            <span className="whitespace-nowrap text-[11px] text-gray-400">In collaboration with</span>
+            <span className="shrink-0 rounded bg-white px-1.5 py-0.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={who.introducedBy.logo} alt={who.introducedBy.name} width={who.introducedBy.width} height={who.introducedBy.height} className="h-4 w-auto max-w-none select-none md:h-5" />
+            </span>
           </div>
+        )}
+        {who?.ended && <p className="text-xs text-amber-300">Your invitation has {who.ended === "expired" ? "expired" : "ended"}.</p>}
+        {guest && typeof guest.left === "number" && typeof guest.limit === "number" && (
+          <p className="hidden px-2 text-xs text-gray-400 lg:block">{guest.left} of {guest.limit} questions left today</p>
+        )}
+        {who && !who.ended && (
+          <HeaderMenu label="Tools" className="bg-teal-900/60 text-teal-100 hover:bg-teal-900" panelClassName="left-3 md:left-auto md:w-[min(56rem,calc(100vw-3rem))]">
+            <ToolList compact onSnapshot={() => openPanel("tools", "snapshot")} />
+          </HeaderMenu>
+        )}
+        <button type="button" onClick={() => openPanel("history")} className="hidden rounded-md px-3 py-2 text-sm text-gray-300 hover:bg-gray-800 md:block">History</button>
+        {who && (
+          <HeaderMenu label="Account" className="text-gray-300 hover:bg-gray-800" panelClassName="w-60 text-sm text-gray-200 [&>a]:block [&>a]:py-1.5 [&>button]:block [&>button]:py-1.5">
+            {who.name && <p className="pb-1 text-gray-400">Welcome, {who.name}</p>}
+            <button type="button" data-close onClick={() => openPanel("history")} className="hover:underline md:!hidden">History</button>
+            {who.role === "owner" && (
+              <>
+                <Link href="/admin/activity" className="hover:underline">Activity</Link>
+                <Link href="/admin/invites" className="hover:underline">Invitations</Link>
+                <Link href="/admin/requests" className="hover:underline">Requests</Link>
+              </>
+            )}
+            {!who.ended && <RequestButton />}
+            <Link href="/credits" className="hover:underline">Data sources</Link>
+            <button type="button" onClick={signOut} className="hover:underline">Sign out</button>
+          </HeaderMenu>
         )}
       </header>
 
       {/* 12-column split: left panel for reference/capability content (grows over time),
           right panel for the actual chat. Stacks on mobile, side-by-side from md up. */}
-      <div className="flex shrink-0 gap-1 border-b border-gray-800 bg-gray-950 px-3 py-2 text-sm md:hidden">
+      <div className={(home && pane === "chat" ? "hidden" : "flex") + " shrink-0 gap-1 border-b border-gray-800 bg-gray-950 px-3 py-2 text-sm md:hidden"}>
         {(["chat", "explore"] as const).map((p) => (
           <button
             key={p}
             onClick={() => setPane(p)}
             className={"flex-1 rounded-md px-3 py-2 " + (pane === p ? "bg-gray-700 text-white" : "bg-gray-900 text-gray-400")}
           >
-            {p === "chat" ? "Ask" : "Examples & history"}
+            {p === "chat" ? (home ? "Front page" : "Ask") : "Examples & history"}
           </button>
         ))}
       </div>
       <div className="flex-1 grid grid-cols-12 gap-0 overflow-hidden">
-        <aside className={(pane === "explore" ? "block" : "hidden") + " md:block col-span-12 md:col-span-4 lg:col-span-3 border-b md:border-b-0 md:border-r border-gray-800 overflow-y-auto p-4"}>
+        <aside className={(pane === "explore" ? "block" : home ? "hidden" : "hidden md:block") + " col-span-12 md:col-span-4 lg:col-span-3 border-b md:border-b-0 md:border-r border-gray-800 overflow-y-auto p-4"}>
+          {home && (
+            <button type="button" onClick={() => setPane("chat")} className="mb-2 hidden text-xs text-gray-400 underline hover:text-gray-200 md:block">Close this panel</button>
+          )}
           <div className="mb-4 flex gap-1 rounded-lg bg-gray-900 p-1 text-xs">
             {(["tools", "history"] as const).map((t) => (
               <button
@@ -1055,6 +976,8 @@ export default function Home() {
               <p className="mb-2 text-xs text-gray-400">A shareable one-to-two page profile: financials, charts, price link, assets and sources. Print to PDF or send a link.</p>
               <div className="flex gap-2">
                 <select
+                  ref={snapRef}
+                  aria-label="Company"
                   value={snapPick}
                   onChange={(e) => setSnapPick(e.target.value)}
                   className="min-w-0 flex-1 rounded border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-gray-200"
@@ -1097,7 +1020,7 @@ export default function Home() {
           )}
         </aside>
 
-        <main className={(pane === "chat" ? "flex" : "hidden") + " md:flex col-span-12 md:col-span-8 lg:col-span-9 flex-col overflow-hidden min-w-0"}>
+        <main className={(pane === "chat" ? "flex" : "hidden") + " md:flex col-span-12 " + (home && pane === "chat" ? "" : "md:col-span-8 lg:col-span-9") + " flex-col overflow-hidden min-w-0"}>
           {messages.length > 0 && (
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-800 px-4 py-2 text-xs">
               <span className="truncate text-gray-400">{titleRef.current || titleFrom(messages)}</span>
@@ -1131,8 +1054,10 @@ export default function Home() {
               </div>
             </div>
           )}
-          <div className="flex-1 overflow-y-auto space-y-4 p-3 md:p-4">
-            {messages.length === 0 && <IntroPanel />}
+          <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-4 p-3 md:p-4">
+            {home && (
+              <IntroPanel input={input} setInput={setInput} onAsk={send} onExamples={() => { setTab("tools"); setPane("explore"); }} onSnapshot={() => openPanel("tools", "snapshot")} guest={guest} busy={loading} />
+            )}
             {messages.map((m, i) => (
               <div key={i} className={m.role === "user" ? "text-right" : "text-left"}>
                 {m.role === "user" ? (
@@ -1188,7 +1113,9 @@ export default function Home() {
             ))}
             <div ref={bottomRef} />
           </div>
-          <div className="flex gap-2 border-t border-gray-800 p-3 md:p-4 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {!home && (
+          <div className="shrink-0 border-t border-gray-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-4">
+          <div className="flex gap-2">
             <input
               className="flex-1 border border-gray-700 bg-gray-900 text-gray-100 placeholder-gray-500 rounded-lg px-3 py-2 text-base md:text-sm min-w-0 focus:outline-none focus:border-blue-500"
               value={input}
@@ -1214,6 +1141,9 @@ export default function Home() {
               </button>
             )}
           </div>
+          {guest && <p className="mt-1.5 text-[11px] text-gray-500">Questions you ask are logged for the host.</p>}
+          </div>
+          )}
         </main>
       </div>
       {toast && <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm text-gray-100 shadow-lg">{toast}</div>}

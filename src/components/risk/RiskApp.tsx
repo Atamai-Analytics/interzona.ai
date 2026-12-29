@@ -281,6 +281,7 @@ export function RiskApp() {
           <Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link>
           <Link href="/tools/price-war" className="text-sky-300 hover:underline">Price-war test</Link>
           <Link href="/tools/restrictions" className="text-sky-300 hover:underline">Restriction history</Link>
+          <Link href="/tools/deals" className="text-sky-300 hover:underline">Deal check</Link>
           <Link href="/tools/exposure" className="text-violet-300 hover:underline">Country exposure</Link>
           <Link href="/tools/exposure/heatmap" className="text-violet-300 hover:underline">Heat map</Link>
           <Link href="/tools/graph" className="text-pink-300 hover:underline">Knowledge graph</Link>

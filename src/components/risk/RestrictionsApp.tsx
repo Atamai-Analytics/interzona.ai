@@ -171,7 +171,7 @@ export function RestrictionsApp() {
         <Link href="/tools/risk" className="text-sm text-gray-400 hover:text-gray-200">← Supply risk</Link>
         <h1 className="text-lg font-semibold">Restriction history</h1>
         <p className="text-xs text-gray-400">When a country restricted exports before, what happened to the price, who filled the gap, and did it last?</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/price-war" className="text-sky-300 hover:underline">Price-war test</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/price-war" className="text-sky-300 hover:underline">Price-war test</Link><Link href="/tools/deals" className="text-sky-300 hover:underline">Deal check</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}

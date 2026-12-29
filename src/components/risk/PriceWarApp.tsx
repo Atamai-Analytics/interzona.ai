@@ -109,7 +109,7 @@ export function PriceWarApp() {
         <Link href="/tools/risk" className="text-sm text-gray-400 hover:text-gray-200">← Supply risk</Link>
         <h1 className="text-lg font-semibold">Price-war test</h1>
         <p className="text-xs text-gray-400">If a dominant producer pushes the price down, which projects are still worth building, and what guaranteed price would save the rest?</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/restrictions" className="text-sky-300 hover:underline">Restriction history</Link><Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs"><Link href="/tools/restrictions" className="text-sky-300 hover:underline">Restriction history</Link><Link href="/tools/deals" className="text-sky-300 hover:underline">Deal check</Link><Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}

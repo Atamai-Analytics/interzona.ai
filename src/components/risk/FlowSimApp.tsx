@@ -200,6 +200,18 @@ export function FlowSimApp() {
 
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
+          <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><b>Mining and refining</b> by country: IEA Global Critical Minerals Outlook 2026 (base case; 2030-2040 horizons are IEA projections).</li>
+            <li><b>Routes</b>: home supply first; the rest follows 2022-24 CEPII BACI trade shares (rare-earth compounds and metals by tonnes from mines, by value from refiners; NdFeB-grade magnets, at least US$10/kg, by tonnes). China&apos;s exports of separated oxides are kept even though China is short overall. Refinery feed not covered by IEA mine output is shown as &quot;other feed&quot; (stocks, recycling, unreported mining).</li>
+            <li><b>Magnet making</b> by country is an assumption (China about 90% in 2025); later horizons assume announced plants outside China (USA, EU, Vietnam, Korea).</li>
+            <li><b>Each day</b> every plant makes what its stock allows and ships in its normal shares; cross-border shipments arrive after the shipping lag; other producers ramp up their spare capacity and send it to the buyers who are short.</li>
+            <li><b>Not modelled</b>: prices, demand cuts or substitution, government stockpiles, magnets inside finished goods (motors, vehicles, turbines), and the split between light and heavy rare earths (dysprosium and terbium are even more concentrated in China and Myanmar).</li>
+            <li>Scenario arithmetic on recorded data and stated assumptions. It is not a forecast of events, volumes or prices.</li>
+            {credits.length > 0 && <li><b>Credits</b>: {credits.join("; ")}.</li>}
+          </ul>
+        </details>
         <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)]">
           <nav aria-label="Scenario library" className="space-y-3 rounded border border-gray-800 bg-gray-900/50 p-2 text-sm">
             {(["Shocks", "Structural"] as const).map((k) => (
@@ -314,19 +326,6 @@ export function FlowSimApp() {
                 </div>
               </>
             )}
-
-            <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-              <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li><b>Mining and refining</b> by country: IEA Global Critical Minerals Outlook 2026 (base case; 2030-2040 horizons are IEA projections).</li>
-                <li><b>Routes</b>: home supply first; the rest follows 2022-24 CEPII BACI trade shares (rare-earth compounds and metals by tonnes from mines, by value from refiners; NdFeB-grade magnets, at least US$10/kg, by tonnes). China&apos;s exports of separated oxides are kept even though China is short overall. Refinery feed not covered by IEA mine output is shown as &quot;other feed&quot; (stocks, recycling, unreported mining).</li>
-                <li><b>Magnet making</b> by country is an assumption (China about 90% in 2025); later horizons assume announced plants outside China (USA, EU, Vietnam, Korea).</li>
-                <li><b>Each day</b> every plant makes what its stock allows and ships in its normal shares; cross-border shipments arrive after the shipping lag; other producers ramp up their spare capacity and send it to the buyers who are short.</li>
-                <li><b>Not modelled</b>: prices, demand cuts or substitution, government stockpiles, magnets inside finished goods (motors, vehicles, turbines), and the split between light and heavy rare earths (dysprosium and terbium are even more concentrated in China and Myanmar).</li>
-                <li>Scenario arithmetic on recorded data and stated assumptions. It is not a forecast of events, volumes or prices.</li>
-                {credits.length > 0 && <li><b>Credits</b>: {credits.join("; ")}.</li>}
-              </ul>
-            </details>
           </section>
         </div>
       </main>

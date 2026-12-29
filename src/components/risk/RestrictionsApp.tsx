@@ -175,6 +175,22 @@ export function RestrictionsApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        {!chosen && (
+          <details className={`${box} text-xs text-gray-300`}>
+            <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li><b>Price afterwards</b>: the top of the first price rise that starts within three years of the announcement, against the level before it. Later, separate rises are not counted. &ldquo;Before&rdquo; is the last full year or, for nickel, which has monthly prices, six months ending a month ahead of the news. Moves under {BAND}% count as little change. If the price did not rise, the latest change is shown.</li>
+              <li><b>Other metals</b>: the average change in aluminium, copper, lead, nickel, tin and zinc at the same moment, leaving out the restricted metal. If they rose as much, the restriction is probably not the main reason.</li>
+              <li><b>Did a rise last?</b> gives the first date the price was back within {BAND}% of its old level, and when half the rise had gone if that was sooner. It may rise again later for other reasons.</li>
+              <li><b>Lost output replaced</b>: extra output from all other countries, as a share of what the restricting country lost, at its lowest point within three years. Some of that growth would have happened anyway.</li>
+              <li><b>Output is not exports.</b> A country can keep mining while it holds material back, so a restriction may not show in these figures.</li>
+              <li><b>Prices</b> for minor metals are yearly US averages, which hide short spikes; 2025 is a USGS estimate. Prices inside and outside China can differ widely.</li>
+              <li><b>Left out</b>: China&apos;s 2025 indium rule, which covers certain compounds and not the metal, and its 2025 heavy rare-earth rule, because the price we hold appears to follow the market inside China.</li>
+              <li><b>The idea behind it</b>: work on export controls suggests that short restrictions raise prices and then strand rival investors, while lasting ones bring new supply. None of the older cases here fits that neatly, so the page shows what happened rather than a verdict.</li>
+              {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
+            </ul>
+          </details>
+        )}
         {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
         {chosen && <CaseView key={chosen.c.id} r={chosen} close={() => open("")} />}
         {data && !chosen && (
@@ -184,20 +200,6 @@ export function RestrictionsApp() {
             <div className={`${box} overflow-x-auto`}><h2 className="text-sm font-medium">Old enough to judge</h2><CaseTable rows={rows.filter((r) => r.c.old)} open={open} /></div>
             <div className={`${box} overflow-x-auto`}><h2 className="text-sm font-medium">Too early to judge</h2><p className="text-xs text-gray-400">Most prices have reacted, but new mines take years.</p><CaseTable rows={rows.filter((r) => !r.c.old)} open={open} /></div>
             <p className="text-xs text-gray-400">* Date from news reports or search results, not yet checked against the official text.</p>
-            <details className={`${box} text-xs text-gray-300`}>
-              <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li><b>Price afterwards</b>: the top of the first price rise that starts within three years of the announcement, against the level before it. Later, separate rises are not counted. &ldquo;Before&rdquo; is the last full year or, for nickel, which has monthly prices, six months ending a month ahead of the news. Moves under {BAND}% count as little change. If the price did not rise, the latest change is shown.</li>
-                <li><b>Other metals</b>: the average change in aluminium, copper, lead, nickel, tin and zinc at the same moment, leaving out the restricted metal. If they rose as much, the restriction is probably not the main reason.</li>
-                <li><b>Did a rise last?</b> gives the first date the price was back within {BAND}% of its old level, and when half the rise had gone if that was sooner. It may rise again later for other reasons.</li>
-                <li><b>Lost output replaced</b>: extra output from all other countries, as a share of what the restricting country lost, at its lowest point within three years. Some of that growth would have happened anyway.</li>
-                <li><b>Output is not exports.</b> A country can keep mining while it holds material back, so a restriction may not show in these figures.</li>
-                <li><b>Prices</b> for minor metals are yearly US averages, which hide short spikes; 2025 is a USGS estimate. Prices inside and outside China can differ widely.</li>
-                <li><b>Left out</b>: China&apos;s 2025 indium rule, which covers certain compounds and not the metal, and its 2025 heavy rare-earth rule, because the price we hold appears to follow the market inside China.</li>
-                <li><b>The idea behind it</b>: work on export controls suggests that short restrictions raise prices and then strand rival investors, while lasting ones bring new supply. None of the older cases here fits that neatly, so the page shows what happened rather than a verdict.</li>
-                <li><b>Credits</b>: {data.credits.join("; ")}.</li>
-              </ul>
-            </details>
           </>
         )}
       </main>

@@ -158,6 +158,20 @@ export function DealsApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        {!chosen && (
+          <details className={`${box} text-xs text-gray-300`}>
+            <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {QUESTIONS.map(([k, question, why]) => <li key={k}><b>{question}</b> {why}</li>)}
+              <li><b>The idea behind it</b>: three ideas from the study of bargaining. Going first is risky when the other side can hold back. The side with better alternatives gets better terms. Promises only hold when they can be checked. They decide which questions we ask; nothing here is a calculated verdict.</li>
+              <li><b>Only deals with something published.</b> Many are not public: one 2026 study of 114 government minerals agreements knew 54 of them only from secondary reports. Published deals may not be typical.</li>
+              <li><b>Counts of promises</b> are our own word counts. They show the balance of the wording, not how much each promise is worth.</li>
+              <li><b>Price terms</b> follow the published description of each deal. The contracts use their own price measures, so real payments will differ.</li>
+              <li><b>Up to date to late December 2026.</b> Deals change, and later events are added by hand.</li>
+              {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
+            </ul>
+          </details>
+        )}
         {chosen ? <DealView key={chosen.id} d={chosen} data={data} failed={!!error} close={() => open("")} /> : (
           <>
             <div className="flex flex-wrap items-start gap-3"><p className="max-w-3xl flex-1 text-sm text-gray-300">{DEALS.length} deals, chosen by hand and read against the same five questions. Pick one for the details and the sources. This is a reading guide, not legal advice, and it gives no overall score.</p>
@@ -174,18 +188,6 @@ export function DealsApp() {
                 ))}</tbody>
               </table>
             </div>
-            <details className={`${box} text-xs text-gray-300`}>
-              <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {QUESTIONS.map(([k, question, why]) => <li key={k}><b>{question}</b> {why}</li>)}
-                <li><b>The idea behind it</b>: three ideas from the study of bargaining. Going first is risky when the other side can hold back. The side with better alternatives gets better terms. Promises only hold when they can be checked. They decide which questions we ask; nothing here is a calculated verdict.</li>
-                <li><b>Only deals with something published.</b> Many are not public: one 2026 study of 114 government minerals agreements knew 54 of them only from secondary reports. Published deals may not be typical.</li>
-                <li><b>Counts of promises</b> are our own word counts. They show the balance of the wording, not how much each promise is worth.</li>
-                <li><b>Price terms</b> follow the published description of each deal. The contracts use their own price measures, so real payments will differ.</li>
-                <li><b>Up to date to late December 2026.</b> Deals change, and later events are added by hand.</li>
-                {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
-              </ul>
-            </details>
           </>
         )}
       </main>

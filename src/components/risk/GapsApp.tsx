@@ -132,6 +132,17 @@ export function GapsApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
+          <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><b>Supply</b>: IEA Global Critical Minerals Outlook 2026, base case - output from operating mines and plants plus announced projects judged likely to go ahead. It is not a capacity ceiling: more projects can be found and built.</li>
+            <li><b>Demand</b>: IEA total demand for the mineral (battery-grade demand for graphite) under Stated Policies, Current Policies or High Demand; 2025 is the IEA base year.</li>
+            <li><b>Balance</b> = supply ÷ demand − 1. A stage is flagged short when it falls 5% or more below demand from 2030 on, and a bottleneck when it is also dominated by one country (60% or more of supply) or is 20% or more short.</li>
+            <li><b>Not in supply</b>: recycling and scrap (large for copper), stocks and unreported output, which is why some 2025 balances are below zero. Natural graphite mining is left out because total graphite demand includes synthetic graphite.</li>
+            <li>A gap is the room left for new projects, recycling or lower demand. It is not a forecast of shortages or prices: markets adjust through prices, substitution and new supply.</li>
+            {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
+          </ul>
+        </details>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-gray-400">Demand scenario:</span>
           {SCENARIOS.map((s) => <button key={s} onClick={() => setScenario(s)} aria-pressed={s === scenario} className={`rounded border px-3 py-1 ${s === scenario ? "border-amber-600 bg-amber-950/40 text-amber-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{SCENARIO_SHORT[s]}</button>)}
@@ -176,18 +187,6 @@ export function GapsApp() {
                 <ul className="list-disc space-y-1 pl-5 text-xs text-gray-300">{statements.map((s, i) => <li key={i}>{s}</li>)}</ul>
               </div>
             </div>
-
-            <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-              <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li><b>Supply</b>: IEA Global Critical Minerals Outlook 2026, base case - output from operating mines and plants plus announced projects judged likely to go ahead. It is not a capacity ceiling: more projects can be found and built.</li>
-                <li><b>Demand</b>: IEA total demand for the mineral (battery-grade demand for graphite) under Stated Policies, Current Policies or High Demand; 2025 is the IEA base year.</li>
-                <li><b>Balance</b> = supply ÷ demand − 1. A stage is flagged short when it falls 5% or more below demand from 2030 on, and a bottleneck when it is also dominated by one country (60% or more of supply) or is 20% or more short.</li>
-                <li><b>Not in supply</b>: recycling and scrap (large for copper), stocks and unreported output, which is why some 2025 balances are below zero. Natural graphite mining is left out because total graphite demand includes synthetic graphite.</li>
-                <li>A gap is the room left for new projects, recycling or lower demand. It is not a forecast of shortages or prices: markets adjust through prices, substitution and new supply.</li>
-                <li><b>Credits</b>: {data.credits.join("; ")}.</li>
-              </ul>
-            </details>
           </>
         )}
       </main>

@@ -97,6 +97,10 @@ export function ExposureApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
+          <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">{METHOD.map((m, i) => <li key={i}>{m}</li>)}{credits.length > 0 && <li><b>Credits</b>: {credits.join("; ")}.</li>}</ul>
+        </details>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-gray-400">Restrictions counted:</span>
           {(["2024", "2025"] as Basis[]).map((b) => <button key={b} onClick={() => setBasis(b)} aria-pressed={b === basis} className={`rounded border px-3 py-1 ${b === basis ? "border-amber-600 bg-amber-950/40 text-amber-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{b === "2024" ? "In force in 2024 (OECD)" : "Plus 2025 measures"}</button>)}
@@ -171,10 +175,6 @@ export function ExposureApp() {
                   </table>
                 </div>
               )}
-              <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-                <summary className="cursor-pointer text-sm text-gray-200">Method, sources and limits</summary>
-                <ul className="mt-2 list-disc space-y-1 pl-5">{METHOD.map((m, i) => <li key={i}>{m}</li>)}<li><b>Credits</b>: {credits.join("; ")}.</li></ul>
-              </details>
             </div>
           </div>
         )}

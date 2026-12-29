@@ -102,6 +102,9 @@ export function CompareApp() {
           {(["lists", "sources"] as const).map((t) => <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`rounded border px-3 py-1 ${tab === t ? "border-amber-600 bg-amber-950/40 text-amber-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{t === "lists" ? "Critical-mineral lists" : "USGS vs IEA"}</button>)}
         </div>
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        {data && tab === "sources" && sel && (
+          <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300"><summary className="cursor-pointer text-sm text-gray-200">Method and sources</summary><ul className="mt-2 list-disc space-y-1 pl-5"><li>USGS shares are of its world figure including &quot;other countries&quot;; countries it withholds are left out. IEA shares are of its world total; the IEA names its six or so largest producers and groups the rest.</li><li>Disagreement = half the sum of share differences over countries both sources name (0 = identical).</li><li>{data.credits.join("; ")}.</li></ul></details>
+        )}
         {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
 
         {data && tab === "lists" && mx && (
@@ -165,7 +168,6 @@ export function CompareApp() {
             </div>
             <div className="space-y-3 text-sm">
               <div className="rounded border border-gray-800 bg-gray-900/50 p-3"><div className="mb-2 font-medium">{sel.label}</div><ul className="list-disc space-y-1 pl-5 text-xs text-gray-300">{srcStatements.map((s, i) => <li key={i}>{s}</li>)}</ul><p className="mt-2 text-xs text-gray-400">{overall}</p></div>
-              <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300"><summary className="cursor-pointer text-sm text-gray-200">Method and sources</summary><ul className="mt-2 list-disc space-y-1 pl-5"><li>USGS shares are of its world figure including &quot;other countries&quot;; countries it withholds are left out. IEA shares are of its world total; the IEA names its six or so largest producers and groups the rest.</li><li>Disagreement = half the sum of share differences over countries both sources name (0 = identical).</li><li>{data.credits.join("; ")}.</li></ul></details>
             </div>
           </div>
         )}

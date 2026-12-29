@@ -113,6 +113,19 @@ export function PriceWarApp() {
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        <details className={`${box} text-xs text-gray-300`}>
+          <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><b>Break-even price</b>: the price at which a project only just earns the return its own study asks for. Below it, the project is <b>under water</b>. That does not mean a mine would close, only that building it no longer meets the target.</li>
+            <li><b>Method</b>: each study&apos;s after-tax value is lowered as the price falls, using its yearly output, life and discount rate. About 59% of each lost dollar of sales comes off the value; tax, royalties and the wait before first sales absorb the rest. Where a study gives its running cost, the break-even is never set below that cost plus the cost of building.</li>
+            <li><b>How good is it?</b> Seven studies publish their value at two prices or state a break-even. The 59% is the middle of those seven, and six of them fall between 50% and 65%, which sets the range shown. The seventh, Salar de Arizaro, is 93%, so a project can fall outside its range. Those seven projects use their own study&apos;s figures.</li>
+            <li><b>Confidence needed</b> is a coordination game from game theory: a developer won&apos;t build without a buyer, and a buyer&apos;s promise is worth little if it can be broken. It compares building with the guarantee honoured, building with the buyer gone, and not building. It covers only the developer&apos;s side; it does not predict what a buyer will do or what secure supply is worth to them.</li>
+            <li><b>The guarantee</b> is assumed to last the project&apos;s whole life. Real ones are usually shorter, which would raise the confidence needed. If the buyer leaves, the developer is assumed to get the market price from the start, and to lose at most the initial cost of building.</li>
+            <li><b>Prices</b> are held flat for the whole project life, in the study&apos;s own money. By-products such as gold stay at the study&apos;s price. Older studies may understate today&apos;s costs. Spodumene is put on a 6% lithia basis in proportion to grade; graphite projects sell different flake sizes, so one price does not fit them equally well.</li>
+            <li>This is a comparison of published studies, not investment advice or a forecast.</li>
+            {data && <li><b>Credits</b>: {data.credits.join("; ")}.</li>}
+          </ul>
+        </details>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {PRODUCTS.map((p) => <button key={p.key} onClick={() => { setProduct(p.key); setOpen(null); }} aria-pressed={p.key === product} className={`rounded border px-3 py-1 ${p.key === product ? "border-sky-600 bg-sky-950/40 text-sky-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{p.label}</button>)}
           <button onClick={download} disabled={!data} className="ml-auto rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button>
@@ -179,20 +192,6 @@ export function PriceWarApp() {
                 </table>
               </div>
             )}
-
-            <details className={`${box} text-xs text-gray-300`}>
-              <summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li><b>Break-even price</b>: the price at which a project only just earns the return its own study asks for. Below it, the project is <b>under water</b>. That does not mean a mine would close, only that building it no longer meets the target.</li>
-                <li><b>Method</b>: each study&apos;s after-tax value is lowered as the price falls, using its yearly output, life and discount rate. About 59% of each lost dollar of sales comes off the value; tax, royalties and the wait before first sales absorb the rest. Where a study gives its running cost, the break-even is never set below that cost plus the cost of building.</li>
-                <li><b>How good is it?</b> Seven studies publish their value at two prices or state a break-even. The 59% is the middle of those seven, and six of them fall between 50% and 65%, which sets the range shown. The seventh, Salar de Arizaro, is 93%, so a project can fall outside its range. Those seven projects use their own study&apos;s figures.</li>
-                <li><b>Confidence needed</b> is a coordination game from game theory: a developer won&apos;t build without a buyer, and a buyer&apos;s promise is worth little if it can be broken. It compares building with the guarantee honoured, building with the buyer gone, and not building. It covers only the developer&apos;s side; it does not predict what a buyer will do or what secure supply is worth to them.</li>
-                <li><b>The guarantee</b> is assumed to last the project&apos;s whole life. Real ones are usually shorter, which would raise the confidence needed. If the buyer leaves, the developer is assumed to get the market price from the start, and to lose at most the initial cost of building.</li>
-                <li><b>Prices</b> are held flat for the whole project life, in the study&apos;s own money. By-products such as gold stay at the study&apos;s price. Older studies may understate today&apos;s costs. Spodumene is put on a 6% lithia basis in proportion to grade; graphite projects sell different flake sizes, so one price does not fit them equally well.</li>
-                <li>This is a comparison of published studies, not investment advice or a forecast.</li>
-                <li><b>Credits</b>: {data.credits.join("; ")}.</li>
-              </ul>
-            </details>
             <details className={`${box} text-xs text-gray-300`}>
               <summary className="cursor-pointer text-sm text-gray-200">{info.mineral} projects left out ({left.length})</summary>
               <ul className="mt-2 list-disc space-y-1 pl-5">{left.map((x) => <li key={x.id}>{x.name}: {x.reason.charAt(0).toLowerCase() + x.reason.slice(1)}.</li>)}</ul>

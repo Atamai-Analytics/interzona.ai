@@ -206,6 +206,18 @@ export function MonteCarloApp() {
 
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
+        <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
+          <summary className="cursor-pointer text-sm text-gray-200">Method and limits</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><b>Each run</b> is one pass of the day-by-day <Link href="/tools/risk/simulator" className="text-emerald-300 hover:underline">supply-chain simulator</Link> on the same network. Before it, every event is switched on with its assumed chance, and its size, start day and length are drawn evenly from the ranges you set; stocks (as a multiple of the base days), spare capacity, ramp-up time and shipping time are drawn the same way.</li>
+            <li><b>The 1-in-20 bad case</b> is the 95th percentile of world demand not met across runs; &quot;runs short&quot; counts runs with more than 0.05% of demand unmet.</li>
+            <li><b>What drives the result</b>: each input&apos;s draws are split into thirds; the bar is the mean demand unmet in the top third minus the bottom third (an event&apos;s input is its size: whether it happened × cut × share of the run it lasted). The hover also shows the Spearman rank correlation.</li>
+            <li><b>Events are drawn independently</b>. In reality a China magnet ban and an oxide squeeze are likely to come together; to model that, add one event that cuts every stage.</li>
+            <li><b>Same seed, same answer</b>: change the seed to check that the result does not depend on the particular draws (with 500 runs the 1-in-20 case usually moves by a few tenths of a point).</li>
+            <li>Everything the simulator leaves out is left out here too: prices, demand cuts or substitution, government stockpiles, magnets inside finished goods, and light vs heavy rare earths.</li>
+            {credits.length > 0 && <li><b>Credits</b>: {credits.join("; ")}.</li>}
+          </ul>
+        </details>
         <p className="rounded border border-amber-800 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">The chances you set are assumptions, not measured odds: nobody can measure the probability of an export ban. Results show what follows from those assumptions and the recorded network. They are not a forecast of events, volumes or prices.</p>
         <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)]">
           <nav aria-label="Starting points" className="space-y-1 rounded border border-gray-800 bg-gray-900/50 p-2 text-sm">
@@ -317,19 +329,6 @@ export function MonteCarloApp() {
                 </div>
               </div>
             )}
-
-            <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300">
-              <summary className="cursor-pointer text-sm text-gray-200">Method and limits</summary>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                <li><b>Each run</b> is one pass of the day-by-day <Link href="/tools/risk/simulator" className="text-emerald-300 hover:underline">supply-chain simulator</Link> on the same network. Before it, every event is switched on with its assumed chance, and its size, start day and length are drawn evenly from the ranges you set; stocks (as a multiple of the base days), spare capacity, ramp-up time and shipping time are drawn the same way.</li>
-                <li><b>The 1-in-20 bad case</b> is the 95th percentile of world demand not met across runs; &quot;runs short&quot; counts runs with more than 0.05% of demand unmet.</li>
-                <li><b>What drives the result</b>: each input&apos;s draws are split into thirds; the bar is the mean demand unmet in the top third minus the bottom third (an event&apos;s input is its size: whether it happened × cut × share of the run it lasted). The hover also shows the Spearman rank correlation.</li>
-                <li><b>Events are drawn independently</b>. In reality a China magnet ban and an oxide squeeze are likely to come together; to model that, add one event that cuts every stage.</li>
-                <li><b>Same seed, same answer</b>: change the seed to check that the result does not depend on the particular draws (with 500 runs the 1-in-20 case usually moves by a few tenths of a point).</li>
-                <li>Everything the simulator leaves out is left out here too: prices, demand cuts or substitution, government stockpiles, magnets inside finished goods, and light vs heavy rare earths.</li>
-                {credits.length > 0 && <li><b>Credits</b>: {credits.join("; ")}.</li>}
-              </ul>
-            </details>
           </section>
         </div>
       </main>

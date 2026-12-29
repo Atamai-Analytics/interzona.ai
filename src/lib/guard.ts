@@ -30,6 +30,9 @@ export const LIMITS = {
   // Cost units are input-equivalent tokens: input + 0.1 x cache reads + 1.25 x cache writes + 5 x output. A typical question is roughly 15,000-40,000.
   visitorDayUnits: n("GUARD_VISITOR_DAY_UNITS", 1_500_000),
   globalDayUnits: n("GUARD_GLOBAL_DAY_UNITS", 8_000_000),
+  // "Read a contract" by invited guests: counted apart from questions, because the longest contract costs about 45 US cents.
+  contractsPerGuestDay: n("GUARD_CONTRACTS_PER_GUEST_DAY", 2),
+  contractsAllGuestsDay: n("GUARD_CONTRACTS_ALL_GUESTS_DAY", 10),
   sandboxRunsPerQuestion: n("GUARD_SANDBOX_RUNS", 4),
 };
 
@@ -177,15 +180,28 @@ export type Admission = { ok: true; setCookie: string | null; finish: (totals: {
 /** Questions an invitation has used today (counted when a question is accepted). */
 export const inviteQuestionsToday = (inviteId: string) => store().get(`v:inv_${inviteId}:req:${new Date().toISOString().slice(0, 10)}`);
 
+const today = () => new Date().toISOString().slice(0, 10);
+/** Contract limits must hold, so they never fall back to one server's memory: no shared store in production means no reading. */
+const strictStore = (): Store | null => redisStore() ?? (process.env.NODE_ENV === "production" ? null : memoryStore);
+
+/** How many contracts this guest can still read today (the limit for all guests together counts too). Throws when the counters cannot be read. */
+export async function contractsLeft(inviteId: string): Promise<number> {
+  const st = strictStore();
+  if (!st) throw new Error("no shared counter store");
+  const [mine, all] = await Promise.all([st.get(`v:inv_${inviteId}:contracts:${today()}`), st.get(`contracts:${today()}`)]);
+  return Math.max(0, Math.min(LIMITS.contractsPerGuestDay - mine, LIMITS.contractsAllGuestsDay - all));
+}
+
 /**
  * Decides whether a question may start. A visitor who arrived through a personal invite link is counted under that invitation (its own daily
  * allowance, its own usage record) instead of the browser cookie, and is refused once the invitation is switched off or has expired.
+ * `contract` marks "Read a contract": a guest needs the setting on their invitation, and it uses their contract allowance, not their questions.
  */
-export async function admit(req: NextRequest, opts: { session?: Session | null; question?: string } = {}): Promise<Admission | Rejection> {
+export async function admit(req: NextRequest, opts: { session?: Session | null; question?: string; contract?: boolean } = {}): Promise<Admission | Rejection> {
   const ident = identify(req);
   const { ip, setCookie } = ident;
   let vid = ident.vid;
-  const bypass = bypassOk(req);
+  const bypass = !opts.contract && bypassOk(req);
   const day = new Date().toISOString().slice(0, 10);
   const st = store();
   const who = (inv?: import("@/lib/invites").Invite | null): import("@/lib/activity").ActivityWho =>
@@ -209,6 +225,7 @@ export async function admit(req: NextRequest, opts: { session?: Session | null; 
     if (!invite || status !== "active")
       return reject(403, "invite_ended", status === "expired" ? "Your invitation has expired. Please ask for a new link." : "This invitation is no longer active. Please contact the person who invited you.");
     vid = `inv_${invite.id}`;
+    if (opts.contract && invite.contracts !== true) return reject(403, "no_contracts", "Reading a contract is not switched on for your invitation.");
   }
 
   if (!bypass) {
@@ -222,8 +239,22 @@ export async function admit(req: NextRequest, opts: { session?: Session | null; 
     const tenMin = Math.floor(Date.now() / 600_000);
     if ((await st.incr(`v:${vid}:w:${tenMin}`, 1, 900)) > LIMITS.perVisitor10Min)
       return reject(429, "too_fast", "You're asking questions quickly. Please wait a few minutes before the next one.", 300);
+    if (opts.contract && invite) {
+      try {
+        const strict = strictStore();
+        if (!strict) throw new Error("no shared counter store");
+        const all = "Today's contract readings for all guests have been used. Please try again tomorrow, or enter the deal yourself.";
+        if ((await strict.get(`contracts:${day}`)) >= LIMITS.contractsAllGuestsDay) return reject(429, "capacity", all, 3600);
+        if ((await strict.incr(`v:${vid}:contracts:${day}`, 1, 129600)) > LIMITS.contractsPerGuestDay)
+          return reject(429, "daily_limit", `You have read today's ${LIMITS.contractsPerGuestDay} contracts. Please come back tomorrow, or enter the deal yourself.`, 3600);
+        if ((await strict.incr(`contracts:${day}`, 1, 129600)) > LIMITS.contractsAllGuestsDay) return reject(429, "capacity", all, 3600);
+      } catch (e) {
+        console.error("[guard] contract limits could not be checked:", String(e).slice(0, 120));
+        return reject(503, "limits_unavailable", "We couldn't check today's limit just now, so nothing was sent to the AI. Please try again in a moment.", 10);
+      }
+    }
     const dayLimit = invite ? invite.dailyLimit : LIMITS.perVisitorDay;
-    if ((await st.incr(`v:${vid}:req:${day}`, 1, 129600)) > dayLimit)
+    if (!(opts.contract && invite) && (await st.incr(`v:${vid}:req:${day}`, 1, 129600)) > dayLimit)
       return reject(429, "daily_limit", invite ? `You have used today's ${dayLimit} ${dayLimit === 1 ? "question" : "questions"} on this invitation. Please come back tomorrow.` : "You have reached today's question limit for this demo. Please come back tomorrow, or get in touch for extended access.", 3600);
     // Invited guests are counted under their invitation, so an office sharing one connection is not cut off by the per-connection limit (the global limits still apply).
     if (!invite && (await st.incr(`ip:${ip}:req:${day}`, 1, 129600)) > LIMITS.perIpDay)
@@ -256,7 +287,7 @@ export async function admit(req: NextRequest, opts: { session?: Session | null; 
         try {
           const { recordInviteUse } = await import("@/lib/invites");
           const tools = Array.isArray(extra?.tools) ? (extra!.tools as string[]) : [];
-          await recordInviteUse(invite.id, { question: opts.question ?? "", units, tools });
+          await recordInviteUse(invite.id, { question: opts.question ?? "", units, tools, contract: opts.contract });
         } catch (e) {
           console.error("[guard] could not record invite use:", String(e).slice(0, 120));
         }

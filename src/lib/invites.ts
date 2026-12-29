@@ -16,8 +16,10 @@ export type Invite = {
   revoked: boolean;
   /** Who created it: absent or "owner" for the owner, otherwise the inviter's name (e.g. "Guy"). */
   createdBy?: string;
+  /** May use "Read a contract" on the deal check. Absent means no; only the owner can set it. */
+  contracts?: boolean;
 };
-export type InviteStats = { questions: number; units: number; lastSeen: number | null; up: number; down: number };
+export type InviteStats = { questions: number; contracts: number; units: number; lastSeen: number | null; up: number; down: number };
 export type { InviteStatus } from "@/lib/invite-state";
 export { inviteStatus } from "@/lib/invite-state";
 import type { InviteStatus } from "@/lib/invite-state";
@@ -40,6 +42,7 @@ export async function createInvite(input: {
   days?: number;
   dailyLimit?: number;
   createdBy?: string;
+  contracts?: boolean;
   /** Upper bounds (an inviter's are lower than the owner's 90 days / 200 a day). */
   maxDays?: number;
   maxDaily?: number;
@@ -58,6 +61,7 @@ export async function createInvite(input: {
     dailyLimit: Math.min(Math.max(Math.floor(input.dailyLimit ?? 30), 1), maxDaily),
     revoked: false,
     ...(input.createdBy && input.createdBy !== "owner" ? { createdBy: input.createdBy.slice(0, 40) } : {}),
+    ...(input.contracts === true ? { contracts: true } : {}),
   };
   const token = "iv_" + crypto.randomBytes(24).toString("base64url");
   await redis([
@@ -87,6 +91,15 @@ export async function revokeInvite(id: string, revoked = true): Promise<boolean>
   return true;
 }
 
+/** Lets the person behind an invitation read contracts, or stops them; their link stays the same. */
+export async function setInviteContracts(id: string, on: boolean): Promise<boolean> {
+  const inv = await getInvite(id);
+  if (!inv) return false;
+  inv.contracts = on;
+  await redis([["SET", `invite:${id}`, JSON.stringify(inv)]]);
+  return true;
+}
+
 export async function listInvites(): Promise<(Invite & { status: InviteStatus; stats: InviteStats })[]> {
   const ids = ((await redis([["SMEMBERS", "invites"]]))[0] as string[]) ?? [];
   if (ids.length === 0) return [];
@@ -101,17 +114,17 @@ export async function listInvites(): Promise<(Invite & { status: InviteStatus; s
     out.push({
       ...inv,
       status: inviteStatus(inv),
-      stats: { questions: Number(h.questions ?? 0), units: Number(h.units ?? 0), lastSeen: h.lastSeen ? Number(h.lastSeen) : null, up: Number(h.up ?? 0), down: Number(h.down ?? 0) },
+      stats: { questions: Number(h.questions ?? 0), contracts: Number(h.contracts ?? 0), units: Number(h.units ?? 0), lastSeen: h.lastSeen ? Number(h.lastSeen) : null, up: Number(h.up ?? 0), down: Number(h.down ?? 0) },
     });
   });
   return out.sort((a, b) => b.created - a.created);
 }
 
 /** Records one question against an invitation: totals, last seen, and the question text (shortened) for the owner's activity view. */
-export async function recordInviteUse(id: string, use: { question: string; units: number; models?: string[]; tools?: string[] }) {
+export async function recordInviteUse(id: string, use: { question: string; units: number; models?: string[]; tools?: string[]; contract?: boolean }) {
   const t = now();
   await redis([
-    ["HINCRBY", `invite:${id}:stats`, "questions", 1],
+    ["HINCRBY", `invite:${id}:stats`, use.contract ? "contracts" : "questions", 1],
     ["HINCRBY", `invite:${id}:stats`, "units", Math.max(0, Math.round(use.units))],
     ["HSET", `invite:${id}:stats`, "lastSeen", t],
     ["LPUSH", `invite:${id}:log`, JSON.stringify({ t, q: use.question.replace(/\s+/g, " ").slice(0, 240), units: Math.round(use.units), tools: (use.tools ?? []).slice(0, 8) })],

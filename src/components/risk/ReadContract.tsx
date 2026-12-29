@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cents, check, hideNames, joinPages, MAX_NAMES, MAX_TEXT, MIN_TEXT, suggestionLabel, tidy, toDeal, words, type Item, type Reading } from "@/lib/contract";
+import { cents, check, CONSENT, hideNames, joinPages, MAX_NAMES, MAX_TEXT, MIN_TEXT, suggestionLabel, tidy, toDeal, words, type Item, type Reading } from "@/lib/contract";
 import { LOOK_FOR } from "@/lib/own-deal";
 import { pdfPages } from "@/lib/pdf-text";
 import { box, QUESTIONS, type Data } from "./deal-parts";
@@ -17,8 +17,11 @@ const PRICE_NAMES: Record<string, string> = { floor: "Floor: lowest price the se
 const nameList = (s: string) => s.split("\n").map((n) => n.trim()).filter(Boolean);
 
 export function useReader() {
-  const [allowed, setAllowed] = useState(false), [s, setS] = useState<State>(EMPTY), stop = useRef<AbortController | null>(null), run = useRef(0);
-  useEffect(() => { fetch("/api/deals/read").then((r) => (r.ok ? r.json() : null)).then((j) => setAllowed(j?.allowed === true)).catch(() => undefined); }, []);
+  // left and limit: a guest's contracts for today; the owner has none.
+  const [access, setAccess] = useState<{ allowed: boolean; left?: number; limit?: number }>({ allowed: false }), [s, setS] = useState<State>(EMPTY), stop = useRef<AbortController | null>(null), run = useRef(0);
+  // After a read only the count is refreshed: a failed check must not take the page, and the text in it, away.
+  const refresh = useCallback((first: boolean) => { fetch("/api/deals/read").then((r) => (r.ok ? r.json() : null)).then((j) => { if (first || j?.allowed === true) setAccess({ allowed: j?.allowed === true, left: j?.left, limit: j?.limit }); }).catch(() => undefined); }, []);
+  useEffect(() => refresh(true), [refresh]);
   const set = useCallback((x: Partial<State>) => setS((o) => ({ ...o, ...x })), []);
   const holds = s.pages.length > 0 || s.paste.trim() !== "";
   useEffect(() => {
@@ -39,16 +42,17 @@ export function useReader() {
     const mine = ++run.current, { pages, hidden } = hideNames(s.pages, nameList(s.names)), abort = new AbortController();
     stop.current = abort;
     set({ busy: "ai", error: "" });
-    const done = (x: Partial<State>) => { if (mine === run.current) set({ busy: "", ...x }); };
+    const done = (x: Partial<State>) => { if (mine === run.current) set({ busy: "", agreed: false, ...x }); };
     try {
-      const r = await fetch("/api/deals/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: joinPages(pages), agreed: s.agreed }), signal: abort.signal });
+      const r = await fetch("/api/deals/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: joinPages(pages), agreed: s.agreed && CONSENT.version }), signal: abort.signal });
       if (!r.ok) return done({ error: ((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "The contract could not be read just now." });
       const last = (await r.text()).trim().split("\n").map((l) => JSON.parse(l) as { type: string; message?: string; items?: Item[] }).findLast((e) => e.type !== "wait");
       if (last?.type === "done" && last.items) done({ reading: check(last.items, pages, hidden), used: [], moved: false });
       else done({ error: last?.message ?? "The answer was cut off. Please try again." });
     } catch { done({ error: abort.signal.aborted ? "Stopped. The part already read may still be charged." : "The connection was lost. Please try again." }); }
+    finally { refresh(false); }
   };
-  return { allowed, s, set, clear, openPdf, send, cancel: () => stop.current?.abort(), holds };
+  return { ...access, s, set, clear, openPdf, send, cancel: () => stop.current?.abort(), holds };
 }
 export type Reader = ReturnType<typeof useReader>;
 
@@ -64,9 +68,7 @@ export function ReadContract({ r, data, open }: { r: Reader; data: Data | null; 
           <summary className="cursor-pointer text-gray-200">What happens to the text</summary>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             <li>A PDF is opened in your browser. The file itself is not uploaded.</li>
-            <li>Nothing is sent until you have seen the text and pressed “Send to the AI”. Then the text goes through our server to Anthropic, the company behind the AI.</li>
-            <li>We do not store the text or the answers. Our activity log only records that a contract was read.</li>
-            <li>Anthropic&apos;s standard terms say it deletes the text within 30 days and does not train on it. Text its safety systems flag can be kept for up to 2 years.</li>
+            <li>Nothing is sent until you have seen the text and pressed “Send to the AI”. The page then says where it goes and asks you to confirm that you may share it.</li>
             <li>Many contracts forbid sharing them with others. Hiding names may not be enough: check before you send.</li>
           </ul>
         </details>
@@ -95,8 +97,13 @@ function CheckText({ r }: { r: Reader }) {
       <p className="text-xs text-gray-400">Each name is replaced before sending and put back in the answers. List every form of a name, such as the short one. Addresses, places and signatures are not hidden unless you add them. Up to {MAX_NAMES} names.</p>
       {hidden.length > 0 && <ul className="text-sm text-gray-300">{hidden.map((h) => <li key={h.name} className={h.count ? "" : "text-amber-200"}>{h.name} → {h.count ? `${h.put}, ${h.count} ${h.count === 1 ? "time" : "times"}` : "not in the text"}</li>)}</ul>}
       <div><div className="text-sm">Exactly this text will be sent</div><div tabIndex={0} role="region" aria-label="Text to be sent" className="mt-1 max-h-80 overflow-y-auto whitespace-pre-wrap break-words rounded border border-gray-800 bg-gray-950 p-2 text-xs text-gray-300">{text}</div></div>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" disabled={busy} checked={s.agreed} onChange={(e) => set({ agreed: e.target.checked })} className="mt-1 accent-sky-500" /> I am allowed to share this text with an AI service.</label>
-      <div className="flex flex-wrap items-center gap-3"><button disabled={!s.agreed || long || s.busy !== ""} onClick={() => void r.send()} className={main}>Send to the AI</button>
+      <div className="max-w-3xl rounded border border-gray-700 p-3 text-sm">
+        <h3 className="font-semibold">Before you send this contract</h3>
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-gray-300">{CONSENT.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        <label className="mt-3 flex items-start gap-2"><input type="checkbox" disabled={busy} checked={s.agreed} onChange={(e) => set({ agreed: e.target.checked })} className="mt-1 accent-sky-500" /> {CONSENT.promise}</label>
+      </div>
+      {r.limit !== undefined && <p className="text-sm text-gray-300">{r.left} of {r.limit} contracts left today. A reading counts even if you stop it.</p>}
+      <div className="flex flex-wrap items-center gap-3"><button disabled={!s.agreed || long || r.left === 0 || s.busy !== ""} onClick={() => void r.send()} className={main}>Send to the AI</button>
         {busy && <><p role="status" className="text-sm text-gray-300">Reading… this usually takes less than a minute.</p><button onClick={r.cancel} className={button}>Stop</button></>}</div>
     </div>
   );

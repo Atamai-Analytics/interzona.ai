@@ -11,7 +11,8 @@ type Row = {
   dailyLimit: number;
   status: "active" | "expired" | "revoked";
   createdBy?: string;
-  stats: { questions: number; units: number; lastSeen: number | null; up: number; down: number };
+  contracts?: boolean;
+  stats: { questions: number; contracts: number; units: number; lastSeen: number | null; up: number; down: number };
 };
 type Limits = { maxDays: number; maxDaily: number; maxActive: number };
 type Req = { t: number; kind: string; text: string; about: string; name: string };
@@ -38,6 +39,7 @@ export function InviteAdmin() {
   const [note, setNote] = useState("");
   const [days, setDays] = useState(14);
   const [limit, setLimit] = useState(15);
+  const [contracts, setContracts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState<{ name: string; link: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -66,11 +68,12 @@ export function InviteAdmin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const out = (await api({ action: "create", name, note, days, dailyLimit: limit })) as { invite: Row; link: string };
+      const out = (await api({ action: "create", name, note, days, dailyLimit: limit, contracts })) as { invite: Row; link: string };
       setFresh({ name: out.invite.name, link: out.link });
       setCopied(false);
       setName("");
       setNote("");
+      setContracts(false);
       await load();
     } catch (err) {
       setError((err as Error).message);
@@ -81,6 +84,15 @@ export function InviteAdmin() {
   async function setRevoked(id: string, revoke: boolean) {
     try {
       await api({ action: revoke ? "revoke" : "restore", id });
+      await load();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function setReading(id: string, on: boolean) {
+    try {
+      await api({ action: "contracts", id, on });
       await load();
     } catch (err) {
       setError((err as Error).message);
@@ -136,6 +148,12 @@ export function InviteAdmin() {
           Questions per day (1–{maxDaily})
           <input className={field + " mt-1"} type="number" min={1} max={maxDaily} value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
         </label>
+        {!inviter && (
+          <label className="flex items-start gap-2 text-xs text-gray-300 sm:col-span-2">
+            <input type="checkbox" className="mt-0.5" checked={contracts} onChange={(e) => setContracts(e.target.checked)} />
+            Can read contracts on the Deal check page (2 a day, 10 a day for all guests together). Contracts have their own count, apart from questions.
+          </label>
+        )}
         <button type="submit" disabled={busy || !name.trim()} className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-900 disabled:opacity-50 sm:col-span-2">
           {busy ? "Creating…" : "Create invitation link"}
         </button>
@@ -175,12 +193,19 @@ export function InviteAdmin() {
                 {r.note && <p className="text-xs text-gray-500">{r.note}</p>}
                 <p className="mt-1 text-xs text-gray-400">
                   Expires {when(r.expires)} · {r.dailyLimit} questions/day · {r.stats.questions} asked · 👍 {r.stats.up} · 👎 {r.stats.down} · last seen {when(r.stats.lastSeen)}
+                  {!inviter && (r.contracts || r.stats.contracts > 0) && <> · {r.stats.contracts} {r.stats.contracts === 1 ? "contract" : "contracts"} read</>}
                   {!inviter && <> · {Math.round(r.stats.units / 1000).toLocaleString("en-US")}k cost units</>}
                 </p>
-                <div className="mt-2 flex gap-2">
+                {!inviter && r.contracts && <p className="mt-1 text-xs text-sky-300">Can read contracts</p>}
+                <div className="mt-2 flex flex-wrap gap-2">
                   {!inviter && (
                     <button className="rounded-md border border-gray-700 px-2 py-1 text-xs" onClick={() => showLog(r.id)}>
                       {openLog?.id === r.id ? "Hide questions" : "Recent questions"}
+                    </button>
+                  )}
+                  {!inviter && (r.contracts || r.status === "active") && (
+                    <button className="rounded-md border border-gray-700 px-2 py-1 text-xs" onClick={() => setReading(r.id, !r.contracts)}>
+                      {r.contracts ? "Stop contract reading" : "Let them read contracts"}
                     </button>
                   )}
                   {r.status === "revoked" ? (

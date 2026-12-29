@@ -2,6 +2,18 @@
 // Pure functions, used by the browser (ReadContract.tsx) and by the server route (api/deals/read). The contract is never stored or logged.
 import { blankDeal, KEYS, PICKS, pickLabel, type Key, type OwnDeal } from "./own-deal.ts";
 
+/** What a visitor agrees to before a contract is sent. The version is stored with each read, so give it a new date whenever the words change (a test checks this). */
+export const CONSENT = {
+  version: "2026-12-29",
+  points: [
+    "The text goes through Interzona's server to Anthropic, the company behind the AI. Interzona does not keep the text or the answers.",
+    "Anthropic's standard terms say it deletes the text within 30 days and does not train on it. Text its safety systems flag can be kept for up to 2 years.",
+    "Interzona records that you read a contract, when, and how long it was, but not what it says.",
+    "The answers are written by AI and can be wrong. They are not legal advice.",
+  ],
+  promise: "I have the right to share this text with Interzona and its AI provider, and doing so does not break a confidentiality agreement.",
+};
+
 export const MIN_TEXT = 400, MAX_TEXT = 500_000, MAX_PAGES = 600, MAX_PDF = 40_000_000, MAX_NAMES = 20;
 
 /** Joins the broken lines of a PDF page into sentences; a line that ends a sentence, or a blank line, keeps its break. */

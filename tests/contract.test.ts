@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { check, findQuote, hideNames, parseReply, showNames, suggestionLabel, SYSTEM, tidy, toDeal, type Block } from "../src/lib/contract.ts";
+import { CONSENT, check, findQuote, hideNames, parseReply, showNames, suggestionLabel, SYSTEM, tidy, toDeal, type Block } from "../src/lib/contract.ts";
 import { KEYS, PICKS, problems } from "../src/lib/own-deal.ts";
 
 const PAGES = ["Offtake Agreement between Red Hill Mining Limited and Blue Metals Inc.\nThe Seller shall deliver first concentrate by 1 March 2028.", "Either party may terminate on 90 days' written notice.\nThe price shall not be less than US$1,110 per tonne. The Buyer keeps 30% of any gain."];
@@ -44,3 +45,8 @@ test("only the chosen answers reach the form, which still needs checking by the 
   assert.equal(toDeal({ ...r, mineral: "Tellurium" }, new Set(), "x", ["Copper"]).mineral, "Tellurium");
 });
 test("the instructions offer exactly the form's answers", () => { for (const k of KEYS) for (const [c] of PICKS[k]) assert.ok(SYSTEM.includes(`${c} (`), `${k} ${c}`); });
+
+test("the wording a visitor agrees to only changes together with its version", () => {
+  const print = createHash("sha256").update(JSON.stringify([CONSENT.points, CONSENT.promise])).digest("hex").slice(0, 16);
+  assert.deepEqual([CONSENT.version, print], ["2026-12-29", "df0c121c043a0cb6"]);
+});

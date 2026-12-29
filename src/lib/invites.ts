@@ -16,8 +16,6 @@ export type Invite = {
   revoked: boolean;
   /** Who created it: absent or "owner" for the owner, otherwise the inviter's name (e.g. "Guy"). */
   createdBy?: string;
-  /** The supply and project lenses of the Decision Lab, switched on by the owner for this one guest. Absent = off. */
-  lenses?: boolean;
 };
 export type InviteStats = { questions: number; units: number; lastSeen: number | null; up: number; down: number };
 export type { InviteStatus } from "@/lib/invite-state";
@@ -85,16 +83,6 @@ export async function revokeInvite(id: string, revoked = true): Promise<boolean>
   const inv = await getInvite(id);
   if (!inv) return false;
   inv.revoked = revoked;
-  await redis([["SET", `invite:${id}`, JSON.stringify(inv)]]);
-  return true;
-}
-
-/** Owner only: show or hide the supply and project lenses for one invitation. */
-export async function setInviteLenses(id: string, on: boolean): Promise<boolean> {
-  const inv = await getInvite(id);
-  if (!inv) return false;
-  if (on) inv.lenses = true;
-  else delete inv.lenses;
   await redis([["SET", `invite:${id}`, JSON.stringify(inv)]]);
   return true;
 }

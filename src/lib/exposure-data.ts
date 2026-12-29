@@ -1,7 +1,6 @@
 import { runReadOnlyQuery } from "@/lib/db";
 import type { Dataset, Evidence } from "@/lib/types";
 import { rankCountries, mineralScores, countryStatements, driver, scoreOf, meanOf, highOf, usd, MAJOR_USD_M, METHOD, type Basis, type ExpRow, type ExpSummary } from "@/lib/exposure";
-import type { RefKind, Refs } from "@/lib/supplylens";
 
 // Server side of the country exposure index (/tools/exposure, /api/exposure) and the country_exposure chat tool. Scores are precomputed in
 // markets.country_exposure(_summary) by gold_schema/build_country_exposure.py; src/lib/exposure.ts ranks and words them.
@@ -27,26 +26,6 @@ export async function loadSummary(): Promise<ExpSummary[]> {
 }
 export async function loadImporterRows(importer: string): Promise<ExpRow[]> {
   return (await runReadOnlyQuery(`SELECT ${COLS} FROM markets.country_exposure WHERE importer = ${lit(importer)} ORDER BY score DESC`, 200)).rows as unknown as ExpRow[];
-}
-/** Sourced figures the supply lens shows beside the reader's assumptions: USGS vulnerability for the US, EU recycling rates for the EU; none for others. */
-const EU_NAMES: Record<string, string> = {
-  Aluminium: "aluminium", Antimony: "antimony", Arsenic: "arsenic", Baryte: "barite", Beryllium: "beryllium", Bismuth: "bismuth", Chromium: "chromium", Cobalt: "cobalt", Copper: "copper", Fluorspar: "fluorspar",
-  "Graphite-natural": "graphite", Lead: "lead", Lithium: "lithium", Magnesium: "magnesium", Manganese: "manganese", Nickel: "nickel", Niobium: "niobium", Palladium: "palladium", "Phosphate rock": "phosphate",
-  Platinum: "platinum", Dysprosium: "rare_earths", Erbium: "rare_earths", Neodymium: "rare_earths", Silver: "silver", Tantalum: "tantalum", Tellurium: "tellurium", "Titanium metal": "titanium",
-  Tungsten: "tungsten", Vanadium: "vanadium", Zinc: "zinc",
-};
-export async function loadRefs(importer: string): Promise<Refs | null> {
-  const kind: RefKind | null = importer === "USA" ? "us_vulnerability" : importer === "EU27" ? "eu_recycling" : null;
-  if (!kind) return null;
-  try {
-    const rows = (await runReadOnlyQuery(kind === "us_vulnerability"
-      ? "SELECT mineral_key AS mineral, commodity AS name, value::float8 AS value FROM markets.usgs_supply_risk WHERE parameter = 'EV' AND value IS NOT NULL ORDER BY commodity"
-      : "SELECT material AS mineral, material AS name, value_numeric::float8 AS value FROM markets.rmis_indicators WHERE indicator = 'eolrir' AND value_numeric IS NOT NULL ORDER BY material", 200)).rows as unknown as Refs["values"];
-    return { kind, values: rows.map((r) => ({ ...r, value: Number(r.value), mineral: kind === "eu_recycling" ? EU_NAMES[r.name] ?? "" : r.mineral })).filter((r) => r.mineral) };
-  } catch (e) {
-    console.error("[exposure] reference figures failed:", String(e).slice(0, 200));
-    return null; // the lens works without them
-  }
 }
 let matrixCache: { at: number; rows: ExpRow[] } | null = null;
 /** All importer x stage rows (for the heat map); about 2,100 rows. */

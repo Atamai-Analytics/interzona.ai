@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rankCountries, mineralScores, countryStatements, scoreOf, meanOf, highOf, usd, METHOD, MAJOR_USD_M, HIGH, MINERAL_LABELS, type Basis, type ExpRow, type ExpSummary } from "@/lib/exposure";
-import { readLens, REF_INFO, startState, writeLens, type LensState, type Refs } from "@/lib/supplylens";
-import { SupplyLens } from "@/components/risk/SupplyLens";
-import { DECISION_LAB_FOR_GUESTS } from "@/lib/flags";
 import { csvWithCredits } from "@/lib/csv";
 
 // Country exposure index (/tools/exposure): for each importing country (EU-27 as one bloc), how much of its critical-mineral imports come
@@ -13,7 +10,7 @@ import { csvWithCredits } from "@/lib/csv";
 
 // Sequential single hue (dataviz reference blue) for score bars; the other basis is a gray tick.
 const BAR = "#338ced", TICK = "#9ca3af";
-type Data = { summary: ExpSummary[]; rows: ExpRow[]; credits: string[]; refs?: Refs | null };
+type Data = { summary: ExpSummary[]; rows: ExpRow[]; credits: string[] };
 
 function ScoreBar({ v, other, title }: { v: number; other?: number; title?: string }) {
   return (
@@ -32,9 +29,7 @@ function download(name: string, cols: string[], rows: (string | number | null)[]
   a.click();
 }
 
-/** lab: show the supply lens (Decision Lab), decided on the server. */
-/** lab: show the supply lens; preview: tell the owner who can see it. */
-export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; preview?: boolean }) {
+export function ExposureApp() {
   const [summary, setSummary] = useState<ExpSummary[] | null>(null);
   const [credits, setCredits] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +38,7 @@ export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; p
   const [sel, setSel] = useState<string>("EU27");
   const [mineral, setMineral] = useState<string>("");
   const [rows, setRows] = useState<ExpRow[]>([]);
-  const [refs, setRefs] = useState<Refs | null>(null);
   const [loading, setLoading] = useState(false);
-  const [lens, setLens] = useState<LensState>(startState);
-  const [lensOpen, setLensOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -54,16 +46,8 @@ export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; p
     if (p.get("c")) setSel(p.get("c")!.toUpperCase());
     if (p.get("m")) setMineral(p.get("m")!);
     if (p.get("b") === "2025") setBasis("2025");
-    const l = lab ? readLens(p) : null;
-    if (l) { setLens(l); setLensOpen(true); }
     setReady(true);
-  }, [lab]);
-  useEffect(() => { // keep the lens and its assumptions in the page address, so a view can be shared
-    if (!ready) return;
-    const u = new URL(window.location.href);
-    writeLens(u.searchParams, lab && lensOpen ? lens : null);
-    window.history.replaceState(null, "", u.toString());
-  }, [ready, lab, lens, lensOpen]);
+  }, []);
   useEffect(() => {
     if (!ready) return; // wait for the page address to be read, so a link to one country does not also load the default one
     let stale = false; // a slower answer for an earlier choice must not replace the current one
@@ -72,7 +56,7 @@ export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; p
     fetch(`/api/exposure?${q}`).then((r) => r.json()).then((j: Data & { error?: string }) => {
       if (stale) return;
       if (j.error) { setError(j.error); return; }
-      setSummary(j.summary); setCredits(j.credits); setRows(j.rows); setRefs(j.refs ?? null);
+      setSummary(j.summary); setCredits(j.credits); setRows(j.rows);
     }).catch(() => { if (!stale) setError("Could not load the exposure data. Please reload the page."); }).finally(() => { if (!stale) setLoading(false); });
     const u = new URL(window.location.href);
     u.searchParams.delete("c"); u.searchParams.delete("m");
@@ -109,7 +93,7 @@ export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; p
         <Link href="/tools/risk" className="text-sm text-gray-400 hover:text-gray-200">← Supply risk</Link>
         <h1 className="text-lg font-semibold">Country exposure</h1>
         <p className="text-xs text-gray-400">How much of each country&apos;s critical-mineral imports come from suppliers that restrict exports, and from how few suppliers.</p>
-        <div className="ml-auto flex gap-3 text-xs"><Link href={`/tools/exposure/heatmap${basis === "2025" ? "?b=2025" : ""}`} className="text-violet-300 hover:underline">Heat map</Link>{lab && <Link href="/tools/projects" className="text-lime-300 hover:underline">Project lens</Link>}<Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link><Link href="/tools/risk/simulator" className="text-amber-300 hover:underline">Simulator</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
+        <div className="ml-auto flex gap-3 text-xs"><Link href={`/tools/exposure/heatmap${basis === "2025" ? "?b=2025" : ""}`} className="text-violet-300 hover:underline">Heat map</Link><Link href="/tools/capacity-gaps" className="text-sky-300 hover:underline">Capacity gaps</Link><Link href="/tools/risk/simulator" className="text-amber-300 hover:underline">Simulator</Link><Link href="/" className="text-emerald-300 hover:underline">Ask in chat</Link></div>
       </header>
       <main className="mx-auto max-w-7xl space-y-4 p-4">
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
@@ -143,17 +127,7 @@ export function ExposureApp({ lab = false, preview = false }: { lab?: boolean; p
             </div>
 
             <div className="space-y-3">
-              {lab && !mineral && cur && (
-                <div className="flex items-center gap-2 text-sm">
-                  {([[false, "Exposure"], [true, "Supply lens"]] as const).map(([v, l]) => <button key={l} aria-pressed={lensOpen === v} onClick={() => { if (v && !lensOpen) setBasis("2025"); setLensOpen(v); }} className={`rounded border px-3 py-1 ${lensOpen === v ? "border-sky-600 bg-sky-950/50 text-sky-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{l}</button>)}
-                  {preview && !DECISION_LAB_FOR_GUESTS && <span className="text-xs text-gray-500">Supply lens is a preview: guests see it only if you switch it on for their invitation.</span>}
-                </div>
-              )}
-              {lab && lensOpen && !mineral && cur && countryRows.length > 0 && (
-                <SupplyLens importerName={cur.importer_name} rows={countryRows} refs={refs} basis={basis} state={lens} setState={setLens}
-                  onCsv={(cols, out, notes) => download(`supply_lens_${lens.lens}_${sel}.csv`, cols, out, [...credits, ...(refs ? [REF_INFO[refs.kind].credit] : []), ...notes])} />
-              )}
-              {!(lab && lensOpen) && !mineral && cur && (
+              {!mineral && cur && (
                 <>
                   <div className="rounded border border-gray-800 bg-gray-900/50 p-3 text-sm">
                     <div className="mb-2 font-medium">{cur.importer_name}</div>

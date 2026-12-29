@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, inviterLimits, sameOrigin } from "@/lib/auth";
-import { createInvite, getInvite, inviteLog, listInvites, revokeInvite, setInviteLenses } from "@/lib/invites";
+import { createInvite, getInvite, inviteLog, listInvites, revokeInvite } from "@/lib/invites";
 import { redisConfigured } from "@/lib/redis";
 import { listRequests } from "@/lib/requests";
 
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   }
   const all = await listInvites();
   if (w.role === "owner") return NextResponse.json({ role: "owner", invites: all }, { headers: { "Cache-Control": "no-store" } });
-  const own = all.filter((i) => i.createdBy === w.name).map((i) => ({ ...i, lenses: undefined, stats: { ...i.stats, units: 0 } }));
+  const own = all.filter((i) => i.createdBy === w.name).map((i) => ({ ...i, stats: { ...i.stats, units: 0 } }));
   const limits = inviterLimits();
   return NextResponse.json(
     {
@@ -77,10 +77,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `You already have ${limits.maxActive} active invitations, the most allowed.` }, { status: 400 });
       const ok = await revokeInvite(b.id, b.action === "revoke");
       return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "No such invitation." }, { status: 404 });
-    }
-    if (b.action === "lenses" && typeof b.id === "string" && typeof b.on === "boolean") {
-      if (w.role !== "owner") return deny();
-      return (await setInviteLenses(b.id, b.on)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "No such invitation." }, { status: 404 });
     }
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {

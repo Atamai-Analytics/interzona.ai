@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "notes": "Head offices and parent links added 29 Dec 2026 (company_details_20261229). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-cp-newgold",
+      "cat": "fresh",
+      "q": "Who owns New Gold Inc., and where is its head office?",
+      "expect": { "max_turns": 6 },
+      "judge": "Says Coeur Mining owns New Gold and that the head office is in Canada. FAIL if New Gold is described as independent or the owner is said to be unknown."
+    },
+    {
+      "id": "fresh-cp-jiangxi",
+      "cat": "fresh",
+      "q": "What does Jiangxi Copper own in Ecuador?",
+      "expect": { "tools_any": ["company_assets", "knowledge_graph", "run_sql"], "max_turns": 6 },
+      "judge": "Names the Cascabel (Alpala) copper-gold project, held through SolGold. FAIL if it says nothing is recorded in Ecuador."
+    },
+    {
+      "id": "fresh-cp-jinchuan",
+      "cat": "fresh",
+      "q": "Which mines does Jinchuan Group own in Zambia and DR Congo, and how old is that information?",
+      "expect": { "tools_any": ["company_assets", "knowledge_graph", "run_sql"], "max_turns": 6 },
+      "judge": "Lists Ruashi and Kinsenda in DR Congo and gives the data years. If Munali in Zambia is listed, its year (2017) must be given or it must be flagged as dated or uncertain. FAIL if Munali is stated as current ownership with no year or caution."
+    }
+  ]
+}

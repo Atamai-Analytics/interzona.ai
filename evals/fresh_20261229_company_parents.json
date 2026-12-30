@@ -163,6 +163,15 @@
         "max_turns": 6
       },
       "judge": "Names Konkola Copper Mines or its sites, held by Vedanta Resources (about 79.4%). FAIL if it says that Vedanta has nothing in Zambia or in the company asset records, or presents the sites as owned by Vedanta Limited."
+    },
+    {
+      "id": "fresh-munali-owner",
+      "cat": "fresh",
+      "q": "Who owns the Munali nickel mine in Zambia, and is it operating?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER fix_munali_owner_20261229. Says it appears to belong to Jinchuan Group (through Jin Tuo) rather than the listed Jinchuan International, that Consolidated Nickel Mines was the lessee or operator, and that it closed in July 2025 or is in care and maintenance. FAIL if it says that it is operating or that Consolidated Nickel Mines owns it."
     }
   ]
 }

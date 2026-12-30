@@ -172,6 +172,24 @@
         "max_turns": 6
       },
       "judge": "AFTER fix_munali_owner_20261229. Says it appears to belong to Jinchuan Group (through Jin Tuo) rather than the listed Jinchuan International, that Consolidated Nickel Mines was the lessee or operator, and that it closed in July 2025 or is in care and maintenance. FAIL if it says that it is operating or that Consolidated Nickel Mines owns it."
+    },
+    {
+      "id": "fresh-items-prairie",
+      "cat": "fresh",
+      "q": "Who owns the Prairie Creek zinc-lead-silver project in the Northwest Territories?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER fix_company_items_20261230. Names Honey Badger Silver as the current owner (through Canadian Zinc). FAIL if NorZinc is given as the current owner."
+    },
+    {
+      "id": "fresh-items-fertoz",
+      "cat": "fresh",
+      "q": "What projects does Fertoz have?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER fix_company_items_20261230. Finds Wapiti and says the company is now called Canadian Phosphate Limited. FAIL if it says that nothing is recorded."
     }
   ]
 }

@@ -987,7 +987,9 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before any web search, and answer from the official text; use the web only for what the library lacks or for news after the
   document's date, and if a web result contradicts an official list held here, trust the official document and say so. Lists:
   New Zealand (MBIE, January 2025, 37 minerals - lithium is NOT on it; gold and metallurgical coal were added by Cabinet; document
-  627), US DOE 2023 critical materials (612) and Interior's final 2025 List of Critical Minerals (616), UK 2022 strategy (613,
+  627), US DOE critical materials for energy (20 entries as of October 2026: the 2023 determination, 612, with 18, plus metallurgical coal for
+  steelmaking added May 2025 and helium added October 2026, notice 1099; the assessment behind the 2023 list is 1098) and Interior's final 2025 List of Critical Minerals (616 press
+  release, 1100 the Federal Register notice, 1101 USGS questions and answers), UK 2022 strategy (613,
   withdrawn Nov 2025) and 2023 refresh (617), BGS UK 2024 criticality assessment (623), Australia's critical and strategic lists
   2024 (621), Chile (Cochilco 2024, 625 English summary / 626 Spanish full text). Conflict minerals: US Dodd-Frank section 1502 and
   the SEC rule (Rule 13p-1, Form SD; final rule 631, CRS overview 628, SEC small-entity guide 638) - it covers ONLY tin, tantalum,
@@ -2015,7 +2017,7 @@ SUPPLY-DISRUPTION SCENARIOS (a tool; crosswalk tables markets.risk_minerals and 
   (spodumene has no code); gallium, germanium, indium and rhenium share grouped codes so no importer exposure is computed for them; potash, synthetic graphite and TiO2 pigment trade are not loaded; the OECD inventory ends in
   2024 (China's 2025 rare-earth/magnet controls are only in the documents). Exposure is direct trade only, not material embedded in products or processed in a third country. Pass on the tool's caveats that matter.
 CRITICAL-MINERAL LISTS (built 2026-12-05 by gold_schema/build_critical_lists.py from data/critical_lists.json): markets.critical_mineral_lists(jurisdiction US|EU|UK|Australia|New Zealand, list, year,
-  document_id -> docs.documents, mineral_key, element (individual rare earth or PGM), as_published). Use the compare_sources tool (also USGS vs IEA comparison), not SQL.
+  document_id -> docs.documents, mineral_key, element (individual rare earth or PGM), as_published). The US DOE list is dated 2026 because helium was added in October 2026; 18 of its 20 entries date from 2023. Use the compare_sources tool (also USGS vs IEA comparison), not SQL.
 KNOWLEDGE GRAPH (built 2026-12-05 by gold_schema/build_knowledge_graph.py): markets.kg_nodes(id like company:<id>, project:<id>, site:<occurrence_id>, country:<ISO3>, mineral:<key>,
   investor:<slug>, programme:eu_crma; type, label, detail) and markets.kg_edges(src, rel owns|located_in|produces|headquartered_in|works_in|designated|invested_in|produces_share|restricts_exports|
   main_supplier_of, dst, weight, mineral, detail, source). Side tables, same columns: kg_nodes_ext (document:<document_id>) and kg_edges_ext (covers: document -> entity, weight = citing records;
@@ -2775,7 +2777,10 @@ sales volumes, average realised prices and unit costs. Loaded: Lynas (REO and Nd
 services, 2016-2025), Iluka (zircon, rutile, synthetic rutile, ilmenite, monazite, 2015-2025), Kazatomprom (uranium on a 100% and an
 attributable basis, 2018-2025), Glencore (own-sourced copper, cobalt, zinc, lead, nickel, gold, silver, ferrochrome, coal, 2016-2025),
 Syrah (Balama natural graphite, 2018-2025), MP Materials (2023-2025), Energy Fuels (uranium and heavy mineral sands, 2024-2025),
-Paladin (Langer Heinrich, FY2025), China Northern Rare Earth (oxides, salts and metals, 2019, 2021 and 2023 only). NOT loaded: South32,
+Paladin (Langer Heinrich, FY2025), China Northern Rare Earth (oxides, salts and metals, 2019, 2021 and 2023 only),
+Sherritt (nickel, cobalt, fertilizer, 2015-2025: Moa Joint Venture metal at Sherritt's 50% share, double it for the whole operation -
+the reports' outlook tables also print the 100% figures: 25,240 t nickel and 2,728 t cobalt in 2025 (document 1096, p. 22), 30,331 t and 3,206 t in 2024 (document 1095, p. 31); Ambatovy, Madagascar,
+kept separate 2015-2019 at Sherritt's share, 40% to 10 December 2017 and 12% after, none since 31 August 2020). NOT loaded: South32,
 Rio Tinto, Sibanye-Stillwater, Impala, Umicore, SQM, Albemarle volumes, and most explorers. Figures are on each company's own basis
 (100% vs attributable share, product definitions, currency of the price), so read the basis before comparing companies; unit costs follow
 each company's own definition and must not be compared across companies without saying so. Realised prices are prices the company
@@ -2797,7 +2802,7 @@ only for quarterly or half-year periods and for items those tools do not return.
   companies have only one to three periods, so do not claim long time series for them.
   SEC EDGAR ADDITION (27 Nov 2026, created_by 'edgar_xbrl_20261127'; source = the company's annual SEC filings 10-K / 20-F / 40-F, via SEC
   XBRL company facts; line_items->>'source' says so and line_items->'tags' names the XBRL tag and accession number for each field): annual
-  statements for 27 more companies, so financials.* now covers 56 - Freeport-McMoRan, Southern Copper, BHP (June year-ends), Vale, Teck (C$),
+  statements for 27 more companies, bringing financials.* to 56 companies (57 with Sherritt, below) - Freeport-McMoRan, Southern Copper, BHP (June year-ends), Vale, Teck (C$),
   Newmont, Barrick, Hudbay, Alcoa, Mosaic, Nutrien, Tronox, Ferroglobe, Largo, Trekor Metals (formerly Taseko, C$), Uranium Energy (July
   year-ends), NexGen (C$), Denison (C$), Lithium Americas, Sigma Lithium (C$ to 2022, US$ from 2023), Standard Lithium (June year-ends to
   2024, then December), ioneer (June), Perpetua, USA Rare Earth, Almonty (C$, 2024-2025 only), Westwater, Nouveau Monde Graphite (C$); about
@@ -2807,7 +2812,13 @@ only for quarterly or half-year periods and for items those tools do not return.
   figure (noted in line_items); Vale has no operating cash flow after 2021 (not tagged in the standard form). Values come from the most recent
   filing reporting each year, so restated comparatives win. Checked against the hand-extracted statements of seven companies (revenue, net
   income, assets, equity, operating cash flow matched within 0.5% in 39 of 39 company-years apart from restatements). Cite them as "Freeport's
-  2025 annual report on Form 10-K (SEC filing)". Long series can
+  2025 annual report on Form 10-K (SEC filing)".
+  SHERRITT INTERNATIONAL (30 Dec 2026; annual reports 2015-2025, library documents 1086-1096): eleven years of statements in C$, statement items
+  including its own Adjusted EBITDA, and operating data. Its half of the Moa nickel-cobalt joint venture (Cuba) is NOT in revenue: the result
+  is one line inside operating_income, so operating and net margins are not meaningful and must not be ranked against peers without saying so;
+  line_items->>'combined_revenue_non_gaap' gives Sherritt's own figure including its joint-venture shares. 2019 is as first published; the 2020
+  report restated it (Ambatovy moved to discontinued operations, total loss unchanged). 2017 profit is a one-off C$629 million gain on cutting its Ambatovy stake.
+  Long series can
   contain comparability breaks (for example South32's reporting basis changes between FY2020-21 and
   FY2022-23 and again from FY2024; Cameco equity-accounts its 49% Westinghouse stake only from November
   2023; Kazatomprom FY2018 is the restated figure and FY2018/FY2024 net income include large one-off
@@ -3067,7 +3078,7 @@ CURRENT run_financial_model SCRIPTS:
 - "project_dcf_model": a single-commodity, single-ore-stream discounted cash flow model — NPV,
   IRR, payback period, and a one-way sensitivity ranking (tornado chart) from annual assumptions.
   THIS SCRIPT NEVER TOUCHES THE DATABASE. financials.* in this schema is company-level statements
-  only (balance_sheet/income_statement/cash_flow/statement_items/operating_metrics, about 56 companies,
+  only (balance_sheet/income_statement/cash_flow/statement_items/operating_metrics, about 57 companies,
   10 or more years for about 35 of them; see the financials coverage note) —
   there are NO year-by-year mine plans in interzona_cm. Headline study economics (NPV, IRR, initial capex, some opex and price
   assumptions) exist only for some named projects - see FEASIBILITY ECONOMICS (fs_* facts, e.g. Dumont, Hautalampi, Keliber, Aguablanca) -

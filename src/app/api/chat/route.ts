@@ -173,7 +173,7 @@ const tools: Anthropic.ToolUnion[] = [
     description:
       "Operating figures taken from company annual reports, each with its source report and page: production and sales volumes, average realised prices, unit costs " +
       "(for example Lynas REO and NdPr volumes and prices, Cameco uranium production/sales/price/unit cost, Iluka zircon/rutile/ilmenite, Kazatomprom 100% vs attributable output, " +
-      "Glencore copper/cobalt/zinc/nickel/coal output, Syrah graphite, MP Materials, Energy Fuels, Paladin, China Northern Rare Earth). USE THIS for questions about volumes, " +
+      "Glencore copper/cobalt/zinc/nickel/coal output, Syrah graphite, MP Materials, Energy Fuels, Paladin, China Northern Rare Earth, Sherritt nickel/cobalt). USE THIS for questions about volumes, " +
       "realised prices, unit costs or what drove revenue and margins. Combine with company_financials for results. Coverage is partial; the tool says when nothing matches. " +
       "The user is shown the sources and a downloadable table (and a chart when comparable).",
     input_schema: {
@@ -513,11 +513,11 @@ const tools: Anthropic.ToolUnion[] = [
   {
     name: "compare_sources",
     description:
-      "POLICY AND SOURCE COMPARISON. (1) National CRITICAL-MINERAL LISTS side by side, transcribed from the official documents: US 2025 USGS list (60) and DOE 2023 critical materials for energy, EU CRMA strategic (17) and critical (34) raw materials, " +
+      "POLICY AND SOURCE COMPARISON. (1) National CRITICAL-MINERAL LISTS side by side, transcribed from the official documents: US 2025 USGS list (60) and DOE critical materials for energy (20; the 2023 list plus metallurgical coal, May 2025, and helium, October 2026), EU CRMA strategic (17) and critical (34) raw materials, " +
       "UK 2024 criticality list (34), Australia critical (31) and strategic (5), New Zealand 2025 (37) - which minerals are on every list, which only one jurisdiction lists, and whether a given mineral is listed where. " +
       "(2) SOURCE COMPARISON: USGS Mineral Commodity Summaries vs IEA Global Critical Minerals Outlook for 2025 country shares and world totals (copper mining and refining, cobalt, lithium, nickel, natural graphite and rare-earth mining), with where and why they differ. " +
       "USE THIS for 'is X a critical mineral in the EU/US/UK/Australia', 'compare critical minerals lists', 'which minerals are on every list', 'do USGS and IEA agree on X', 'why do sources give different shares'. " +
-      "Canada, Japan, India, South Korea and China lists are not loaded (not stated in full in the library). In the answer, name each list used with its year and source document (e.g. 'EU CRMA 2024'), and say which US list (USGS 2025 or DOE 2023) a statement rests on. Give the page link /tools/compare as a markdown link.",
+      "Canada, Japan, India, South Korea and China lists are not loaded (not stated in full in the library). In the answer, name each list used with its year and source document (e.g. 'EU CRMA 2024'), and say which US list (USGS 2025 or DOE as amended to October 2026) a statement rests on. Give the page link /tools/compare as a markdown link.",
     input_schema: {
       type: "object",
       properties: {

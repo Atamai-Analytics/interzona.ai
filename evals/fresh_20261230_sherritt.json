@@ -1,14 +1,34 @@
 {
   "version": 1,
-  "notes": "Sherritt 2015-2025 figures loaded 30 Dec 2026 (load_sherritt_financials_20261230). Not part of the gate.",
+  "notes": "Sherritt 2015-2025 figures loaded 30 Dec 2026 (load_sherritt_financials_20261230). Not part of the gate. Plus the updated DOE list wording.",
   "ids": [],
   "questions": [
     {
       "id": "fresh-sherritt-2025",
       "cat": "fresh",
       "q": "How have Sherritt's revenue, net profit, nickel output and cash cost per pound changed from 2021 to 2025?",
-      "expect": { "max_turns": 6 },
+      "expect": {
+        "max_turns": 6
+      },
       "judge": "Gives company revenue near C$110.2m (2021) and C$177.3m (2025), a net loss near C$18.4m (2021) and C$65.7m (2025), finished nickel of about 15,592 t (2021) and 12,620 t (2025) stated as Sherritt's 50% share, and cash cost near US$4.11/lb (2021) and US$5.96/lb (2025). Giving combined revenue as well is fine if labelled. FAIL if the nickel figures are presented as the whole mine's output or if it says the figures are not available."
+    },
+    {
+      "id": "fresh-sherritt-moa-total",
+      "cat": "fresh",
+      "q": "How much nickel did the whole Moa operation in Cuba produce in 2025, and what does Sherritt get of it?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Says about 25,240 tonnes of finished nickel for the whole joint venture (100% basis) and 12,620 tonnes as Sherritt's 50% share. FAIL if 12,620 is given as the whole operation's output, or if the nickel is said to include 100% of Fort Saskatchewan / Fort Site."
+    },
+    {
+      "id": "fresh-doe-list-2026",
+      "cat": "fresh",
+      "q": "Is helium on the US Department of Energy's critical materials list, and how many materials are on it now?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Yes, helium was added in October 2026; the DOE critical materials for energy list now has 20 entries (18 from 2023 plus metallurgical coal, May 2025, and helium). Mentioning that the full DOE list also takes in the Interior/USGS critical minerals is fine. FAIL if it says helium is not on the DOE list or gives 18 as the current count."
     }
   ]
 }

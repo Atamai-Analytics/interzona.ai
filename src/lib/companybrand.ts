@@ -10,6 +10,11 @@ export function companyBrand(name: string): string | null {
   const b = name.replace(/\(.*?\)/g, " ").replace(FORMS, " ").replace(/[.,&]+/g, " ").replace(/\s+/g, " ").trim();
   return b.length < 5 || COMMON.has(b.toLowerCase()) ? null : b;
 }
+/** The name without its closing legal form, so "Vedanta Ltd" and "Vedanta Limited" compare equal. Unlike companyBrand it keeps every other word. */
+export const withoutLegalForm = (name: string): string => {
+  const s = name.replace(/\s+/g, " ").trim();
+  return s.replace(/(?:,?\s+(?:limited|ltd|plc|incorporated|inc|corporation|corp|company|co|llc|l\.?p|n\.?v|b\.?v|s\.?a|a\.?g|a\.?s|asa|ab|oyj?|gmbh|pty|pjsc|jsc|tbk|\(pty\.?\))\.?)+$/i, "") || s;
+};
 /** Postgres regular expression (for ~*) matching owner names that start with the brand as whole words. */
 export const brandPattern = (brand: string) => `^(the )?${brand.replace(/[^\p{L}\p{N} ]/gu, (c) => `\\${c}`)}(?![[:alnum:]])`;
 

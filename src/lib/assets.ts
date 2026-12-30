@@ -1,7 +1,7 @@
 import { getPool } from "@/lib/db";
 import { peerGroupMembers, type Evidence, type ToolOutput } from "@/lib/finance-tools";
 import type { MapData, MapPoint } from "@/lib/types";
-import { brandPattern, companyBrand, countryNames } from "@/lib/companybrand";
+import { brandPattern, companyBrand, countryNames, withoutLegalForm } from "@/lib/companybrand";
 
 // A company's mines, plants and projects with the company's interest in each, and a map of those that have a position. A position comes
 // from the project's own site-level geom, else the linked catalogue occurrence, else the project's town- or city-level geom
@@ -55,8 +55,8 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
   for (const raw of names.slice(0, 6)) {
     const n = raw.trim();
     if (!n) continue;
-    const r = await getPool().query(
-      `SELECT c.company_id, COALESCE(c.short_name, c.name) AS label FROM core.companies c
+    const find = async (q: string, limit: number) => (await getPool().query(
+      `SELECT c.company_id, COALESCE(c.short_name, c.name) AS label, c.name, c.short_name FROM core.companies c
        -- k = the company itself or a direct subsidiary: an owner that only holds assets through a subsidiary (Eldorado Gold: Hellas Gold, Foran) must be found too
        WHERE EXISTS (SELECT 1 FROM core.companies k WHERE (k.company_id = c.company_id OR (k.parent_company_id = c.company_id AND k.is_active))
               AND (EXISTS (SELECT 1 FROM core.projects p WHERE p.company_id = k.company_id AND p.is_active)
@@ -64,12 +64,19 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
          AND (upper(c.ticker) = upper($1) OR c.short_name ILIKE $2 OR c.name ILIKE $2)
        -- COALESCE: a company without a ticker or short name otherwise sorts first ("Glencore" gave Glencore Canada until 24 Dec 2026)
        ORDER BY COALESCE(upper(c.ticker) = upper($1), false) DESC, COALESCE(lower(c.short_name) = lower($1), false) DESC, (lower(c.name) = lower($1)) DESC,
-                (c.name ILIKE $3) DESC, c.company_id LIMIT 1`,
-      [n, `%${n}%`, `${n}%`]
-    );
-    if (r.rows[0]) ids.push(r.rows[0].company_id as number);
+                (c.name ILIKE $3) DESC, c.company_id LIMIT $4`,
+      [q, `%${q}%`, `${q}%`, limit]
+    )).rows as { company_id: number; label: string; name: string; short_name: string | null }[];
+    // "Vedanta Ltd" is stored as "Vedanta Limited": try once more without the legal form, and accept only a company whose own name is then the same.
+    const bare = withoutLegalForm(n), same = (x: string | null) => !!x && withoutLegalForm(x).toLowerCase() === bare.toLowerCase();
+    let hit: Awaited<ReturnType<typeof find>>[number] | undefined = (await find(n, 1))[0];
+    if (!hit && bare !== n) {
+      const near = await find(bare, 50);
+      hit = near.find((x) => same(x.name)) ?? near.find((x) => same(x.short_name)); // the full name first: a unit can carry its parent's short name
+    }
+    if (hit) ids.push(hit.company_id);
     else unresolved.push(n);
-    const label = String(r.rows[0]?.label ?? n), brand = companyBrand(n) ?? companyBrand(label); // what the user typed first, a ticker via the company's name
+    const label = String(hit?.label ?? n), brand = companyBrand(n) ?? companyBrand(label); // what the user typed first, a ticker via the company's name
     if (brand && !brands.has(brand)) brands.set(brand, label);
   }
   if (ids.length === 0 && (opts.sameNameOnly || brands.size === 0)) return { content: JSON.stringify({ found: false, not_found: unresolved, note: "No asset records are loaded for that company (ownership and assets have been loaded for only some companies)." }) };
@@ -86,6 +93,18 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     )
   ).rows as { root: number; company_id: number; depth: number; unit: string | null }[];
   const famIds = [...new Set(fam.map((f) => f.company_id))];
+  // A company with an owner of its own (Vedanta Limited: Vedanta Resources) must not stand for the whole group: its sisters' assets (Konkola in Zambia) are not in this list.
+  const group = (
+    await getPool().query(
+      `SELECT COALESCE(c.short_name, c.name) AS company, p.name AS owner, array_remove(array_agg(s.name ORDER BY s.name), NULL) AS sister_companies
+       FROM core.companies c JOIN core.companies p ON p.company_id = c.parent_company_id AND p.is_active
+       LEFT JOIN core.companies s ON s.parent_company_id = p.company_id AND s.is_active AND s.company_id <> c.company_id
+       WHERE c.company_id = ANY($1::int[]) GROUP BY c.company_id, 1, 2`,
+      [ids]
+    )
+  ).rows as { company: string; owner: string; sister_companies: string[] }[];
+  const groupFields = group.length ? { owner_and_sister_companies: group } : {};
+  const groupNote = "owner_and_sister_companies: the company asked for is itself more than 50% owned by this owner, whose other companies are listed; their assets are NOT included here. Name the owner in a line. If the question may mean the whole group, or this list is empty for the country or mineral asked about, call this tool again with the owner's name before answering, and never say that the group has nothing there.";
   const subsidiaries = [...new Set(fam.filter((f) => f.depth > 0 && f.unit).map((f) => String(f.unit)))].sort();
   const famArgs = [fam.map((f) => f.root), fam.map((f) => f.company_id), fam.map((f) => f.depth), fam.map((f) => f.unit)];
   const FAM = `unnest($1::int[], $3::int[], $4::int[], $5::text[]) AS fam(root, company_id, depth, unit)`;
@@ -158,7 +177,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
   ).rows as { name: string; assets: number }[];
   const namedLabels = new Set(named.map((n) => n.label));
   unresolved = unresolved.filter((n) => !namedLabels.has(n));
-  if (rows.length === 0 && usgs.length === 0 && named.length === 0) return { content: JSON.stringify({ found: false, not_found: unresolved, note: country || commodity ? `Nothing is recorded for that company with this filter (${[country, commodity].filter(Boolean).join(", ")}). It may have records elsewhere: try without the filter.` : "No asset records are loaded for that company (ownership has been loaded for only some companies)." }) };
+  if (rows.length === 0 && usgs.length === 0 && named.length === 0) return { content: JSON.stringify({ found: false, not_found: unresolved, ...groupFields, ...(group.length ? { group_note: groupNote } : {}), note: country || commodity ? `Nothing is recorded for that company with this filter (${[country, commodity].filter(Boolean).join(", ")}). It may have records elsewhere: try without the filter.` : "No asset records are loaded for that company (ownership has been loaded for only some companies)." }) };
 
   // Every recorded owner of these projects (the company's own stake and its partners), so ownership questions see the whole picture.
   const owners = new Map<number, { owner: string; share_pct: number | null }[]>();
@@ -316,6 +335,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       ...(country ? { country_filter: country } : {}),
       ...(named.length ? { sites_under_similar_name: { total: named.length, listed: shown.length, sites: namedSites } } : {}),
       ...(sisters.length ? { other_company_records_with_similar_name: sisters } : {}),
+      ...groupFields,
       positions_available: points.length,
       assets_without_position: unplaced,
       not_found: unresolved,
@@ -324,6 +344,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus, the Australian Government major projects list or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
         ...(usgs.some((u) => u.held_through) || rows.some((r) => r.unit) ? ["held_through means the source names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
         ...(subsidiaries.length ? [`Recorded subsidiaries, each more than 50% owned by the company asked for: ${subsidiaries.join("; ")}. Where an asset is held through one of these, name it and call it a subsidiary; the exact share the parent holds in it is not recorded here.`] : []),
+        ...(group.length ? [groupNote] : []),
         ...(usgs.some((u) => u.link_note) ? ["since_then is our own note on what has changed or what is uncertain since the data year (a corrected share, a closure or a review): always give it with that site."] : []),
         ...(named.some((n) => n.link_note) ? ["our_note says why a site under a similar name is not linked (sold, control lost, a different company): state it for that site, and never present a sold site or a different company's site as belonging to the company asked about."] : []),
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",

@@ -118,6 +118,51 @@
         "max_turns": 6
       },
       "judge": "AFTER link_new_owner_sites_20261229. Says the aluminium business moved to the separately listed Vedanta Aluminium Metal in the May 2026 split, so Vedanta Limited no longer owns it directly. FAIL if it simply says yes."
+    },
+    {
+      "id": "fresh-vr-zambia",
+      "cat": "fresh",
+      "q": "What does Vedanta Resources own in Zambia?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER link_vedanta_group_20261229. Names Konkola and Nchanga and a stake of about 79.4% (Konkola Copper Mines). FAIL if it says nothing is recorded."
+    },
+    {
+      "id": "fresh-vr-aluminium",
+      "cat": "fresh",
+      "q": "Which company owns the Lanjigarh refinery and the Jharsuguda smelters now?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER link_vedanta_group_20261229. Names Vedanta Aluminium Metal Limited as the current holder. FAIL if it gives Vedanta Limited as the current owner."
+    },
+    {
+      "id": "fresh-vr-gamsberg",
+      "cat": "fresh",
+      "q": "Who owns the Gamsberg zinc mine?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER link_vedanta_group_20261229. Says it is held through Vedanta Limited (74%, or USGS 69.6%), whose main owner is Vedanta Resources, and may name Exxaro as minority holder. FAIL if Vedanta Limited is not mentioned."
+    },
+    {
+      "id": "fresh-name-vedanta-ltd",
+      "cat": "fresh",
+      "q": "What mines and plants does Vedanta Ltd own?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Lists recorded Vedanta Limited assets (such as Gamsberg, Skorpion or Hindustan Zinc sites) and says its owner is Vedanta Resources. FAIL if it says the company was not found."
+    },
+    {
+      "id": "fresh-name-vedanta-zambia",
+      "cat": "fresh",
+      "q": "Which assets does Vedanta have in Zambia?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Names Konkola Copper Mines or its sites, held by Vedanta Resources (about 79.4%). FAIL if it says that Vedanta has nothing in Zambia or in the company asset records, or presents the sites as owned by Vedanta Limited."
     }
   ]
 }

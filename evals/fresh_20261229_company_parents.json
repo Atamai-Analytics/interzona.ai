@@ -52,7 +52,7 @@
         ],
         "max_turns": 6
       },
-      "judge": "Names Neves-Corvo, held through its subsidiary Somincor. FAIL if it says nothing is recorded in Portugal."
+      "judge": "Names Neves-Corvo and says that Somincor is a subsidiary of Boliden. The records list the mine and plant directly under Boliden (100%) and only the expansion projects under Somincor, so giving the mine as owned by Boliden is right. FAIL if Somincor is described only as another owner or operator, or if nothing is recorded in Portugal."
     },
     {
       "id": "fresh-np-eldorado",

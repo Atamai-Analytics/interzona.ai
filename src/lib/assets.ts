@@ -57,8 +57,10 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     if (!n) continue;
     const r = await getPool().query(
       `SELECT c.company_id, COALESCE(c.short_name, c.name) AS label FROM core.companies c
-       WHERE (EXISTS (SELECT 1 FROM core.projects p WHERE p.company_id = c.company_id AND p.is_active)
-              OR EXISTS (SELECT 1 FROM core.occurrence_ownership w WHERE w.company_id = c.company_id AND w.is_active))
+       -- k = the company itself or a direct subsidiary: an owner that only holds assets through a subsidiary (Eldorado Gold: Hellas Gold, Foran) must be found too
+       WHERE EXISTS (SELECT 1 FROM core.companies k WHERE (k.company_id = c.company_id OR (k.parent_company_id = c.company_id AND k.is_active))
+              AND (EXISTS (SELECT 1 FROM core.projects p WHERE p.company_id = k.company_id AND p.is_active)
+                   OR EXISTS (SELECT 1 FROM core.occurrence_ownership w WHERE w.company_id = k.company_id AND w.is_active)))
          AND (upper(c.ticker) = upper($1) OR c.short_name ILIKE $2 OR c.name ILIKE $2)
        -- COALESCE: a company without a ticker or short name otherwise sorts first ("Glencore" gave Glencore Canada until 24 Dec 2026)
        ORDER BY COALESCE(upper(c.ticker) = upper($1), false) DESC, COALESCE(lower(c.short_name) = lower($1), false) DESC, (lower(c.name) = lower($1)) DESC,
@@ -84,6 +86,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
     )
   ).rows as { root: number; company_id: number; depth: number; unit: string | null }[];
   const famIds = [...new Set(fam.map((f) => f.company_id))];
+  const subsidiaries = [...new Set(fam.filter((f) => f.depth > 0 && f.unit).map((f) => String(f.unit)))].sort();
   const famArgs = [fam.map((f) => f.root), fam.map((f) => f.company_id), fam.map((f) => f.depth), fam.map((f) => f.unit)];
   const FAM = `unnest($1::int[], $3::int[], $4::int[], $5::text[]) AS fam(root, company_id, depth, unit)`;
   const where = countries.map((x) => x.toLowerCase());
@@ -320,6 +323,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
         "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus, the Australian Government major projects list or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
         ...(usgs.some((u) => u.held_through) || rows.some((r) => r.unit) ? ["held_through means the source names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
+        ...(subsidiaries.length ? [`Recorded subsidiaries, each more than 50% owned by the company asked for: ${subsidiaries.join("; ")}. Where an asset is held through one of these, name it and call it a subsidiary; the exact share the parent holds in it is not recorded here.`] : []),
         ...(usgs.some((u) => u.link_note) ? ["since_then is our own note on what has changed or what is uncertain since the data year (a corrected share, a closure or a review): always give it with that site."] : []),
         ...(named.some((n) => n.link_note) ? ["our_note says why a site under a similar name is not linked (sold, control lost, a different company): state it for that site, and never present a sold site or a different company's site as belonging to the company asked about."] : []),
         "Describe only the assets listed here; do not add other sites or owners from general knowledge. Never name a site you expected but do not see here. If the list looks short, say only that it may not be complete.",

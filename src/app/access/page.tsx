@@ -45,7 +45,7 @@ export default async function Access({ searchParams }: { searchParams: Promise<{
         {notice && <p role="alert" className="mt-6 max-w-2xl rounded-md border border-amber-700/60 bg-amber-950/40 p-3 text-sm text-amber-200">{notice}</p>}
         <div className="grid items-center gap-8 py-10 md:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
           <div>
-            <h1 className="text-balance text-3xl font-semibold leading-tight text-gray-100 md:text-4xl">Critical minerals, from the rock to the deal</h1>
+            <h1 className="text-balance text-3xl font-semibold leading-tight text-gray-100 md:text-4xl">Know where critical minerals are, and who controls them</h1>
             <p className="mt-3 max-w-xl">
               Ask a question in plain English. The Interzona Critical Minerals AI Platform answers from geological surveys, company accounts, trade records and policy documents, and shows its sources.
             </p>

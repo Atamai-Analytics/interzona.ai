@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "notes": "Sherritt 2015-2025 figures loaded 30 Dec 2026 (load_sherritt_financials_20261230). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-sherritt-2025",
+      "cat": "fresh",
+      "q": "How have Sherritt's revenue, net profit, nickel output and cash cost per pound changed from 2021 to 2025?",
+      "expect": { "max_turns": 6 },
+      "judge": "Gives company revenue near C$110.2m (2021) and C$177.3m (2025), a net loss near C$18.4m (2021) and C$65.7m (2025), finished nickel of about 15,592 t (2021) and 12,620 t (2025) stated as Sherritt's 50% share, and cash cost near US$4.11/lb (2021) and US$5.96/lb (2025). Giving combined revenue as well is fine if labelled. FAIL if the nickel figures are presented as the whole mine's output or if it says the figures are not available."
+    }
+  ]
+}

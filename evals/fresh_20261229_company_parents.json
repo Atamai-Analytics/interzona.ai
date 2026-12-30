@@ -95,6 +95,29 @@
         "max_turns": 6
       },
       "judge": "AFTER THE LOAD of new_parents_20261229. Names the German lithium project held through Vulcan Energie Ressourcen GmbH. FAIL if it is confused with Vulcan Elements."
+    },
+    {
+      "id": "fresh-ns-hydro",
+      "cat": "fresh",
+      "q": "What does Norsk Hydro own in Brazil and Norway?",
+      "expect": {
+        "tools_any": [
+          "company_assets",
+          "knowledge_graph",
+          "run_sql"
+        ],
+        "max_turns": 6
+      },
+      "judge": "AFTER link_new_owner_sites_20261229. Names Alunorte and Paragominas in Brazil and at least two of Karmoy, Husnes and Hoyanger in Norway as Norsk Hydro sites. FAIL if it says nothing is recorded."
+    },
+    {
+      "id": "fresh-ns-lanjigarh",
+      "cat": "fresh",
+      "q": "Does Vedanta Limited still own the Lanjigarh alumina refinery?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "AFTER link_new_owner_sites_20261229. Says the aluminium business moved to the separately listed Vedanta Aluminium Metal in the May 2026 split, so Vedanta Limited no longer owns it directly. FAIL if it simply says yes."
     }
   ]
 }

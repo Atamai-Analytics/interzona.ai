@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "notes": "Rebuilt USGS PP 1802 deposit tables (31 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-lib-most-rhenium",
+      "cat": "fresh",
+      "q": "Which deposits contain the most rhenium?",
+      "expect": {
+        "tools_any": [
+          "search_documents"
+        ],
+        "max_turns": 8
+      }
+    },
+    {
+      "id": "fresh-lib-largest-tantalum",
+      "cat": "fresh",
+      "q": "What are the largest tantalum deposits in the world?",
+      "expect": {
+        "tools_any": [
+          "search_documents"
+        ],
+        "max_turns": 8
+      }
+    }
+  ]
+}

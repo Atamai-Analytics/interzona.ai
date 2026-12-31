@@ -1426,7 +1426,10 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   first when the sample has one. Source unit fixes (18 Nov 2026): gold published as ppm that is really ppb is stored as ppb - 5,653 B/AAS results in 47 Helix
   Resources holes (LRC..., whole numbers about 1,000x the other gold method on the same intervals) and 36,428 FA2 fire-assay results in
   124 OZ Minerals holes of 2009-2011 (whole numbers, '<1' detection limit). 31 Dec 2026: Pd and Pt with the same FA2 fault (103,288 results) and
-  8,497 aqua-regia AR/ICPES Pd results are now stored as ppb too; 775 round Pd values of 50,000-800,000 ppb by FA/MS are SUSPECT. SUSPECT (left out of the wide table and intercepts): 328 gold
+  8,497 aqua-regia AR/ICPES Pd results are now stored as ppb too; 775 round Pd values of 50,000-800,000 ppb by FA/MS are SUSPECT. Also corrected: 101 Pd, Pt and Au results of
+  Renascor, Tasman and Aberfoyle (ppm to ppb), 12,658 OZ Minerals fire-assay Pd and Pt results (ppb to ppm), and 26 Avoca enzyme-leach soils with Pd of
+  1,000-5,000 ppb are SUSPECT. Still unproven, so call them doubtful: whole-number Pd of 1-3 ppm with a '<1' limit (Iluka, Battle Mountain, Hough, MIM), Core
+  Exploration aqua-regia Pd of 1-2.4 ppm, and IMX Resources FA25/OES Pd (two units mixed). SUSPECT (left out of the wide table and intercepts): 328 gold
   results in 14 hole x method groups with whole-number 'ppm' gold (Hillgrove B/ETA, Minotaur, Hindmarsh, Dominion), and 212 Kelaray Pty Ltd
   FA50/AAS gold values >= 5 ppm in 15 holes near Kanmantoo (KTRC 19-32, KTDD122, KTDD131: 10-100x the FA25 fire assay on the same intervals,
   no link to Cu, clustered near 10/20/30/40/50 - not gold; Kelaray values < 5 ppm are kept). Very high SA drill grades can still be

@@ -298,7 +298,7 @@ export function GeostatApp() {
       } finally {
         setRunning(false);
       }
-    }, 80); // time for the working sign to be drawn first: the calculation then holds the page
+    }, 350); // time for the working sign to be drawn first: the calculation then holds the page
   }
 
   // ---- display scales ----

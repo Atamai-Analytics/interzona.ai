@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 //   WorkingPanel  the larger mark in the space where results will appear
 //   BusyLabel     inside the button that was pressed (a simplified head and five body segments; the brushwork is too fine at that size)
 // WorkingStrip (in the root layout) runs along the top of the screen while any of these is showing, and while a page change is under way.
+// If none of the marks is on screen (a narrow window stacks the columns, or the reader has scrolled), a small one appears at the top.
 
 let showing = 0;
 const listeners = new Set<() => void>();
@@ -103,9 +104,41 @@ function usePageChange() {
   return from !== null && from === pathname;
 }
 
+const onScreen = (e: Element) => {
+  const r = e.getBoundingClientRect();
+  return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && r.left < window.innerWidth && r.right > 0;
+};
+
+/** What is being worked on, when no mark is in view; otherwise nothing. */
+function WorkingFloat() {
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    const look = () => {
+      if ([...document.querySelectorAll(".wk-mark:not(.wk-float .wk-mark)")].some(onScreen)) return setLabel(null);
+      const named = document.querySelector(".wk-mark:not(.wk-float .wk-mark) + [role=status]") ?? document.querySelector(".wk-busy");
+      setLabel(named?.textContent?.replace(/…$/, "") || "Working");
+    };
+    const first = setTimeout(look, 200); // very short steps do not flash
+    const t = setInterval(look, 300);
+    return () => { clearTimeout(first); clearInterval(t); };
+  }, []);
+  if (!label) return null;
+  return (
+    <div className="wk-float pointer-events-none fixed left-1/2 top-3 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-full border border-gray-700 bg-gray-950 px-4 py-2 text-sm text-gray-200 shadow-lg print:hidden" aria-hidden="true">
+      <Mark width={56} />
+      <span className="truncate">{label}</span>
+    </div>
+  );
+}
+
 export function WorkingStrip() {
   const n = useSyncExternalStore(subscribe, () => showing, () => 0);
   const moving = usePageChange();
   if (n === 0 && !moving) return null;
-  return <div className="wk-strip print:hidden" aria-hidden="true"><i /></div>;
+  return (
+    <>
+      <div className="wk-strip print:hidden" aria-hidden="true"><i /></div>
+      {n > 0 && <WorkingFloat />}
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkingPanel } from "@/components/Working";
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import { useCallback, useEffect, useState } from "react";
 
 type Card = { hash: string; title: string; prompt: string; status: "none" | "approved" | "draft" | "both"; approvedAt: number | null; draftAt: number | null };
@@ -101,7 +101,7 @@ export function DemoAdmin() {
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               <button className={btn} disabled={recording !== null} onClick={() => record(c)}>
-                {recording === c.hash ? "Recording… (up to a minute)" : c.status === "none" ? "Record answer" : "Record a new answer"}
+                {recording === c.hash ? <BusyLabel>Recording… (up to a minute)</BusyLabel> : c.status === "none" ? "Record answer" : "Record a new answer"}
               </button>
               {(c.status === "draft" || c.status === "both") && (
                 <button className={btn} onClick={() => showDraft(c.hash)}>

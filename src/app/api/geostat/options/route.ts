@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { geostatOptions } from "@/lib/geostat/data";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Geostatistics page: datasets x sample types that can be gridded (soil, till, lake sediment) and the elements each holds (signed-in visitors only, via the middleware).
 export async function GET() {

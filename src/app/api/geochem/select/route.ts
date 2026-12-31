@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseSelect, selectSamples } from "@/lib/geochem-select";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Geochemistry page, step 1: draw the samples and say how many of them each analysis can use (signed-in visitors only, via the middleware).
 // No model or sandbox cost, so it is not counted as a question.

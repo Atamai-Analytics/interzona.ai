@@ -236,13 +236,15 @@ export function GeochemApp() {
                   </select>
                 </label>
                 <button className={btnGreen} disabled={selecting || chosenGroups.length === 0} onClick={select}>
-                  {selecting ? "Selecting…" : selection ? "Select again" : "Select samples"}
+                  {selecting ? <BusyLabel>Loading samples…</BusyLabel> : selection ? "Select again" : "Select samples"}
                 </button>
                 {groupTotal > 0 && !selection && <p className="text-xs text-gray-500">{groupTotal.toLocaleString()} samples in the chosen datasets before the lithology and area filters.</p>}
               </div>
               <div className="space-y-2 text-xs text-gray-300">
                 <span className={label}>Selection</span>
-                {!selection ? (
+                {selecting ? (
+                  <WorkingPanel label="Loading the samples" slow="Still working. A large selection can take up to half a minute." />
+                ) : !selection ? (
                   <p className="text-gray-500">Choose datasets and sample types, then select. Only samples with at least some of the elements the analyses need are drawn.</p>
                 ) : (
                   <>

@@ -279,6 +279,7 @@ export function MonteCarloApp() {
             </div>
 
             {!net && !error && <WorkingPanel label="Loading the network" />}
+            {progress !== null && <WorkingPanel label={`Running the simulations: ${Math.round(100 * progress)}%`} />}
             {s && (
               <div className={`space-y-3 ${stale && progress === null ? "opacity-60" : ""}`}>
                 {stale && progress === null && <p className="text-xs text-amber-200">Inputs changed since this result. Press Run to update it.</p>}

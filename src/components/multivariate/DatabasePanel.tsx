@@ -264,6 +264,7 @@ export function DatabasePanel({ onLoad, onClose }: { onLoad: (l: DbLoad) => void
           </div>
         </div>
       )}
+      {loading && <WorkingPanel label="Loading the samples" slow="Still working. A large selection can take up to half a minute." />}
       {options && (
         <div className="flex flex-wrap items-center gap-3 border-t border-gray-800 pt-3">
           <button className={btnRun} disabled={loading || chosen.length === 0 || elements.length < 2} onClick={load}>{loading ? <BusyLabel>Loading…</BusyLabel> : "Load samples"}</button>

@@ -1,6 +1,7 @@
 import { getPool } from "@/lib/db";
+import { kept } from "@/lib/kept-server";
 
-// What the database holds, for the intro panel. Read live (so the panel never goes stale as data is added) and kept in memory for six hours.
+// What the database holds, for the intro panel. Kept for six hours, then refreshed in the background (src/lib/kept.ts).
 // Analyses (about 80 million rows) and other big tables are counted from the planner's row estimates (pg_class.reltuples), which are
 // instant and accurate to within a few per cent after ANALYZE; the panel rounds them.
 
@@ -31,15 +32,15 @@ export type Coverage = {
 };
 
 const TTL_MS = 6 * 3600_000;
-let cache: { at: number; value: Coverage } | null = null;
 
 const num = (v: unknown) => Number(v ?? 0);
 
-export async function getCoverage(): Promise<Coverage> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
+export const getCoverage = () => kept("coverage:v1", TTL_MS, loadCoverage);
+
+async function loadCoverage(): Promise<Coverage> {
   const client = await getPool().connect();
   try {
-    await client.query("SET statement_timeout = 8000");
+    await client.query("SET statement_timeout = 25000");
     const one = async (sql: string) => (await client.query(sql)).rows[0] as Record<string, unknown>;
     const a = await one(`select
         (select count(*) from core.occurrences where is_active) occurrences,
@@ -94,7 +95,6 @@ export async function getCoverage(): Promise<Coverage> {
       rmisMaterials: num(d.rmis_materials),
       asOf: new Date().toISOString(),
     };
-    cache = { at: Date.now(), value };
     return value;
   } finally {
     try {

@@ -453,6 +453,7 @@ export function RiskApp() {
             </label>
             <button onClick={runScenario} disabled={!mineral || !country.trim() || scenarioBusy} className={btnRun}>{scenarioBusy ? <BusyLabel>Running…</BusyLabel> : "Run scenario"}</button>
           </div>
+          {scenarioBusy && <WorkingPanel label="Working through the scenario" />}
           {scenarioError && <p className="text-sm text-red-300">{scenarioError}</p>}
           {scenario && (
             <div className="space-y-4">

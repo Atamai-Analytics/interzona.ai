@@ -5,6 +5,7 @@ import { getInvite } from "@/lib/invites";
 import { recordActivity } from "@/lib/activity";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Geostatistics page, step 2: the sample values of one series (one value per sample, with detection limits). The variogram, kriging and
 // cross-validation run in the browser on these points. Each load is noted on the owner's Activity page (dataset and counts only).

@@ -5,6 +5,7 @@ import { getInvite } from "@/lib/invites";
 import { recordActivity } from "@/lib/activity";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // A random sample of rows from geochem.sample_chemistry_wide for the Multivariate tools page (signed-in visitors only).
 // Each load is noted on the owner's Activity page with the datasets and counts only, never the sample data.

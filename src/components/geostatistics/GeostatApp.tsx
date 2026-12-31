@@ -298,7 +298,7 @@ export function GeostatApp() {
       } finally {
         setRunning(false);
       }
-    }, 30);
+    }, 80); // time for the working sign to be drawn first: the calculation then holds the page
   }
 
   // ---- display scales ----
@@ -656,7 +656,9 @@ export function GeostatApp() {
               </div>
               <div className="space-y-2 text-xs text-gray-300">
                 <span className={label}>One grid = one survey, one method, one fraction</span>
-                {!series ? (
+                {busy === "series" ? (
+                  <WorkingPanel label="Finding the surveys and methods in this area" />
+                ) : !series ? (
                   <p className="text-gray-500">Different labs, digestions and size fractions give different numbers for the same soil, so a grid never mixes them. Choose the series to grid after the search.</p>
                 ) : (
                   <div className="max-h-56 space-y-1 overflow-auto pr-1">
@@ -688,7 +690,9 @@ export function GeostatApp() {
           )}
         </section>
 
-        {data && proc && (
+        {busy === "data" && <section className={card}><WorkingPanel label="Loading the samples" slow="Still working. A large selection can take up to half a minute." /></section>}
+
+        {data && proc && busy !== "data" && (
           <>
             {/* Step 2: data and variogram */}
             <section className={`${card} space-y-3`}>
@@ -798,12 +802,13 @@ export function GeostatApp() {
                     <div className="space-y-2 border-t border-gray-800 pt-3">
                       <div className="flex flex-wrap items-center gap-3">
                         <h3 className={heading}>Interpretation</h3>
-                        <button className={btnRun} disabled={interpreting} onClick={interpretCatchments}>{interpreting ? "Writing…" : text ? "Write again" : "Interpret this map"}</button>
+                        <button className={btnRun} disabled={interpreting} onClick={interpretCatchments}>{interpreting ? <BusyLabel>Writing…</BusyLabel> : text ? "Write again" : "Interpret this map"}</button>
                         {interpreting && <button className="text-xs text-gray-400 underline" onClick={() => abortRef.current?.abort()}>Stop</button>}
                         <span className="text-xs text-gray-500">Counts as one question.</span>
                       </div>
                       {interpError && <Notice tone="error">{interpError}</Notice>}
                       {text && <ReactMarkdown remarkPlugins={[remarkGfm]} components={md}>{text}</ReactMarkdown>}
+                      {interpreting && (text ? <WorkingLine label="Writing the interpretation" /> : <WorkingPanel label="Reading the map and writing the interpretation" />)}
                       <p className="text-[11px] text-gray-500">AI-written from the numbers above; check it against them. Not a resource estimate or investment advice.</p>
                     </div>
                     <p className="text-[11px] text-gray-500">{catchments.credits.join("; ")}</p>
@@ -846,6 +851,7 @@ export function GeostatApp() {
               {stale && <Notice tone="warn">Settings have changed since this grid was made: run again to update it.</Notice>}
             </section>
 
+            {running && <section className={card}><WorkingPanel label="Making the grid and checking it against the samples" /></section>}
             {result && dispScale && (
               <section className="space-y-4">
                 <div className={`${card} space-y-3`}>
@@ -917,12 +923,13 @@ export function GeostatApp() {
                 <div className={`${card} space-y-2`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <h2 className={heading}>Interpretation</h2>
-                    <button className={btnRun} disabled={interpreting || !!stale} onClick={() => interpret()}>{interpreting ? "Writing…" : text ? "Write again" : "Interpret this grid"}</button>
+                    <button className={btnRun} disabled={interpreting || !!stale} onClick={() => interpret()}>{interpreting ? <BusyLabel>Writing…</BusyLabel> : text ? "Write again" : "Interpret this grid"}</button>
                     {interpreting && <button className="text-xs text-gray-400 underline" onClick={() => abortRef.current?.abort()}>Stop</button>}
                     <span className="text-xs text-gray-500">Counts as one question.</span>
                   </div>
                   {interpError && <Notice tone="error">{interpError}</Notice>}
                   {text ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={md}>{text}</ReactMarkdown> : !interpreting && <p className="text-sm text-gray-500">An AI reading of the variogram, cross-validation and the highest areas, from the numbers above and a picture of the grid.</p>}
+                  {interpreting && (text ? <WorkingLine label="Writing the interpretation" /> : <WorkingPanel label="Reading the grid and writing the interpretation" />)}
                   <p className="text-[11px] text-gray-500">AI-written from the numbers above; check it against them. Not a resource estimate or investment advice.</p>
                 </div>
               </section>

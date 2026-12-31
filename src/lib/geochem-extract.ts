@@ -1,4 +1,5 @@
 import { getPool } from "@/lib/db";
+import { kept } from "@/lib/kept-server";
 import { creditsFromText, GEUS_RAW_DATA_LOCKED } from "@/lib/licence";
 
 // Sample extracts from geochem.sample_chemistry_wide for the Multivariate tools page (one row per sample, one column per element and basis).
@@ -29,13 +30,27 @@ export function columnLabel(code: string): string {
   return `${name} ${oxide ? "wt%" : "ppm"} (${basis === "t" ? "total" : "partial"})`;
 }
 
-let cache: { at: number; value: Options; cols: Set<string> } | null = null;
+type RawOptions = { cols: string[]; groups: Group[]; lith: string[] };
+
+/** Counts of every element across the whole wide table: 10-25 seconds, so the result is kept (src/lib/kept.ts). */
+const rawOptions = () => kept("geochem-options:v1", TTL_MS, loadRawOptions);
 
 export async function getOptions(): Promise<Options> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
+  const { cols, groups, lith } = await rawOptions();
+  // Labels, credits and locks come from the code on every call, never from the kept copy, so a licence change applies at once.
+  return {
+    columns: cols.map((c) => ({ code: c, label: columnLabel(c) })),
+    groups,
+    lithologyCategories: lith,
+    credits: Object.fromEntries([...new Set(groups.map((g) => g.source))].map((s) => [s, creditsFromText(s)])),
+    geusLocked: GEUS_RAW_DATA_LOCKED,
+  };
+}
+
+async function loadRawOptions(): Promise<RawOptions> {
   const client = await getPool().connect();
   try {
-    await client.query("SET statement_timeout = 30000");
+    await client.query("SET statement_timeout = 60000");
     const cols = (
       await client.query(
         `SELECT column_name FROM information_schema.columns WHERE table_schema = 'geochem' AND table_name = 'sample_chemistry_wide'
@@ -50,16 +65,7 @@ export async function getOptions(): Promise<Options> {
       counts: Object.fromEntries(cols.map((c) => [c, Number(r[c])]).filter(([, v]) => (v as number) > 0)),
     }));
     const lith = (await client.query(`SELECT DISTINCT lithology_category FROM geochem.sample_chemistry_wide WHERE lithology_category IS NOT NULL ORDER BY 1`)).rows.map((r) => r.lithology_category as string);
-    const sources = [...new Set(groups.map((g) => g.source))];
-    const value: Options = {
-      columns: cols.map((c) => ({ code: c, label: columnLabel(c) })),
-      groups,
-      lithologyCategories: lith,
-      credits: Object.fromEntries(sources.map((s) => [s, creditsFromText(s)])),
-      geusLocked: GEUS_RAW_DATA_LOCKED,
-    };
-    cache = { at: Date.now(), value, cols: new Set(cols) };
-    return value;
+    return { cols, groups, lith };
   } finally {
     try {
       await client.query("RESET statement_timeout");
@@ -103,8 +109,7 @@ export function parseRequest(body: unknown, valid: Set<string>): SampleRequest {
 }
 
 export async function fetchSamples(req: SampleRequest): Promise<SampleResponse> {
-  await getOptions();
-  const valid = cache!.cols;
+  const valid = await validColumns();
   const cols = req.columns.filter((c) => valid.has(c));
   const params: unknown[] = [];
   const p = (v: unknown) => { params.push(v); return `$${params.length}`; };
@@ -161,6 +166,5 @@ export async function fetchSamples(req: SampleRequest): Promise<SampleResponse> 
 }
 
 export async function validColumns(): Promise<Set<string>> {
-  await getOptions();
-  return cache!.cols;
+  return new Set((await rawOptions()).cols);
 }

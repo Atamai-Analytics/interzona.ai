@@ -68,16 +68,20 @@ function SearchBox({ placeholder, onPick, autoFocus }: { placeholder: string; on
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   useEffect(() => {
-    if (q.trim().length < 2) { setHits([]); return; }
-    const t = setTimeout(() => fetch(`/api/graph?q=${encodeURIComponent(q)}`).then((r) => r.json()).then((j) => setHits(j.results ?? [])).catch(() => setHits([])), 200);
-    return () => clearTimeout(t);
+    if (q.trim().length < 2) { setHits([]); setSearching(false); return; }
+    let stale = false;
+    setSearching(true);
+    const t = setTimeout(() => fetch(`/api/graph?q=${encodeURIComponent(q)}`).then((r) => r.json()).then((j) => { if (!stale) setHits(j.results ?? []); }).catch(() => { if (!stale) setHits([]); }).finally(() => { if (!stale) setSearching(false); }), 200);
+    return () => { stale = true; clearTimeout(t); };
   }, [q]);
   return (
     <div className="relative">
       <input value={q} autoFocus={autoFocus} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) { onPick(hits[0]); setQ(""); setOpen(false); } }}
         placeholder={placeholder} aria-label={placeholder} className="w-64 rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm" />
+      {open && searching && hits.length === 0 && <div className="absolute z-30 mt-1 w-80 rounded border border-gray-700 bg-gray-900 px-2 py-2 shadow-lg"><WorkingLine label="Searching" /></div>}
       {open && hits.length > 0 && (
         <ul className="absolute z-30 mt-1 max-h-80 w-80 overflow-auto rounded border border-gray-700 bg-gray-900 text-sm shadow-lg">
           {hits.map((h) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { BusyLabel } from "@/components/Working";
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { correlation, ellipse, type Cell, type PcaResult, type Processed, type Table } from "@/lib/dimred/math";
@@ -13,7 +13,7 @@ import { Check, DataGrid, LOCKED_NOTE, Notice, Num, Select, btn, btnGreen, btnRu
 
 // Correlation, PCA, Clustering and Map tabs (the old "PrincipalComponentAnalysis" app), all working on the Data tab's processed rows.
 
-const ClusterMap = dynamic(() => import("./ClusterMap"), { ssr: false });
+const ClusterMap = dynamic(() => import("./ClusterMap"), { ssr: false, loading: () => <WorkingPanel label="Loading the map" /> });
 
 export type Shared = {
   table: Table;
@@ -365,6 +365,7 @@ export function ClusterTab({ shared, pca, result, setResult }: { shared: Shared;
         </div>
         <div className="space-y-4 xl:col-span-6">
           {stale && <Notice tone="warn">The data or PCA changed since the last run. Press Run clustering again.</Notice>}
+          {running && <div className={card}><WorkingPanel label="Grouping the samples into clusters" /></div>}
           {view ? (
             <>
               <div className="overflow-hidden rounded-lg">
@@ -376,7 +377,7 @@ export function ClusterTab({ shared, pca, result, setResult }: { shared: Shared;
               <p className="text-xs text-gray-500">{complete.length.toLocaleString()} rows · clustered on {result!.basis} · {result!.note} · {(result!.ms / 1000).toFixed(1)} s</p>
             </>
           ) : (
-            !stale && <div className={`${card} flex h-64 items-center justify-center text-sm text-gray-500`}>Choose settings, then press Run clustering.</div>
+            !stale && !running && <div className={`${card} flex h-64 items-center justify-center text-sm text-gray-500`}>Choose settings, then press Run clustering.</div>
           )}
         </div>
         <div className={`${card} space-y-3 xl:col-span-3`}>

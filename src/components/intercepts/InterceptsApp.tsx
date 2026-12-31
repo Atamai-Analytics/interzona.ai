@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkingLine } from "@/components/Working";
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -13,7 +13,7 @@ import { Check, DataGrid, Notice, Num, Select, btn, btnGreen, card, downloadCsv,
 import { StripLog } from "./StripLog";
 import type { CollarPoint } from "./InterceptMap";
 
-const InterceptMap = dynamic(() => import("./InterceptMap"), { ssr: false });
+const InterceptMap = dynamic(() => import("./InterceptMap"), { ssr: false, loading: () => <WorkingPanel label="Loading the map" /> });
 
 // Drill intercepts: browser rewrite of the old R Shiny app "Grade Width Intercepts" (OGWI). Significant intercepts are calculated from downhole
 // assay intervals with a cut-off grade, a minimum width and a maximum internal dilution (length-weighted), with an optional higher-grade 'including'
@@ -42,7 +42,7 @@ export function InterceptsApp() {
   const [mode, setMode] = useState<"db" | "csv">("db");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"holes" | "assays" | null>(null);
 
   // database panel
   const [dbSource, setDbSource] = useState<(typeof SOURCES)[number]>("");
@@ -126,7 +126,7 @@ export function InterceptsApp() {
   }
 
   async function findHoles() {
-    setBusy(true);
+    setBusy("holes");
     setError(null);
     try {
       const res = await fetch("/api/drill/holes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ element: dbEl, source: dbSource, q: dbQuery }) });
@@ -137,13 +137,13 @@ export function InterceptsApp() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   async function loadPicked() {
     if (!found || !picked.size) return;
-    setBusy(true);
+    setBusy("assays");
     setError(null);
     try {
       const ids = [...picked].slice(0, MAX_HOLES);
@@ -163,7 +163,7 @@ export function InterceptsApp() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -331,7 +331,7 @@ export function InterceptsApp() {
                     <span className={label}>Hole, prospect, deposit or company name (optional)</span>
                     <input className={input} value={dbQuery} placeholder="e.g. Renison, Hellyer, Q8-, Cameco" onChange={(e) => setDbQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && findHoles()} />
                   </label>
-                  <button className={btnGreen} disabled={busy} onClick={findHoles}>Find holes</button>
+                  <button className={btnGreen} disabled={!!busy} onClick={findHoles}>{busy === "holes" ? <BusyLabel>Finding holes…</BusyLabel> : "Find holes"}</button>
                 </div>
                 <p className="text-[11px] text-gray-500">
                   Tasmania, South Australia (about 98,000 SARIG holes; collar = first sampled interval, no surveys), Western Australia (about 163,000 industry holes tested for critical minerals), Athabasca and about 1,500 Swedish holes have assays with from-to depths (Swedish sections are mostly selective sampling of mineralised core). Québec holes have reported intercepts only; ask the assistant for those.
@@ -365,7 +365,7 @@ export function InterceptsApp() {
                         </tbody>
                       </table>
                     </div>
-                    <button className={btnGreen} disabled={busy || !picked.size} onClick={loadPicked}>Load assays for {Math.min(picked.size, MAX_HOLES)} hole{picked.size === 1 ? "" : "s"}</button>
+                    <button className={btnGreen} disabled={!!busy || !picked.size} onClick={loadPicked}>{busy === "assays" ? <BusyLabel>Loading assays…</BusyLabel> : `Load assays for ${Math.min(picked.size, MAX_HOLES)} hole${picked.size === 1 ? "" : "s"}`}</button>
                   </div>
                 )}
               </div>
@@ -407,7 +407,7 @@ export function InterceptsApp() {
                 )}
               </div>
             )}
-            {busy && <WorkingLine label="Fetching drill data" />}
+            {busy && <WorkingPanel label={busy === "holes" ? "Finding drill holes" : "Loading the assays"} />}
             {error && <p className="text-xs text-red-400">{error}</p>}
             {loaded && <p className="rounded bg-gray-950 px-2 py-1 font-mono text-xs text-gray-300">Loaded: {loaded.label}, {loaded.holes.reduce((a, h) => a + h.intervals.length, 0).toLocaleString()} intervals ({ELEMENTS[loaded.el].name}{loaded.el2 ? ` + ${ELEMENTS[loaded.el2].name}` : ""})</p>}
             {credits.length > 0 && <p className="text-[11px] text-gray-500">Data: {credits.join("; ")}. Credits are added to every download.</p>}

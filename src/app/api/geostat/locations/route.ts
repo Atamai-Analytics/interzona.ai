@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchLocations } from "@/lib/geostat/data";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Geostatistics page, area picker: where the samples of one dataset, sample type and element are (extent + up to 4,000 locations).
 export async function POST(req: NextRequest) {

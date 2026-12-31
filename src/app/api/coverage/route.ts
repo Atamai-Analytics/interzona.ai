@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCoverage } from "@/lib/coverage";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Headline figures about the data, for the intro panel (open to any signed-in visitor, including invited guests).
 export async function GET() {

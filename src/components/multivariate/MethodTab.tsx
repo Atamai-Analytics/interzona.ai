@@ -1,6 +1,6 @@
 "use client";
 
-import { WorkingPanel } from "@/components/Working";
+import { WorkingLine, WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GMM_LABELS, GMM_MODELS, type Cell, type GmmModel } from "@/lib/dimred/math";
 import { PALETTE, colourBy, type Legend } from "@/lib/dimred/colours";
@@ -213,7 +213,7 @@ export function MethodTab({ method, snapshot, ready }: { method: "umap" | "tsne"
               <>
                 <button className={`${btn} w-full bg-gray-700 text-white`} onClick={stop}>Stop</button>
                 <div className="h-2 overflow-hidden rounded bg-gray-800"><div className="h-full bg-orange-500 transition-all" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
-                <p className="text-xs text-gray-400">Running {name}… {Math.round(progress * 100)}%</p>
+                <WorkingLine label={`Running ${name}: ${Math.round(progress * 100)}%`} />
               </>
             ) : (
               <button className={`${btnRun} w-full`} onClick={run} disabled={!!ready}>Generate plots</button>

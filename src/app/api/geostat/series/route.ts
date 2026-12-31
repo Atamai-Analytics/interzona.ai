@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { listSeries, parseSeriesRequest } from "@/lib/geostat/data";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // Geostatistics page, step 1b: the surveys, methods, fractions and units available for one dataset, sample type and element in the area.
 export async function POST(req: NextRequest) {

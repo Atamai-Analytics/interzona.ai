@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOptions } from "@/lib/geochem-extract";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 // What the Multivariate tools page can load from geochem.sample_chemistry_wide: datasets, sample types and element coverage (signed-in visitors only).
 export async function GET() {

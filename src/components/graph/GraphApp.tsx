@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { REL, TYPE_LABEL, type KgEdge, type KgNode } from "@/lib/kg";
@@ -163,7 +164,7 @@ export function GraphApp() {
           <SearchBox placeholder="…another entity" onPick={(h) => setToId(h.id)} />
           {isPath && <button onClick={() => setToId("")} className="rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Back to links</button>}
           {!isPath && <label className="flex items-center gap-1.5 text-xs text-gray-300"><input type="checkbox" checked={more} onChange={(e) => setMore(e.target.checked)} />Second ring (neighbours&apos; links)</label>}
-          {loading && <span className="text-xs text-gray-500">loading…</span>}
+          {loading && sub && <WorkingLine label="Loading links" />}
         </div>
         {error && <p className="rounded border border-red-800 bg-red-950/40 px-3 py-2 text-sm text-red-200">{error}</p>}
         {!isPath && relsPresent.length > 1 && (
@@ -176,6 +177,7 @@ export function GraphApp() {
             {rels.length > 0 && <button onClick={() => setRels([])} className="text-gray-400 hover:underline">all</button>}
           </div>
         )}
+        {loading && !sub && <WorkingPanel label="Loading the graph" />}
         {sub && (
           <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
             <div className="rounded border border-gray-800 bg-gray-900/50 p-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { csvWithCredits } from "@/lib/csv";
@@ -101,7 +102,7 @@ function DealView({ d, data, failed, close }: { d: Deal; data: Data | null; fail
           {d.since.some((s) => s.weak) && <p className="mt-1 text-xs text-gray-400">* One source, or a claim by one side.</p>}
         </div>
       </div>
-      {!data && !failed && <p className="text-sm text-gray-400">Loading output and price figures…</p>}
+      {!data && !failed && <WorkingPanel label="Loading output and price figures" />}
       {d.term && data && <PriceTerm term={d.term} start={data.prices[d.term.series]} />}
       <div className="grid gap-3 md:grid-cols-2">
         <div className={`${box} text-sm`}><h3 className="font-medium">What we could not find</h3><ul className="mt-1 list-disc space-y-0.5 pl-5 text-gray-300">{d.missing.map((m) => <li key={m}>{m}</li>)}</ul></div>

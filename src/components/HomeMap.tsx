@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MAP_H, MAP_W, NONE, RAMP, classLabel, outlines, tenClass } from "@/lib/coverage-map";
@@ -77,7 +78,7 @@ export function HomeMap({ rows, documents, failed }: { rows: CountryRow[] | null
                 return <path key={s.a3} d={s.d} data-a3={s.a3} fill={c < 0 ? NONE : RAMP[c]} stroke={tip?.a3 === s.a3 ? "#f9fafb" : "#030712"} strokeWidth={tip?.a3 === s.a3 ? 1.6 : 0.6} />;
               })}
             </svg>
-            {(!rows || !geo) && <p className="absolute inset-0 grid place-items-center text-sm text-gray-400">Loading the map…</p>}
+            {(!rows || !geo) && <WorkingPanel label="Loading the map" className="absolute inset-0" />}
             {tip && tipShape && (
               <p className="pointer-events-none absolute z-10 max-w-[220px] rounded-md border border-gray-600 bg-gray-900 px-2.5 py-1.5 text-xs text-gray-100" style={{ left: tip.x, top: tip.y }}>
                 {tipShape.name}: {full(byA3.get(tip.a3)?.[key] ?? 0)} {label}

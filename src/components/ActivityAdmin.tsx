@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useState } from "react";
 import type { ActivityDay, ActivityEvent } from "@/lib/activity";
 
@@ -96,7 +97,7 @@ export function ActivityAdmin() {
   );
 
   if (error) return <p className="rounded-md border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">{error}</p>;
-  if (!data) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data) return <WorkingPanel label="Loading" />;
 
   const last = (k: number) => data.days.slice(-k);
   const sum = (ds: ActivityDay[], f: keyof ActivityDay) => ds.reduce((a, d) => a + (d[f] as number), 0);

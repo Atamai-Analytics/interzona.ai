@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_PARAMS, stageName, type FlowNetwork } from "@/lib/flowsim";
@@ -277,7 +278,7 @@ export function MonteCarloApp() {
               </div>
             </div>
 
-            {!net && !error && <p className="text-sm text-gray-400">Loading the network…</p>}
+            {!net && !error && <WorkingPanel label="Loading the network" />}
             {s && (
               <div className={`space-y-3 ${stale && progress === null ? "opacity-60" : ""}`}>
                 {stale && progress === null && <p className="text-xs text-amber-200">Inputs changed since this result. Press Run to update it.</p>}

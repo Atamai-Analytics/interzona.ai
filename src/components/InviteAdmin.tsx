@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import { useCallback, useEffect, useState } from "react";
 
 type Row = {
@@ -155,7 +156,7 @@ export function InviteAdmin() {
           </label>
         )}
         <button type="submit" disabled={busy || !name.trim()} className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-900 disabled:opacity-50 sm:col-span-2">
-          {busy ? "Creating…" : "Create invitation link"}
+          {busy ? <BusyLabel>Creating…</BusyLabel> : "Create invitation link"}
         </button>
       </form>
 
@@ -176,7 +177,7 @@ export function InviteAdmin() {
       <section>
         <h2 className="mb-2 text-sm font-semibold">{inviter ? "Your invitations" : "Invitations"}</h2>
         {rows === null ? (
-          <p className="text-sm text-gray-500">Loading…</p>
+          <WorkingPanel label="Loading invitations" />
         ) : rows.length === 0 ? (
           <p className="text-sm text-gray-500">None yet.</p>
         ) : (

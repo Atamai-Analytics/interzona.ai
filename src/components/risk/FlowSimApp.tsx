@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { simulate, describe, DEFAULT_PARAMS, stageName, type Disruption, type FlowNetwork, type FlowParams, type FlowResult } from "@/lib/flowsim";
@@ -277,7 +278,7 @@ export function FlowSimApp() {
               </details>
             </div>
 
-            {!net && !error && <p className="text-sm text-gray-400">Loading the network…</p>}
+            {!net && !error && <WorkingPanel label="Loading the network" />}
             {net && res && (
               <>
                 <div className="grid gap-3 sm:grid-cols-4">

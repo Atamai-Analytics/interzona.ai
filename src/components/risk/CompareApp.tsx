@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { compareSources, sourceStatements, listMatrix, listStatements, mineralName, type IeaRow, type ListRow, type UsgsRow, type SourceCompare } from "@/lib/compare";
@@ -105,7 +106,7 @@ export function CompareApp() {
         {data && tab === "sources" && sel && (
           <details className="rounded border border-gray-800 bg-gray-900/50 p-3 text-xs text-gray-300"><summary className="cursor-pointer text-sm text-gray-200">How it works, and what it can&apos;t tell you</summary><ul className="mt-2 list-disc space-y-1 pl-5"><li>USGS shares are of its world figure including &quot;other countries&quot;; countries it withholds are left out. IEA shares are of its world total; the IEA names its six or so largest producers and groups the rest.</li><li>Disagreement = half the sum of share differences over countries both sources name (0 = identical).</li><li>{data.credits.join("; ")}.</li></ul></details>
         )}
-        {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!data && !error && <WorkingPanel label="Loading policies and sources" />}
 
         {data && tab === "lists" && mx && (
           mx.lists.length === 0 ? <p className="text-sm text-gray-400">The list comparison is not loaded yet.</p> : (

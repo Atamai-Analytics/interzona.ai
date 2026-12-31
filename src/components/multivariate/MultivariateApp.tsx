@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine } from "@/components/Working";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { BDL, FUNCTIONS, IMPUTE, SCALE, completeRows, parseCsv, pcaFull, processTable, summarise, type Cell, type PcaResult, type Processed, type RowFilter, type Table } from "@/lib/dimred/math";
@@ -197,7 +198,7 @@ export function MultivariateApp() {
                   {DATASETS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </label>
-              {loading && <p className="text-xs text-gray-400">Loading…</p>}
+              {loading && <WorkingLine label="Loading" />}
               {loadError && <p className="text-xs text-red-400">{loadError}</p>}
               {table && (
                 <p className="rounded bg-gray-950 px-2 py-1 font-mono text-xs text-gray-300">

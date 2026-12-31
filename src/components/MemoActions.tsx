@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -51,7 +52,7 @@ export function MemoActions({ caseId }: { caseId: string }) {
         Print / save as PDF
       </button>
       <button className={btn} onClick={() => call("share")} disabled={busy}>
-        {busy ? "Working…" : "Create share link (30 days)"}
+        {busy ? <BusyLabel>Working…</BusyLabel> : "Create share link (30 days)"}
       </button>
       {owner && (
         <button className={btn} onClick={() => call("refresh")} disabled={busy}>

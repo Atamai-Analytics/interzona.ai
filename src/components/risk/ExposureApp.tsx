@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { rankCountries, mineralScores, countryStatements, scoreOf, meanOf, highOf, usd, METHOD, MAJOR_USD_M, HIGH, MINERAL_LABELS, type Basis, type ExpRow, type ExpSummary } from "@/lib/exposure";
@@ -111,7 +112,7 @@ export function ExposureApp() {
             {MINERAL_LABELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
-        {!summary && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!summary && !error && <WorkingPanel label="Loading the exposure scores" />}
         {summary && (
           <div className="grid gap-3 lg:grid-cols-[420px_minmax(0,1fr)]">
             <div className="rounded border border-gray-800 bg-gray-900/50 p-3">
@@ -138,7 +139,7 @@ export function ExposureApp() {
                     <ul className="list-disc space-y-1 pl-5 text-xs text-gray-300">{statements.map((s, i) => <li key={i}>{s}</li>)}</ul>
                   </div>
                   <div className="overflow-x-auto rounded border border-gray-800 bg-gray-900/50 p-3">
-                    <div className="mb-2 flex items-center gap-2 text-sm"><span className="font-medium">By mineral (highest-scoring stage)</span>{loading && <span className="text-xs text-gray-500">loading…</span>}<button onClick={csvRows} className="ml-auto rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">CSV (all stages)</button></div>
+                    <div className="mb-2 flex items-center gap-2 text-sm"><span className="font-medium">By mineral (highest-scoring stage)</span>{loading && <WorkingLine label="Updating" />}<button onClick={csvRows} className="ml-auto rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">CSV (all stages)</button></div>
                     <table className="w-full min-w-[720px] text-xs">
                       <thead className="text-gray-400"><tr><th className="py-1 text-left font-medium">Mineral</th><th className="text-left font-medium">Stage</th><th className="text-right font-medium">Imports/yr</th><th className="pl-3 text-left font-medium">Top supplier</th><th className="text-right font-medium" title="Share of these imports from suppliers with export restrictions in the selected view">Restricted</th><th className="w-[26%] pl-3 text-left font-medium">Score</th></tr></thead>
                       <tbody>{ms.map((r) => (
@@ -158,7 +159,7 @@ export function ExposureApp() {
               )}
               {mineral && (
                 <div className="overflow-x-auto rounded border border-gray-800 bg-gray-900/50 p-3">
-                  <div className="mb-2 flex items-center gap-2 text-sm"><span className="font-medium">{rows[0]?.mineral_label ?? mineral}: importers compared (highest-scoring stage)</span>{loading && <span className="text-xs text-gray-500">loading…</span>}<button onClick={() => setMineral("")} className="rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">Back to {cur?.importer_name ?? "country"}</button><button onClick={csvRows} className="ml-auto rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">CSV</button></div>
+                  <div className="mb-2 flex items-center gap-2 text-sm"><span className="font-medium">{rows[0]?.mineral_label ?? mineral}: importers compared (highest-scoring stage)</span>{loading && <WorkingLine label="Updating" />}<button onClick={() => setMineral("")} className="rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">Back to {cur?.importer_name ?? "country"}</button><button onClick={csvRows} className="ml-auto rounded border border-gray-700 px-2 py-0.5 text-xs hover:bg-gray-800">CSV</button></div>
                   {[...new Set(rows.map((r) => (r.measures_2025 ?? "").replace(/ \(\d+% of these imports\)/g, "")).filter(Boolean))].map((m) => <p key={m} className="mb-2 text-xs text-amber-200/80">2025: {m}</p>)}
                   <table className="w-full min-w-[720px] text-xs">
                     <thead className="text-gray-400"><tr><th className="py-1 text-left font-medium">Importer</th><th className="text-left font-medium">Stage</th><th className="text-right font-medium">Imports/yr</th><th className="pl-3 text-left font-medium">Top supplier</th><th className="text-right font-medium">Restricted</th><th className="w-[26%] pl-3 text-left font-medium">Score</th></tr></thead>

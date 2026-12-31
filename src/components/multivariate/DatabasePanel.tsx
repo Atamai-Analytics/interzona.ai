@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useState } from "react";
 import type { Options, SampleResponse } from "@/lib/geochem-extract";
 import type { Table } from "@/lib/dimred/math";
@@ -168,7 +169,7 @@ export function DatabasePanel({ onLoad, onClose }: { onLoad: (l: DbLoad) => void
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       {!options ? (
-        !error && <p className="text-sm text-gray-400">Loading what the database holds…</p>
+        !error && <WorkingPanel label="Loading what the database holds" slow="Still working. The first load can take up to half a minute." />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="space-y-2">
@@ -265,7 +266,7 @@ export function DatabasePanel({ onLoad, onClose }: { onLoad: (l: DbLoad) => void
       )}
       {options && (
         <div className="flex flex-wrap items-center gap-3 border-t border-gray-800 pt-3">
-          <button className={btnRun} disabled={loading || chosen.length === 0 || elements.length < 2} onClick={load}>{loading ? "Loading…" : "Load samples"}</button>
+          <button className={btnRun} disabled={loading || chosen.length === 0 || elements.length < 2} onClick={load}>{loading ? <BusyLabel>Loading…</BusyLabel> : "Load samples"}</button>
           {includesGreenland && options.geusLocked && <span className="text-xs text-amber-300">Includes Greenland: tables, CSV downloads and map pop-ups will be switched off for this selection.</span>}
           {chosen.length > 0 && new Set(chosen.map((g) => g.source)).size > 1 && <span className="text-xs text-gray-400">Mixing surveys: labs and methods differ, so clusters may separate the surveys. Colour by source_system to check.</span>}
         </div>

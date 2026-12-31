@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { correlation, ellipse, type Cell, type PcaResult, type Processed, type Table } from "@/lib/dimred/math";
@@ -359,7 +360,7 @@ export function ClusterTab({ shared, pca, result, setResult }: { shared: Shared;
             <h3 className={heading}>Cluster model</h3>
             <ClusterSettings s={cs} />
           </div>
-          <button className={`${btnRun} w-full`} onClick={run} disabled={running || complete.length < 5}>{running ? "Working…" : "Run clustering"}</button>
+          <button className={`${btnRun} w-full`} onClick={run} disabled={running || complete.length < 5}>{running ? <BusyLabel>Working…</BusyLabel> : "Run clustering"}</button>
           {error && <p className="text-xs text-red-300">{error}</p>}
         </div>
         <div className="space-y-4 xl:col-span-6">

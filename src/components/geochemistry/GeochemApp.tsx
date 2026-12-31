@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, WorkingLine, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -177,7 +178,7 @@ export function GeochemApp() {
           <h2 className={heading}>1. Samples</h2>
           {error && <Notice tone="error">{error}</Notice>}
           {!options ? (
-            !error && <p className="text-sm text-gray-400">Loading what the database holds…</p>
+            !error && <WorkingPanel label="Loading what the database holds" slow="Still working. The first load can take up to half a minute." />
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <div className="space-y-2">
@@ -298,7 +299,7 @@ export function GeochemApp() {
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-gray-800 pt-3">
             <button className={btnRun} disabled={running || !selection || chosen.length === 0} onClick={run}>
-              {running ? "Running…" : `Run ${chosen.length || ""} ${chosen.length === 1 ? "analysis" : "analyses"} and interpret`}
+              {running ? <BusyLabel>Running…</BusyLabel> : `Run ${chosen.length || ""} ${chosen.length === 1 ? "analysis" : "analyses"} and interpret`}
             </button>
             {running && <button className="text-xs text-gray-400 underline" onClick={() => abortRef.current?.abort()}>Stop</button>}
             <span className="text-xs text-gray-500">Each run counts as one question. Charts take about 10–40 seconds; the interpretation follows.</span>
@@ -323,8 +324,9 @@ export function GeochemApp() {
               {text ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={md}>{text}</ReactMarkdown>
               ) : (
-                <p className="text-sm text-gray-400">{pending.length > 0 ? `Running ${pending.length} ${pending.length === 1 ? "analysis" : "analyses"}… (${chartsDone} done)` : running ? "Writing the interpretation…" : ""}</p>
+                running && <WorkingPanel label={pending.length > 0 ? `Running ${pending.length} ${pending.length === 1 ? "analysis" : "analyses"} (${chartsDone} done)` : "Writing the interpretation"} />
               )}
+              {text && running && <WorkingLine label="Writing the interpretation" />}
               <p className="text-[11px] text-gray-500">AI-written from the charts and numbers below; check it against them. Not a resource estimate or investment advice.</p>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -351,7 +353,7 @@ export function GeochemApp() {
                 </figure>
               ))}
               {pending.map((id) => (
-                <div key={id} className={`${card} animate-pulse text-sm text-gray-500 print:hidden`}>{METHODS.find((m) => m.id === id)?.label}: running…</div>
+                <div key={id} className={`${card} print:hidden`}><WorkingLine label={METHODS.find((m) => m.id === id)?.label ?? "Running"} /></div>
               ))}
             </div>
             {credits.length > 0 && <p className="text-xs text-gray-500">Data: {credits.join("; ")}</p>}

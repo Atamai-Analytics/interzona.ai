@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useCallback, useEffect, useState } from "react";
 
 type Card = { hash: string; title: string; prompt: string; status: "none" | "approved" | "draft" | "both"; approvedAt: number | null; draftAt: number | null };
@@ -88,7 +89,7 @@ export function DemoAdmin() {
     <div className="space-y-3">
       {error && <p className="rounded-md border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">{error}</p>}
       {cards === null ? (
-        <p className="text-sm text-gray-500">Loading…</p>
+        <WorkingPanel label="Loading" />
       ) : (
         cards.map((c) => (
           <div key={c.hash} className="rounded-lg border border-gray-800 p-3 text-sm">

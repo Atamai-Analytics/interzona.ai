@@ -7,7 +7,7 @@ import { redisConfigured } from "@/lib/redis";
 // the sign-in page shows. Everything else needs the owner password or a personal invite link; /admin needs the owner, except that an inviter
 // (partner password) may use /admin/invites for their own invitations and nothing else.
 const PUBLIC = ["/s/", "/m/", "/a/", "/invite/", "/access", "/api/access/", "/credits"];
-const PUBLIC_FILES = ["/interzona-mark.png", "/mapbox-logo.png", "/front-page.png"];
+const PUBLIC_FILES = ["/interzona-mark.png", "/interzona-working.webp", "/mapbox-logo.png", "/front-page.png"];
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;

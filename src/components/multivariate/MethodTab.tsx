@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GMM_LABELS, GMM_MODELS, type Cell, type GmmModel } from "@/lib/dimred/math";
 import { PALETTE, colourBy, type Legend } from "@/lib/dimred/colours";
@@ -247,7 +248,7 @@ export function MethodTab({ method, snapshot, ready }: { method: "umap" | "tsne"
               <p className="text-xs text-gray-500">{result.snap.X.length.toLocaleString()} rows · {result.note} · {(result.ms / 1000).toFixed(1)} s</p>
             </>
           ) : (
-            <div className={`${card} flex h-64 items-center justify-center text-sm text-gray-500`}>{running ? "Working…" : "Choose data on the Data tab, then press Generate plots."}</div>
+            <div className={`${card} flex h-64 items-center justify-center text-sm text-gray-500`}>{running ? <WorkingPanel label={`Running ${name}: ${Math.round(progress * 100)}%`} /> : "Choose data on the Data tab, then press Generate plots."}</div>
           )}
         </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
@@ -203,7 +204,7 @@ export function CoverageApp() {
 
           <div className="relative">
             <div ref={el} className="h-[60vh] min-h-[380px] w-full overflow-hidden rounded-md border border-gray-800" style={{ background: "#0b1220" }} />
-            {!rows && !error && <p className="absolute inset-0 grid place-items-center text-sm text-gray-400">Loading…</p>}
+            {!rows && !error && <WorkingPanel label="Loading the map" className="absolute inset-0" />}
             {rows && (
               <div className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-md bg-gray-950/85 px-3 py-2 text-xs text-gray-200 shadow">
                 <p className="mb-1 font-medium">{metricInfo.label}</p>
@@ -246,7 +247,7 @@ export function CoverageApp() {
                 {pickedRow.companies > 0 && (
                   <div>
                     <p className="mb-1 text-xs font-medium text-gray-400">Critical-mineral companies ({roles(pickedRow)})</p>
-                    {companyList?.a3 !== picked ? <p className="text-xs text-gray-500">Loading…</p> : (
+                    {companyList?.a3 !== picked ? <WorkingLine label="Loading companies" /> : (
                       <ul className="max-h-60 space-y-0.5 overflow-auto text-xs text-gray-300">
                         {companyList.list.map((x, i) => (
                           <li key={i} className="flex justify-between gap-3">

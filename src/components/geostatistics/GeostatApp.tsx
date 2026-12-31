@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, WorkingLine, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -598,7 +599,7 @@ export function GeostatApp() {
           </div>
           {error && <Notice tone="error">{error}</Notice>}
           {!options ? (
-            !error && <p className="text-sm text-gray-400">Loading what the database holds…</p>
+            !error && <WorkingPanel label="Loading what the database holds" slow="Still working. The first load can take up to half a minute." />
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <div className="space-y-3">
@@ -627,7 +628,7 @@ export function GeostatApp() {
                 {!dataset || !element ? (
                   <p className="text-xs text-gray-500">Choose a dataset and an element: a map of where it was analysed appears here, and you pick the area on it.</p>
                 ) : !locs ? (
-                  <p className="text-xs text-gray-400">Loading the sample locations…</p>
+                  <WorkingLine label="Loading the sample locations" />
                 ) : (
                   <>
                     <p className="text-xs text-gray-400">
@@ -650,7 +651,7 @@ export function GeostatApp() {
                 </details>
                 {boxSpan && (boxSpan.ew > MAX_SPAN_KM || boxSpan.ns > MAX_SPAN_KM) && <p className="text-xs text-amber-300">This area is {Math.round(boxSpan.ew)} × {Math.round(boxSpan.ns)} km: make it smaller than {MAX_SPAN_KM} km a side.</p>}
                 <button className={btnGreen} disabled={busy !== null || !dataset || !element} onClick={findSeries}>
-                  {busy === "series" ? "Searching…" : "Find surveys and methods"}
+                  {busy === "series" ? <BusyLabel>Searching…</BusyLabel> : "Find surveys and methods"}
                 </button>
               </div>
               <div className="space-y-2 text-xs text-gray-300">
@@ -679,7 +680,7 @@ export function GeostatApp() {
                         {LIMITS.map((v) => <option key={v} value={v}>{v.toLocaleString()}</option>)}
                       </select>
                     </label>
-                    <button className={btnGreen} disabled={busy !== null || !sel} onClick={loadData}>{busy === "data" ? "Loading…" : "Load samples"}</button>
+                    <button className={btnGreen} disabled={busy !== null || !sel} onClick={loadData}>{busy === "data" ? <BusyLabel>Loading…</BusyLabel> : "Load samples"}</button>
                   </div>
                 )}
               </div>
@@ -762,7 +763,7 @@ export function GeostatApp() {
                   </div>
                 </div>
                 {catchError && <Notice tone="error">{catchError}</Notice>}
-                {!catchments && !catchError && <p className="text-sm text-gray-400">Loading the catchments…</p>}
+                {!catchments && !catchError && <WorkingPanel label="Loading the catchments" />}
                 {catchments && pourValues && (
                   <>
                     <CatchmentMap pours={catchPours} styleOf={styleOf} showPoints={showPours} />
@@ -821,7 +822,7 @@ export function GeostatApp() {
                 {methodKind === "idw" ? <Num name="IDW power" value={power} set={setPower} min={1} max={4} step={0.5} /> : <div className="hidden md:block" />}
                 <Select name="Cells along the longer side" value={cells} set={setCells} options={CELL_OPTIONS} />
                 <Num name="Leave blank beyond (km)" value={maskKm} set={setMaskKm} min={0} />
-                <button className={btnRun} disabled={running} onClick={run}>{running ? "Running…" : result ? "Run again" : "Run"}</button>
+                <button className={btnRun} disabled={running} onClick={run}>{running ? <BusyLabel>Running…</BusyLabel> : result ? "Run again" : "Run"}</button>
               </div>
               {isIk && ikProc && (
                 <div className="flex flex-wrap items-end gap-3 rounded border border-gray-800 p-2">

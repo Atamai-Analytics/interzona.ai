@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine } from "@/components/Working";
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -406,7 +407,7 @@ export function InterceptsApp() {
                 )}
               </div>
             )}
-            {busy && <p className="text-xs text-gray-400">Working…</p>}
+            {busy && <WorkingLine label="Fetching drill data" />}
             {error && <p className="text-xs text-red-400">{error}</p>}
             {loaded && <p className="rounded bg-gray-950 px-2 py-1 font-mono text-xs text-gray-300">Loaded: {loaded.label}, {loaded.holes.reduce((a, h) => a + h.intervals.length, 0).toLocaleString()} intervals ({ELEMENTS[loaded.el].name}{loaded.el2 ? ` + ${ELEMENTS[loaded.el2].name}` : ""})</p>}
             {credits.length > 0 && <p className="text-[11px] text-gray-500">Data: {credits.join("; ")}. Credits are added to every download.</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -57,7 +58,7 @@ export function SnapshotActions({ company, years, rows, canShare }: { company: s
       <button className={btn} onClick={download}>Download financials (CSV)</button>
       {canShare && (
         <button className={btn} onClick={share} disabled={busy}>
-          {busy ? "Creating…" : "Create share link (30 days)"}
+          {busy ? <BusyLabel>Creating…</BusyLabel> : "Create share link (30 days)"}
         </button>
       )}
       {msg && <span className="text-xs text-gray-600">{msg}</span>}

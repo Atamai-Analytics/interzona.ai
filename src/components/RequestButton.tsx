@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import { useState } from "react";
 
 const KINDS: [string, string][] = [
@@ -68,7 +69,7 @@ export function RequestButton() {
             <p className="text-[11px] text-gray-500">Requests go to the Interzona team, including the person who invited you.</p>
             {msg && <p className={`text-xs ${msg.ok ? "text-emerald-300" : "text-red-400"}`}>{msg.text}</p>}
             <button type="submit" disabled={busy || text.trim().length < 5} className="w-full rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-900 disabled:opacity-50">
-              {busy ? "Sending…" : "Send request"}
+              {busy ? <BusyLabel>Sending…</BusyLabel> : "Send request"}
             </button>
           </form>
         </div>

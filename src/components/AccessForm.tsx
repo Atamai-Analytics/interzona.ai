@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import { useState } from "react";
 
 export function AccessForm({ next }: { next: string }) {
@@ -40,7 +41,7 @@ export function AccessForm({ next }: { next: string }) {
       />
       {error && <p className="text-xs text-red-400">{error}</p>}
       <button type="submit" disabled={busy || !password} className="w-full rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-900 disabled:opacity-50">
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? <BusyLabel>Signing in…</BusyLabel> : "Sign in"}
       </button>
     </form>
   );

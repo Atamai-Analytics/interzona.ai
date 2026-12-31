@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Num } from "@/components/risk/Num";
@@ -130,7 +131,7 @@ export function PriceWarApp() {
           {PRODUCTS.map((p) => <button key={p.key} onClick={() => { setProduct(p.key); setOpen(null); }} aria-pressed={p.key === product} className={`rounded border px-3 py-1 ${p.key === product ? "border-sky-600 bg-sky-950/40 text-sky-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{p.label}</button>)}
           <button onClick={download} disabled={!data} className="ml-auto rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button>
         </div>
-        {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!data && !error && <WorkingPanel label="Loading the projects" />}
         {data && (
           <>
             <div className={`${box} flex flex-wrap gap-6`}>

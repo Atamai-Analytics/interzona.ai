@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useEffect, useState } from "react";
 
 type Entry = { id: string; t: number; rating: "up" | "down"; comment: string; q: string; a: string; saved: boolean; who: { r: "owner" | "guest"; inviteId?: string; name?: string } };
@@ -22,7 +23,7 @@ export function FeedbackAdmin() {
   }, []);
 
   if (error) return <p className="rounded-md border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">{error}</p>;
-  if (!data) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!data) return <WorkingPanel label="Loading" />;
   const items = data.items.filter((e) => only === "all" || e.rating === "down");
   return (
     <div className="space-y-4">

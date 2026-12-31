@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
@@ -8,7 +9,7 @@ import type { RiskPoint } from "@/components/risk/RiskMap";
 import { WGI_ENABLED } from "@/lib/flags";
 import { band, REL_YEAR, signed } from "@/lib/relations";
 
-const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false, loading: () => <p className="text-sm text-gray-400">Loading map…</p> });
+const RiskMap = dynamic(() => import("@/components/risk/RiskMap"), { ssr: false, loading: () => <WorkingPanel label="Loading the map" /> });
 
 // Supply-risk page (/tools/risk): the league table of critical-mineral stages by concentration and export controls in force (OECD 2024),
 // one mineral's producers and an importer's exposure, and a scenario builder for "what if country X cuts mineral Y". The figures come from
@@ -312,7 +313,7 @@ export function RiskApp() {
             Ranked by {rankInfo.note}. Export controls are bans, quotas or licensing in force in 2024 (OECD inventory); licensing can be a routine permit or work as a ban, so the share under bans or quotas is shown separately.
             Click a row to see the producers, an importer&apos;s exposure and a scenario.
           </p>
-          {!league && !error && <p className="text-sm text-gray-400">Loading…</p>}
+          {!league && !error && <WorkingPanel label="Loading the risk table" />}
           {league && (
             <>
               <ul className="list-disc space-y-1 pl-5 text-xs text-gray-300">{league.statements.filter((s) => /both highly concentrated|licensing only|Political stability/.test(s)).map((s, i) => <li key={i}>{s}</li>)}</ul>
@@ -376,7 +377,7 @@ export function RiskApp() {
             </label>
           </div>
           {!mineral && <p className="text-sm text-gray-400">Choose a mineral here or click a row in the table above.</p>}
-          {detailBusy && <p className="text-sm text-gray-400">Loading…</p>}
+          {detailBusy && <WorkingPanel label="Loading this mineral" />}
           {detail && !detailBusy && (
             <div className="space-y-3">
               <ul className="list-disc space-y-1 pl-5 text-sm text-gray-200">{detail.statements.map((s, i) => <li key={i}>{s}</li>)}</ul>
@@ -450,7 +451,7 @@ export function RiskApp() {
               <span className={label}>Cut: {cut}% of the country&apos;s supply</span>
               <input type="range" min={10} max={100} step={10} value={cut} onChange={(e) => setCut(Number(e.target.value))} className="w-full accent-rose-500" />
             </label>
-            <button onClick={runScenario} disabled={!mineral || !country.trim() || scenarioBusy} className={btnRun}>{scenarioBusy ? "Running…" : "Run scenario"}</button>
+            <button onClick={runScenario} disabled={!mineral || !country.trim() || scenarioBusy} className={btnRun}>{scenarioBusy ? <BusyLabel>Running…</BusyLabel> : "Run scenario"}</button>
           </div>
           {scenarioError && <p className="text-sm text-red-300">{scenarioError}</p>}
           {scenario && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine } from "@/components/Working";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cents, check, CONSENT, hideNames, joinPages, MAX_NAMES, MAX_TEXT, MIN_TEXT, suggestionLabel, tidy, toDeal, words, type Item, type Reading } from "@/lib/contract";
 import { LOOK_FOR } from "@/lib/own-deal";
@@ -77,7 +78,7 @@ export function ReadContract({ r, data, open }: { r: Reader; data: Data | null; 
       {s.reading ? <Review r={r} reading={s.reading} data={data} open={open} /> : s.pages.length ? <CheckText r={r} /> : (
         <div className={`${box} space-y-4`}>
           <label className="block text-sm">Choose a PDF<input type="file" accept=".pdf,application/pdf" disabled={s.busy !== ""} onChange={(e) => { void r.openPdf(e.target.files?.[0]); e.target.value = ""; }} className="mt-1 block w-full text-sm text-gray-300 file:mr-3 file:rounded file:border-0 file:bg-gray-800 file:px-3 file:py-1.5 file:text-sm file:text-gray-100 hover:file:bg-gray-700" /></label>
-          {s.busy === "pdf" && <p role="status" className="text-sm text-gray-300">Opening the PDF in your browser…</p>}
+          {s.busy === "pdf" && <WorkingLine label="Opening the PDF in your browser" />}
           <label className="block text-sm">Or paste the text<textarea rows={8} value={s.paste} onChange={(e) => set({ paste: e.target.value, error: "" })} className={area} /></label>
           <button disabled={s.busy !== "" || !s.paste.trim()} onClick={() => { const t = tidy(s.paste); if (t.length < MIN_TEXT) set({ error: "This text is too short to be a contract." }); else set({ pages: [t], from: "", error: "" }); }} className={main}>Check the text</button>
         </div>
@@ -104,7 +105,7 @@ function CheckText({ r }: { r: Reader }) {
       </div>
       {r.limit !== undefined && <p className="text-sm text-gray-300">{r.left} of {r.limit} contracts left today. A reading counts even if you stop it.</p>}
       <div className="flex flex-wrap items-center gap-3"><button disabled={!s.agreed || long || r.left === 0 || s.busy !== ""} onClick={() => void r.send()} className={main}>Send to the AI</button>
-        {busy && <><p role="status" className="text-sm text-gray-300">Reading… this usually takes less than a minute.</p><button onClick={r.cancel} className={button}>Stop</button></>}</div>
+        {busy && <><WorkingLine label="Reading the contract. This usually takes less than a minute." /><button onClick={r.cancel} className={button}>Stop</button></>}</div>
     </div>
   );
 }

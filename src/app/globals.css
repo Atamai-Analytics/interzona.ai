@@ -18,3 +18,48 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* The working sign (src/components/Working.tsx): a light running along the Interzona trilobite. Only transforms and opacity are animated,
+   so it keeps moving while the page is busy calculating. */
+.wk-mark {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  aspect-ratio: 320 / 262;
+  background: #7b8494;
+  -webkit-mask: url(/interzona-working.webp) center / contain no-repeat;
+  mask: url(/interzona-working.webp) center / contain no-repeat;
+}
+.wk-mark::before {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  background: linear-gradient(102deg, transparent 10%, #5eead4 38%, #ccfbf1 50%, #5eead4 62%, transparent 90%);
+  animation: wk-sweep 1.9s linear infinite;
+}
+.wk-light .wk-mark { background: #9ca3af; }
+.wk-light .wk-mark::before { background: linear-gradient(102deg, transparent 10%, #0d9488 38%, #115e59 50%, #0d9488 62%, transparent 90%); }
+@keyframes wk-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.wk-mini { flex-shrink: 0; overflow: visible; fill: none; }
+.wk-seg { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; animation: wk-seg 1.1s ease-in-out infinite; }
+@keyframes wk-seg { 0%, 60%, 100% { opacity: 0.25; } 25% { opacity: 1; } }
+button:disabled:has(.wk-busy) { opacity: 1; }
+.wk-strip { position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px; overflow: hidden; pointer-events: none; animation: wk-in 0.15s 0.15s both; }
+.wk-strip i {
+  position: absolute;
+  inset: 0 66% 0 0;
+  background: repeating-linear-gradient(90deg, #5eead4 0 9px, transparent 9px 12px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000);
+  mask: linear-gradient(90deg, transparent, #000);
+  animation: wk-run 1.7s linear infinite;
+}
+@keyframes wk-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wk-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .wk-mark { background: #5eead4; }
+  .wk-light .wk-mark { background: #0d9488; }
+  .wk-mark::before { display: none; }
+  .wk-seg { animation: none; }
+  .wk-strip i { animation: none; inset: 0; -webkit-mask: none; mask: none; }
+}

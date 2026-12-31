@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingLine, WorkingPanel } from "@/components/Working";
 import { createContext, useContext, useState, useRef, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -22,7 +23,7 @@ import { HeaderMenu } from "@/components/HeaderMenu";
 import { ToolList } from "@/components/ToolList";
 
 // Leaflet touches window on import, so the map is loaded in the browser only.
-const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
+const MapView = dynamic(() => import("@/components/MapView"), { ssr: false, loading: () => <WorkingPanel label="Loading the map" /> });
 
 type StreamEvent =
   | { type: "text"; delta: string }
@@ -280,27 +281,35 @@ function Sources({ evidence }: { evidence: Evidence[] }) {
   );
 }
 
+/** What the assistant is doing right now, in plain words. */
+function stageOf(m: Message): string {
+  const running = (m.steps ?? []).filter((s) => s.status === "running");
+  if (running.length > 0) return running[0].label + (running.length > 1 ? ` (and ${running.length - 1} more)` : "");
+  if (m.content) return "Writing the answer";
+  return (m.steps ?? []).length > 0 ? "Reading the results" : "Working out what to look up";
+}
+
 function Steps({ steps, streaming }: { steps: Step[]; streaming: boolean }) {
-  if (steps.length === 0) return null;
+  // While the answer is being built, the step under way is named beside the working mark at the foot of the answer, so only finished ones are listed.
+  const shown = streaming ? steps.filter((s) => s.status !== "running") : steps;
+  if (shown.length === 0) return null;
   const line = (s: Step) => (
     <li key={s.id} className="flex items-start gap-2">
       <span className="mt-0.5 w-3 shrink-0 text-center">
-        {s.status === "running" ? (
-          <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-blue-400" />
-        ) : s.status === "done" ? (
+        {s.status === "done" ? (
           <span className="text-green-500">✓</span>
         ) : (
           <span className="text-amber-500">!</span>
         )}
       </span>
-      <span className={s.status === "running" ? "text-gray-200" : "text-gray-400"}>
+      <span className="text-gray-400">
         {s.label}
-        {s.status !== "running" && s.ms ? <span className="text-gray-600"> · {(s.ms / 1000).toFixed(1)}s</span> : null}
+        {s.ms ? <span className="text-gray-600"> · {(s.ms / 1000).toFixed(1)}s</span> : null}
       </span>
     </li>
   );
   if (streaming) {
-    return <ul className="mb-2 space-y-1 text-xs">{steps.map(line)}</ul>;
+    return <ul className="mb-2 space-y-1 text-xs">{shown.map(line)}</ul>;
   }
   return (
     <details className="mb-2 text-xs text-gray-400">
@@ -1068,9 +1077,6 @@ export default function Home() {
                   <CreditsCtx.Provider value={creditsOf(m)}>
                   <div className={(m.datasets?.length || m.maps?.length ? "block w-full" : "inline-block max-w-full") + " rounded-lg px-3 py-2 text-sm bg-gray-800 text-gray-100"}>
                     <Steps steps={m.steps ?? []} streaming={!!m.streaming} />
-                    {m.streaming && !m.content && (m.steps ?? []).every((s) => s.status !== "running") && (
-                      <div className="text-xs text-gray-500">Thinking…</div>
-                    )}
                     {m.content && (
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                         {m.content}
@@ -1082,6 +1088,7 @@ export default function Home() {
                     {m.maps?.map((mp) => (
                       <MapView key={mp.id} map={mp} credits={creditsOf(m)} />
                     ))}
+                    {m.streaming && <WorkingLine label={stageOf(m)} after={0} className={m.content ? "mt-2" : ""} />}
                     {!m.streaming && <Sources evidence={m.evidence ?? []} />}
                     {m.stopped && <p className="mt-1 text-xs italic text-gray-500">Stopped.</p>}
                     {m.notice && <p className="mt-1 text-xs italic text-amber-500">{m.notice}</p>}

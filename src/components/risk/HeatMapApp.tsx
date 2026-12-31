@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { heatMatrix, heatKey, meanOf, usd, MAJOR_USD_M, HIGH, type Basis, type ExpRow, type ExpSummary, type HeatCell } from "@/lib/exposure";
@@ -77,7 +78,7 @@ export function HeatMapApp() {
             <button onClick={download} disabled={!h} className="ml-2 rounded border border-gray-700 px-2 py-1 hover:bg-gray-800">Download CSV</button>
           </div>
         </div>
-        {!h && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!h && !error && <WorkingPanel label="Loading the heat map" />}
         {h && (
           <div ref={box} className="relative max-h-[78vh] overflow-auto rounded border border-gray-800 bg-gray-900/50" onMouseLeave={() => setHover(null)}>
             <table className="table-fixed border-separate border-spacing-[2px] text-[11px]">

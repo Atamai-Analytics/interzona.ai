@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useState } from "react";
 
 type Entry = { id: string; t: number; kind: string; text: string; about: string; who: { r: "owner" | "guest"; name?: string; invitedBy?: string } };
@@ -23,7 +24,7 @@ export function RequestsAdmin() {
 
   const shown = useMemo(() => (items ?? []).filter((e) => kind === "all" || e.kind === kind), [items, kind]);
   if (error) return <p className="rounded-md border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">{error}</p>;
-  if (!items) return <p className="text-sm text-gray-500">Loading…</p>;
+  if (!items) return <WorkingPanel label="Loading" />;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2 text-xs">

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { csvWithCredits } from "@/lib/csv";
@@ -191,7 +192,7 @@ export function RestrictionsApp() {
             </ul>
           </details>
         )}
-        {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!data && !error && <WorkingPanel label="Loading the cases" />}
         {chosen && <CaseView key={chosen.c.id} r={chosen} close={() => open("")} />}
         {data && !chosen && (
           <>

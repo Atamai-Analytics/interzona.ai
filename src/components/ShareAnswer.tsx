@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/Working";
 import { useState } from "react";
 
 // "Share this answer" under a finished answer: makes a 30-day link to a frozen copy of this one question and answer (the server keeps the answer for a day for this).
@@ -33,7 +34,7 @@ export function ShareAnswer({ answerId }: { answerId: string }) {
   return (
     <div className="mt-2 text-xs text-gray-500">
       <button className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-300 hover:bg-gray-700 disabled:opacity-50" disabled={busy} onClick={share}>
-        {busy ? "Working…" : url ? "🔗 Copy link again" : "🔗 Share this answer"}
+        {busy ? <BusyLabel>Working…</BusyLabel> : url ? "🔗 Copy link again" : "🔗 Share this answer"}
       </button>
       {msg && <span className="ml-2">{msg}</span>}
       {url && <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="mt-1 block w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-xs text-gray-300" />}

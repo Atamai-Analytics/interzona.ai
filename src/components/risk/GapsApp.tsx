@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkingPanel } from "@/components/Working";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { computeGaps, gapStatements, bottlenecks, stageLabel, SCENARIOS, SCENARIO_SHORT, YEARS, PAIRS, type DemandRow, type SupplyRow, type GapRow } from "@/lib/gaps";
@@ -148,7 +149,7 @@ export function GapsApp() {
           {SCENARIOS.map((s) => <button key={s} onClick={() => setScenario(s)} aria-pressed={s === scenario} className={`rounded border px-3 py-1 ${s === scenario ? "border-amber-600 bg-amber-950/40 text-amber-100" : "border-gray-700 text-gray-300 hover:bg-gray-800"}`}>{SCENARIO_SHORT[s]}</button>)}
           <button onClick={download} disabled={!data} className="ml-auto rounded border border-gray-700 px-2 py-1 text-xs hover:bg-gray-800">Download CSV</button>
         </div>
-        {!data && !error && <p className="text-sm text-gray-400">Loading…</p>}
+        {!data && !error && <WorkingPanel label="Loading capacity figures" />}
         {data && (
           <>
             <div className="overflow-x-auto rounded border border-gray-800 bg-gray-900/50 p-3">

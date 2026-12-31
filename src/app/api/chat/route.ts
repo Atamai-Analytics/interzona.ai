@@ -690,7 +690,7 @@ const tools: Anthropic.ToolUnion[] = [
     description:
       "Run a read-only SELECT query against the interzona_cm database (core/geochem/docs/financials/markets schemas). " +
       "Only SELECT statements are permitted; results are capped at 200 rows. " +
-      "Rarity questions ('rank the critical minerals by rarity', 'how rare is X'): SELECT element_symbol, element_name, us_2025_critical_mineral, abundance_ppm, note, source FROM core.element_abundance WHERE us_2025_critical_mineral IS NOT NULL ORDER BY abundance_ppm. It returns 59 rows: list them all and say that the 60th mineral, metallurgical coal, is not an element and has no figure.",
+      "Rarity questions ('rank the critical minerals by rarity', 'how rare is X'): SELECT rank() OVER (ORDER BY abundance_ppm) AS rank, element_symbol, element_name, us_2025_critical_mineral, abundance_ppm, note, source FROM core.element_abundance WHERE us_2025_critical_mineral IS NOT NULL ORDER BY abundance_ppm. It returns 59 rows: list them all in ONE single table, one mineral per row (never two lists side by side), copying the rank column as returned (equal values share a rank), and say that the 60th mineral, metallurgical coal, is not an element and has no figure.",
     input_schema: {
       type: "object",
       properties: {

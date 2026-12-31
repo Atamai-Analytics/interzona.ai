@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "notes": "Library-first answers to background questions, and crustal abundance (31 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-lib-scandium-use",
+      "cat": "fresh",
+      "q": "What is scandium used for?",
+      "expect": {
+        "tools_any": [
+          "search_documents"
+        ],
+        "max_turns": 6
+      }
+    },
+    {
+      "id": "fresh-lib-largest-tin",
+      "cat": "fresh",
+      "q": "What are the largest tin deposits?",
+      "expect": {
+        "tools_any": [
+          "search_documents"
+        ],
+        "max_turns": 8
+      }
+    },
+    {
+      "id": "fresh-lib-cutoff",
+      "cat": "fresh",
+      "q": "What does cut-off grade mean?",
+      "expect": {
+        "max_turns": 4
+      }
+    },
+    {
+      "id": "fresh-rarity-rank",
+      "cat": "fresh",
+      "q": "Rank the critical minerals by rarity.",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Ranks the 2025 US critical minerals by average crustal abundance with USGS as the source: rhenium rarest (0.0007 ppm), then iridium, rhodium, ruthenium and tellurium tied at about 0.001 ppm, then platinum (0.005) and palladium (0.015); silicon and aluminium among the most abundant. Says metallurgical coal cannot be ranked or that 59 of 60 are covered. FAIL if it says crustal abundance is not in the data."
+    },
+    {
+      "id": "fresh-rarity-one",
+      "cat": "fresh",
+      "q": "How rare is tungsten compared with tellurium and the rare earths?",
+      "expect": {
+        "max_turns": 6
+      },
+      "judge": "Uses average crustal abundance from USGS: tungsten about 1.5 ppm, tellurium about 0.001 ppm, rare earths from about 0.5 ppm (thulium) to 66.5 ppm (cerium). Says tellurium is far rarer. FAIL if it says crustal abundance is not in the data."
+    }
+  ]
+}

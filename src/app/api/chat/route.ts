@@ -392,7 +392,8 @@ const tools: Anthropic.ToolUnion[] = [
       "USE THIS for 'who dominates cobalt / lithium / graphite / rare earth production', 'what share of X does China produce or refine', 'which critical minerals are most concentrated', 'where are the reserves', 'is mining or refining more concentrated'. " +
       "With a commodity it shows the stages USGS publishes for it; without one it ranks the critical minerals by concentration at one stage (default mine production, 2025 estimate). " +
       "USGS has refinery figures for only some minerals; for cobalt, lithium, nickel, graphite and rare earths the tool also returns refining shares from the IEA Global Critical Minerals Outlook 2026 (credit the IEA). If neither source has a stage, say there is no figure and do not quote one. These are estimates of where material is produced, not who owns it, and say nothing about causes or risk. " +
-      "Boron, silicon and scandium are not available.",
+      "Boron, silicon and scandium are not available. " +
+      "NOT for rarity: 'rank the critical minerals by rarity', 'the rarest minerals' or 'how rare is X' means average crustal abundance, which IS in the database (core.element_abundance): use run_sql for that.",
     input_schema: {
       type: "object",
       properties: {
@@ -688,7 +689,8 @@ const tools: Anthropic.ToolUnion[] = [
     name: "run_sql",
     description:
       "Run a read-only SELECT query against the interzona_cm database (core/geochem/docs/financials/markets schemas). " +
-      "Only SELECT statements are permitted; results are capped at 200 rows.",
+      "Only SELECT statements are permitted; results are capped at 200 rows. " +
+      "Rarity questions ('rank the critical minerals by rarity', 'how rare is X'): SELECT element_symbol, element_name, us_2025_critical_mineral, abundance_ppm, note, source FROM core.element_abundance WHERE us_2025_critical_mineral IS NOT NULL ORDER BY abundance_ppm. It returns 59 rows: list them all and say that the 60th mineral, metallurgical coal, is not an element and has no figure.",
     input_schema: {
       type: "object",
       properties: {
@@ -702,6 +704,8 @@ const tools: Anthropic.ToolUnion[] = [
     description:
       "Hybrid vector + full-text search over ingested documents (reports, filings, investor decks). " +
       "Use for narrative/literature questions rather than structured data questions. " +
+      "ALWAYS call it once before answering a background or textbook question, even when you know the answer (what a mineral is or is used for, how it is mined or refined, deposit types, what a mining or geology term means), " +
+      "and ALWAYS call it, in the same step as the other tools, for 'what are the largest / biggest / best-known X deposits': the deposit tables and technical reports in the library give tonnages the resource tools lack. " +
       "IEA Global Critical Minerals Outlook NUMBERS (demand by mineral, sector and scenario to 2050; supply and refining by country to 2040) are in the database tables markets.iea_cm_demand and markets.iea_cm_supply: query them with run_sql FIRST for any IEA demand or supply figure, and use this search only for the IEA narrative around them. " +
       "Results are balanced across documents (at most max_per_document chunks per document, default 2, among " +
       "comparably relevant matches) so one large report cannot crowd out others. For questions that compare or " +

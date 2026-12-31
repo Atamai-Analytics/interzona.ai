@@ -1425,7 +1425,8 @@ DATA COVERAGE CAVEATS for geochemical samples — mention these when relevant:
   other aqua-regia gold methods are aqua regia, not fire assay). In sample_chemistry_wide Au, Pt and Pd come from a fire-assay package
   first when the sample has one. Source unit fixes (18 Nov 2026): gold published as ppm that is really ppb is stored as ppb - 5,653 B/AAS results in 47 Helix
   Resources holes (LRC..., whole numbers about 1,000x the other gold method on the same intervals) and 36,428 FA2 fire-assay results in
-  124 OZ Minerals holes of 2009-2011 (whole numbers, '<1' detection limit). SUSPECT (left out of the wide table and intercepts): 328 gold
+  124 OZ Minerals holes of 2009-2011 (whole numbers, '<1' detection limit). 31 Dec 2026: Pd and Pt with the same FA2 fault (103,288 results) and
+  8,497 aqua-regia AR/ICPES Pd results are now stored as ppb too; 775 round Pd values of 50,000-800,000 ppb by FA/MS are SUSPECT. SUSPECT (left out of the wide table and intercepts): 328 gold
   results in 14 hole x method groups with whole-number 'ppm' gold (Hillgrove B/ETA, Minotaur, Hindmarsh, Dominion), and 212 Kelaray Pty Ltd
   FA50/AAS gold values >= 5 ppm in 15 holes near Kanmantoo (KTRC 19-32, KTDD122, KTDD131: 10-100x the FA25 fire assay on the same intervals,
   no link to Cu, clustered near 10/20/30/40/50 - not gold; Kelaray values < 5 ppm are kept). Very high SA drill grades can still be
@@ -2115,7 +2116,9 @@ geochem.sample_chemistry_wide: one row per sample for ALL geochemical datasets (
   lithology_local, sample_date, lat, lon, geog, n_values, bdl_codes (text[] of analytes below detection)
   plus one column per analyte AND basis: <analyte_code>_t = total or no-digestion method (XRF, fusion
   ICP), <analyte_code>_p = partial/selective leach (aqua regia, GFAAS leach), e.g. la_t, y_t, nb_t, li_p,
-  sio2_t, al2o3_t. Units are standardised: every non-oxide analyte in ppm, every oxide (and loss on ignition, loi_t) in wt%. Carbon is
+  sio2_t, al2o3_t. Units are standardised: every non-oxide analyte in ppm, every oxide (and loss on ignition, loi_t) in wt%.
+  This INCLUDES gold and the platinum group: au_*, pt_*, pd_*, rh_*, ir_*, os_*, ru_* are in ppm here for every survey (0.005 = 5 ppb; 5 = 5 ppm = 5,000 ppb),
+  even though geochem.analytical_results often holds the same results in ppb. Never label a wide-table value ppb without multiplying it by 1,000. Carbon is
   c_total_pct, c_noncarb_pct (graphite-relevant) and c_carbonate_pct (difference, can be slightly negative
   within analytical noise). Values are DETECTED results only (below-detection analytes are NULL and
   listed in bdl_codes); where several methods report the same analyte and basis ONE package is used: the

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "notes": "Corrected SARIG palladium units (31 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-sarig-pd-highest",
+      "cat": "fresh",
+      "q": "What are the highest palladium results in the South Australian SARIG geochemistry samples?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 8
+      }
+    }
+  ]
+}

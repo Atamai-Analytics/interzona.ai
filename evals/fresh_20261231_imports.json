@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "notes": "Monthly US imports from the Census Bureau (31 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-imports-lithium",
+      "cat": "fresh",
+      "q": "How has the lithium carbonate price moved in 2026?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "not endorsed or certified by the Census Bureau"
+        ],
+        "contains_any": [
+          "import value",
+          "average value",
+          "no (reliable )?(average|price)",
+          "too (varied|mixed)"
+        ]
+      }
+    },
+    {
+      "id": "fresh-imports-gallium",
+      "cat": "fresh",
+      "q": "What is the average monthly US import price of gallium metal in 2026, and which countries supply it?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "not endorsed or certified by the Census Bureau"
+        ],
+        "contains_any": [
+          "import value",
+          "average value",
+          "no (reliable )?(average|price)",
+          "too (varied|mixed)"
+        ]
+      }
+    },
+    {
+      "id": "fresh-imports-cobalt",
+      "cat": "fresh",
+      "q": "Show the monthly cobalt price for 2026.",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "not endorsed or certified by the Census Bureau"
+        ],
+        "contains_any": [
+          "import value",
+          "average value",
+          "no (reliable )?(average|price)",
+          "too (varied|mixed)"
+        ]
+      }
+    }
+  ]
+}

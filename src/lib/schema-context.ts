@@ -272,6 +272,8 @@ core.usgs_critical_deposits (name, state two-letter, critical_minerals text[] in
 markets.us_import_reliance, markets.us_import_sources, markets.mcs_us_statistics, markets.us_critical_minerals_summary, markets.mineral_trade_measures: USGS 2026 figures on how far the UNITED STATES depends on imports of each
   mineral, from which countries, and its production, use and USGS annual prices, 2020-2025 (mcs_us_statistics is the only table with USGS 2020 prices). For US import dependence or US import sources these are the primary answer (trade-value shares from the trade tools are a different measure: label them so) -
   see UNITED STATES SUPPLY AND USE in the markets notes.
+markets.us_import_monthly (view), markets.us_import_flows, markets.us_import_products: MONTHLY US imports of 61 critical-mineral products from January 2024 into late 2026 (Census Bureau): value, quantity, supplying country, and for
+  26 products an average import value. The only monthly figures we hold for lithium, antimony, cobalt, indium, germanium, tungsten, vanadium, palladium, rhodium, iridium and ruthenium, and the only trade data after 2024 - see MONTHLY US IMPORTS in the markets notes.
 `;
 export type TopicId = "occurrences" | "africa" | "geochemistry_data" | "geochemistry_workflow" | "geochemistry_scripts" | "documents" | "financials" | "markets" | "project_economics";
 export const TOPIC_IDS: TopicId[] = ["occurrences", "africa", "geochemistry_data", "geochemistry_workflow", "geochemistry_scripts", "documents", "financials", "markets", "project_economics"];
@@ -2892,6 +2894,17 @@ financials.income_statement / balance_sheet / cash_flow / financial_ratios: keye
   for the stated period and NOT annualised; eps is in currency units per share (not cents/pence).
 `,
   markets: `
+MONTHLY US IMPORTS (Census Bureau, 61 products, January 2024 to the latest loaded month; read max(month), do not assume it): markets.us_import_monthly has one row per product and month (product, commodity_id, month date, value_usd, quantity, unit,
+  countries, value_use, avg_import_value_usd_per_unit, thin_month, spike_month, share_of_value_without_quantity, note). markets.us_import_flows has the same by supplying country (product_id, hs10, month, country_name in capitals, country_iso3, value_usd,
+  quantity); markets.us_import_products lists the products (product, hs10_codes, unit, value_use, note). Find the product name first: SELECT product, unit, value_use, note FROM markets.us_import_products WHERE product ILIKE '%lithium%'.
+  USE IT FOR: how a critical mineral's price has moved in 2025-2026 when no monthly market price is held; US imports by month or supplying country after 2024; whether US buying shifted after an export control. NOT for world trade (use trade_flows_named) or US import dependence (us_import_reliance).
+  RULES: (1) The average is customs value divided by quantity, WITHOUT freight and insurance. Call it 'average US import value', never a price, spot price or market price, and say once that it is not a market price. (2) value_use decides what it may show: 'price guide' (11 products)
+  moved in step with the USGS annual price in 2024 and 2025: quote the figures and the direction, but say the level can sit up to a third away from the USGS price (cobalt metal 21-33% below, antimony metal about 20% below, lithium carbonate about 10% above); 'trend only' (15): give the direction and rough size of the change, say the level is not reliable; 'volumes only' (35, incl. gallium, graphite, rare earth compounds,
+  magnets, uranium, lithium hydroxide): the average is NULL on purpose - give value, quantity and countries, say the product mix is too varied for a price, and NEVER divide value by quantity yourself. (3) Leave out months with thin_month or spike_month when describing a trend or naming
+  a high or low, and say so if it matters; a spike in the newest month may be real, so call it unconfirmed. Ignore spike_month for 'volumes only' products. Single months are noisy: compare several months or quantity-weighted years (sum(avg_import_value_usd_per_unit * quantity) / sum(quantity)). (4) Units: kg unless unit says otherwise (magnets are pieces, helium is thousand m3). Platinum-group
+  weights are contained metal: divide the value per kg by 32.1507 for dollars per troy ounce. Multiply by 1,000 for dollars per tonne (lithium carbonate), divide by 2.20462 for dollars per pound. (5) Countries are countries of origin for customs, not always where it was mined. The current year is part of a year:
+  compare the same months of both years. Figures are revised once a year. Never use them to identify a company. (6) The Census Bureau source line and notice are added automatically under the answer: do not write a source line for this data yourself.
+  If both exist, lead with the USGS annual price for 2021-2025 and use this for 2026. Example: SELECT to_char(month,'YYYY-MM') AS month, round(avg_import_value_usd_per_unit*1000) AS usd_per_tonne, round(quantity/1000) AS tonnes, countries, thin_month, spike_month FROM markets.us_import_monthly WHERE product = 'Lithium carbonate' ORDER BY 1.
 UNITED STATES SUPPLY AND USE (USGS Mineral Commodity Summaries 2026, loaded 23 Dec 2026): markets.us_import_reliance(rank, commodity, reliance_text, reliance_pct, reliance_kind, main_sources; 2025, 68 commodities) for 'how import dependent is the US';
   markets.us_import_sources(commodity, product_form, country, share_pct, share_text; average 2021-24) for 'where does the US get its X'; markets.mcs_us_statistics(commodity, statistic Production|Import|Export|Consumption|Price|Stock|Employment|Net import reliance|...,
   detail, unit, data_year 2020-2025, value_text, value, value_kind, edition) for US output, trade, consumption and history; markets.us_critical_minerals_summary(mineral, end_uses, ... ) for what a mineral is used for in the US;
@@ -2908,8 +2921,8 @@ markets.price_series / markets.prices: commodity PRICES (all in US dollars). USG
   coals) ${IMF_PRICES_ENABLED ? `and IMF_PCPS (15 monthly series from 1980 incl. uranium (Nuexco spot, US$ per pound), cobalt (LME
   spot), palladium and platinum) are` : `is`} real market monthly averages in nominal US dollars through 2026 (credit 'World Bank Commodity Price Data
   (The Pink Sheet), CC BY 4.0'; the World Bank sources the quotes from LME, LBMA, Bloomberg, Platts and others);${IMF_PRICES_ENABLED ? "" : ` there is NO
-  monthly uranium, cobalt or palladium price at present - say so plainly without giving a reason or naming a provider, use the USGS annual figures
-  where they exist (cobalt and palladium have USGS_MCS_2026 annual series; URANIUM HAS NO PRICE SERIES AT ALL in the database, annual or monthly,
+  monthly uranium, cobalt or palladium market price at present - say so plainly without giving a reason or naming a provider, use the USGS annual figures
+  where they exist (cobalt and palladium have USGS_MCS_2026 annual series) and, for recent months of cobalt and palladium, the average US import value in markets.us_import_monthly, labelled as such (URANIUM HAS NO PRICE SERIES AT ALL in the database, annual or monthly,
   so never say we hold annual uranium prices - offer company realised prices from Cameco or Kazatomprom instead), and do not quote prices for them
   from memory or a web search;`}
   USGS_MCS_2026 (168 annual series, 2021-2025; 2025 is a USGS estimate, is_estimate = true; the 2020 price of 130 of them is in

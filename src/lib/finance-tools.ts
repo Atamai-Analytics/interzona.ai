@@ -498,8 +498,17 @@ export async function priceHistory(input: Record<string, unknown>): Promise<Tool
       chart: { unit, series: chartSeries },
     });
   }
+  // Only annual prices found: point to the monthly US import values (Census) for the same commodity, so 2026 is not reported as missing.
+  const cids = [...new Set(chosen.map((s) => Number(s.commodity_id)).filter((x) => x > 0))];
+  const imports =
+    cids.length && !chosen.some((s) => s.frequency === "monthly")
+      ? (await pool.query(`SELECT product, value_use FROM markets.us_import_products WHERE value_use <> 'volumes only' AND commodity_id = ANY($1) ORDER BY product`, [cids])).rows
+      : [];
   const content = JSON.stringify({
     series: modelSeries,
+    ...(imports.length
+      ? { more_recent_months: `For monthly figures into 2026, query markets.us_import_monthly (average US import value, not a market price; see MONTHLY US IMPORTS in the markets notes) for: ${imports.map((r) => `${r.product} (${r.value_use})`).join("; ")}.` }
+      : {}),
     other_matching_series: candidates.slice(1, 8).map((c) => ({ series_id: c.series_id, name: c.series_name, source: c.source, unit: c.unit, frequency: c.frequency, period: `${String(c.first_period).slice(0, 7)} to ${String(c.last_period).slice(0, 7)}` })),
     caveats: [
       "Units differ between series; read each unit before comparing. Always tell the user whether the price is real (inflation-adjusted) or nominal: it is stated in the series name and basis. Monthly series are market averages in nominal US dollars. USGS annual series are annual averages, the latest year may be an estimate, and USGS unit values of US apparent consumption are not world spot prices.",

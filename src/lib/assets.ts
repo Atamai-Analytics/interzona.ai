@@ -1,6 +1,7 @@
 import { getPool } from "@/lib/db";
 import { peerGroupMembers, type Evidence, type ToolOutput } from "@/lib/finance-tools";
 import type { MapData, MapPoint } from "@/lib/types";
+import { countSentence } from "@/lib/asset-counts";
 import { brandPattern, companyBrand, countryNames, withoutLegalForm } from "@/lib/companybrand";
 
 // A company's mines, plants and projects with the company's interest in each, and a map of those that have a position. A position comes
@@ -316,6 +317,7 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
   // Totals per KIND of record (4 Dec 2026: a Rio Tinto answer added up the many per-year USGS source groups as 43 instead of 44, so 51 + 43 != 95).
   const usgsPlacedOrNot = { sites: usgs.length, with_position: usgsPlaced, without_position: usgs.length - usgsPlaced };
   const counts = {
+    ...(assets.length ? { summary_sentence: countSentence({ company: rows.length, companyPlaced: assetPoints - usgsPlaced, usgs: usgs.length, usgsPlaced, markers: points.length }) } : {}),
     total_assets: assets.length,
     // Only when both kinds are present (a company-records-only total nudged a Nyrstar answer into 'nothing else is recorded').
     ...(usgs.length ? { by_kind: {
@@ -336,11 +338,10 @@ export async function companyAssets(input: Record<string, unknown>, opts: { same
       ...(named.length ? { sites_under_similar_name: { total: named.length, listed: shown.length, sites: namedSites } } : {}),
       ...(sisters.length ? { other_company_records_with_similar_name: sisters } : {}),
       ...groupFields,
-      positions_available: points.length,
       assets_without_position: unplaced,
       not_found: unresolved,
       caveats: [
-        "When giving totals (assets, placed / not placed, per source, with / without a stated interest), quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
+        "Totals: take how many assets there are, how many are placed and how many are not from counts.summary_sentence and give ALL of its asset numbers near the start of the answer, including how many are company asset records and how many are USGS-listed sites when it names both (you may reword the sentence, never the numbers, and never mix the marker count with the asset count). For other totals (per source, with / without a stated interest) quote the numbers in counts; do not recount the list. When counts.by_kind is present, quote its split between company asset records and USGS-listed sites exactly (never add up the by_record_source groups yourself); keep any finer per-source breakdown equal to counts.by_record_source.",
         "Each asset's record_source names the document it comes from (a company report, the Austrade Prospectus, the Australian Government major projects list or the EU CRMA strategic-project list); cite that, not \"the annual report\", when saying what is or is not stated. Interests are the company's share as recorded there for the year shown; a blank interest means the share is not stated in the data.",
         ...(usgs.some((u) => u.held_through) || rows.some((r) => r.unit) ? ["held_through means the source names a subsidiary or controlled unit (that name), not the company itself: say the site is held through it. share_of_that_unit_pct is the unit's share of the site, not the company's; the company's own share is not stated, so never give the unit's figure as the company's."] : []),
         ...(subsidiaries.length ? [`Recorded subsidiaries, each more than 50% owned by the company asked for: ${subsidiaries.join("; ")}. Where an asset is held through one of these, name it and call it a subsidiary; the exact share the parent holds in it is not recorded here.`] : []),

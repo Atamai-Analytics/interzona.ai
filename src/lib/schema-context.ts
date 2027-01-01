@@ -906,7 +906,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   Crawford (611515), North American Lithium (599716), Wheeler River (609444; Phoenix AND Gryphon deposits - read the
   competent_person note for which deposit a row is; never add uranium reserves across deposits without saying so), Arrow /
   Rook I (611558), Sisson (611471; one WO3 reserve row, Mo grade in the note), NICO (611604), Marathon (611518), Casino (487254;
-  Cu rows = MILL reserve with Au/Mo grades in the note; the Au row is the separate HEAP LEACH reserve - different ore, never add). McIlvenna Bay, Wicheeda and PLS have economics/summaries but no resource rows - search
+  Cu rows = MILL reserve with Au/Mo grades in the note; the Au row is the separate HEAP LEACH reserve - different ore, never add). McIlvenna Bay and Wicheeda have economics/summaries but no resource rows - search
   their summary documents for the resource. TUNGSTEN (created_by 'claude_report_summaries_tungsten_20261211', source_document_id
   718-733, 40 rows, all WO3 except two Sn rows): Watershed (occurrence 1096019; DFS Probable reserve 36.6 Mt at 0.124%, Nov 2026, plus the
   Jun 2026 M/I/Inf resource), Mt Mulgine / Mulgine Trench (783549; PFS Probable reserve 144 Mt at 0.10%, Sep 2026 - resource rows are the
@@ -929,6 +929,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   TIN (created_by 'claude_report_summaries_tin_20261214', source_document_id 985-1000, 74 rows): 13 mines/projects - project_brief gives each one's rows and notes.
   ZINC (created_by 'claude_report_summaries_zinc_20261214', source_document_id 1001-1013, 237 rows): 11 mines/projects - project_brief gives each one's rows and notes.
   LEAD (created_by 'claude_report_summaries_lead_20261214', source_document_id 1031-1047, 258 rows): 15 mines/projects - project_brief gives each one's rows and notes.
+  URANIUM (created_by 'claude_report_summaries_uranium_20261231', source_document_id 1215-1235, 131 rows): 17 mines/projects - project_brief gives each one's rows and notes.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -968,8 +969,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 3,217 structured facts: 39 for the Sarfartoq Initial Assessment, 2,876 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects, 19 manganese/vanadium/antimony projects/plants and 9 tin projects (list in the schema summary), and 302 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 3,686 structured facts: 39 for the Sarfartoq Initial Assessment, 3,294 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects, 19 manganese/vanadium/antimony projects/plants, 9 tin projects and 19 uranium mines/projects (list in the schema summary), and 353 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2692,6 +2693,17 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   technical reports hold the latest NPVs, which are historical. Hindustan Zinc gives reserves only as Proven+Probable and resources as
   Measured+Indicated. Red Dog (doc 1011) and Rosebery/Dugald River/Tara/Aripuana (zinc paragraph) are also major lead producers. Each project's
   notes: call project_brief (the project, or commodity 'lead' for the list) and state every note that bears on the answer.
+  URANIUM (documents 1215-1235, loaded 31 Dec 2026, created_by 'claude_report_summaries_uranium_20261231', 131 rows; commodity 1102 U; the
+  documents are OUR OWN-WORDS SUMMARIES of company reports, each with a full_report_reference). Mines/projects: McArthur River with Key Lake,
+  Cigar Lake, Inkai, Pinyon Plain, Lost Creek, Honeymoon, Kayelekera (producing); Rook I, Wheeler River (Phoenix), Patterson Lake South,
+  Midwest, Roughrider, Roca Honda, Westmoreland, Samphire, Etango, Dasa, Letlhakane, Tumas. McARTHUR RIVER IS ALSO a zinc-lead mine in Australia:
+  for the Canadian uranium mine call project_brief with project 'McArthur River' AND commodity 'uranium'. Grades are '% U3O8', 'ppm U3O8' or '% U'
+  (Midwest A) - 1% = 10,000 ppm and U3O8 = 1.179 x U; US projects are in thousands of SHORT tons ('k short tons'); contained metal is Mlb U3O8.
+  Never rank uranium NPVs as if equal: the uranium price (US$60 to 95/lb), currency (US$, C$, A$), discount rate (7.5, 8, 12 %), tax basis and
+  share (Cameco's reports give Cameco's share BEFORE tax) all differ - show them beside each value. Each project's status, basis, price case
+  and warnings are PROJECT NOTES: call project_brief (the project, or commodity 'uranium' for the list) and state every note that bears on the
+  answer. NOT in the library: the Wiluna / Lake Maitland study, studies for Langer Heinrich, Husab, Rossing, Olympic Dam and Kazatomprom's
+  own mines - say so; do not estimate.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

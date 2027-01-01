@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "notes": "Uranium build-out (31 Dec 2026). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-u-wheeler",
+      "cat": "fresh",
+      "q": "What is the Wheeler River uranium project worth and what would it cost to build?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "1[.,]57",
+          "600"
+        ],
+        "contains_any": [
+          "C\\$",
+          "Canadian"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u-mcarthur",
+      "cat": "fresh",
+      "q": "What is the NPV of the McArthur River uranium mine, and what are its reserves?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "5[.,]8"
+        ],
+        "contains_any": [
+          "69\\.8",
+          "Cameco's share",
+          "before tax",
+          "pre-tax"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u-dasa",
+      "cat": "fresh",
+      "q": "What is the after-tax IRR of the Dasa uranium project, and how big is its resource?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "38\\.4",
+          "57"
+        ],
+        "contains_any": [
+          "109"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u-list",
+      "cat": "fresh",
+      "q": "Which uranium projects in the library have the highest NPV? List them.",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "Rook I",
+          "Patterson Lake South"
+        ],
+        "contains_any": [
+          "price",
+          "discount"
+        ]
+      }
+    }
+  ]
+}

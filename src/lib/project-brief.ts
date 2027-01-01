@@ -70,17 +70,19 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
   }
 
   const byId = /^\d+$/.test(project);
+  // two projects can share a name (McArthur River is both a uranium and a zinc-lead mine): a commodity given with the project decides
+  const wanted = commodity ? (await commodityIds(commodity)).filter(Number.isFinite) : [];
   const cand = await runReadOnlyQuery(
-    `SELECT p.project_id, p.name, co.name AS company, p.status,
+    `SELECT p.project_id, p.name, co.name AS company, p.status, (SELECT cm.commodity_symbol FROM core.commodities cm WHERE cm.commodity_id = p.primary_commodity_id) AS commodity,
             (SELECT count(*) FROM core.project_notes n WHERE n.project_id = p.project_id AND n.is_active)
             + (SELECT count(*) FROM docs.documents d WHERE d.project_id = p.project_id AND d.is_active) AS weight
      FROM core.projects p LEFT JOIN core.companies co ON co.company_id = p.company_id
      WHERE p.is_active AND ${byId ? `p.project_id = ${Number(project)}` : `(p.name ILIKE '%${esc(project)}%' OR p.description ILIKE '%${esc(project)}%')`}
-     ORDER BY (p.name ILIKE '%${esc(project)}%') DESC, weight DESC, p.project_id LIMIT 8`, 8);
+     ORDER BY (p.name ILIKE '%${esc(project)}%') DESC, ${wanted.length ? `(coalesce(p.primary_commodity_id, 0) IN (${wanted.join(",")})) DESC, ` : ""}weight DESC, p.project_id LIMIT 8`, 8);
   if (!cand.rows.length) return { content: `No project matches '${project}'. Try a shorter name (e.g. 'Oropesa', 'Bear Lodge'), or search_documents.` };
   const top = cand.rows[0];
   const pid = Number(top.project_id);
-  const others = cand.rows.slice(1).filter((x) => Number(x.weight) > 0).map((x) => `${x.name} (project ${x.project_id}, ${x.company ?? "company not recorded"})`);
+  const others = cand.rows.slice(1).filter((x) => Number(x.weight) > 0).map((x) => `${x.name} (project ${x.project_id}, ${x.commodity ?? "commodity not recorded"}, ${x.company ?? "company not recorded"})`);
 
   const [prj, own, notes, studies, docs, res, gov] = await Promise.all([
     runReadOnlyQuery(`SELECT p.project_id, p.name, co.name AS company, p.status, cm.commodity_symbol AS primary_commodity, j.name AS country, p.occurrence_id, p.description
@@ -103,10 +105,11 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
                                  FROM core.resource_estimates e JOIN core.occurrences o ON o.occurrence_id = e.occurrence_id
                                  LEFT JOIN core.commodities cm ON cm.commodity_id = e.commodity_id
                                  WHERE e.is_active AND (e.occurrence_id = (SELECT occurrence_id FROM core.projects WHERE project_id = ${pid})
-                                       OR e.source_document_id IN (SELECT document_id FROM docs.documents WHERE project_id = ${pid})))
+                                       OR e.source_document_id IN (SELECT document_id FROM docs.documents WHERE project_id = ${pid}))),
+                      k AS (SELECT r.*, bool_or(rk = 1) OVER (PARTITION BY occurrence_id, source_document_id) AS same_statement FROM r)
                       SELECT occurrence, commodity_symbol, classification, effective_date, tonnage, tonnage_unit, grade, grade_unit, contained_metal, contained_metal_unit,
                              reporting_standard, source_document_id, left(comments, 220) AS comment
-                      FROM r WHERE rk = 1 ORDER BY occurrence, commodity_symbol, classification`, 60),
+                      FROM k WHERE rk = 1 OR (same_statement AND source_document_id IS NOT NULL) ORDER BY occurrence, commodity_symbol, classification`, 60),
     runReadOnlyQuery(`SELECT project_name, company_as_published, stage, project_type, resource, new_capacity, capacity_unit, cost_aud_m, start_as_published, match_type
                       FROM core.au_major_projects WHERE is_active AND (project_id = ${pid} OR ${pid} = ANY(other_project_ids)) ORDER BY row_no`, 10),
   ]);
@@ -114,7 +117,7 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
   const evidence: Evidence[] = docs.rows.slice(0, 6).map((d) => ({ kind: "document", title: String(d.title), url: d.source_url ? String(d.source_url) : undefined }));
   return {
     content: JSON.stringify({
-      how_to_read: "Give the project's status in the record's own terms (PRODUCER = producing, DEVELOPMENT, EXPLORATION, CARE_AND_MAINTENANCE = on care and maintenance). PROJECT NOTES come first: state every note that bears on the question (no current study, superseded study, basis, price case) in the answer. Studies are newest first - quote the newest unless asked for history, with its date, currency, tax basis and discount rate (in the fact label) and price case; basis_text is the extractor's note on each figure (base case, real or nominal, geared or ungeared, sunk capital, page) - carry its qualifiers into the answer. Resource rows are the newest per occurrence; reserves are part of, not additional to, resources unless the comment says otherwise. Read the documents (search_documents) for anything not here.",
+      how_to_read: "Give the project's status in the record's own terms (PRODUCER = producing, DEVELOPMENT, EXPLORATION, CARE_AND_MAINTENANCE = on care and maintenance). PROJECT NOTES come first: state every note that bears on the question (no current study, superseded study, basis, price case) in the answer. Studies are newest first - quote the newest unless asked for history, with its date, currency, tax basis and discount rate (in the fact label) and price case; basis_text is the extractor's note on each figure (base case, real or nominal, geared or ungeared, sunk capital, page) - carry its qualifiers into the answer. Resource rows are the newest statement per occurrence (a report's reserves and resources can have different dates); reserves are part of, not additional to, resources unless the comment says otherwise. Read the documents (search_documents) for anything not here.",
       project: p,
       project_notes: notes.rows.length ? notes.rows : "NONE STORED for this project. Any warnings - study status, discount rate, tax and cash-flow basis, units, superseded studies - are in the reference notes for its commodity (documents topic; get_reference_notes if not loaded): read and apply them before answering.",
       ownership: own.rows,

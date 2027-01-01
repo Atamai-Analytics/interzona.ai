@@ -663,7 +663,7 @@ const tools: Anthropic.ToolUnion[] = [
       type: "object",
       properties: {
         project: { type: "string", description: "Project name or part of it (e.g. 'Oropesa', 'Bear Lodge', 'Renison'), or a project_id." },
-        commodity: { type: "string", description: "For the list: commodity name or symbol, e.g. tin, Sn, lithium, copper, rare earths." },
+        commodity: { type: "string", description: "For the list: commodity name or symbol, e.g. tin, Sn, lithium, copper, rare earths. With a project: picks between projects that share a name (McArthur River uranium / lead)." },
         country: { type: "string", description: "Optional, list mode only: country name to narrow the list." },
       },
       required: [],

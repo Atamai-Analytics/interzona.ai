@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "notes": "Project gaps filled 31 Dec 2026 (positions, main minerals, owners). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {"id": "fresh-gap-mutanda", "cat": "fresh", "q": "Show me Glencore's Mutanda mine on a map and say who owns it.", "expect": {"max_turns": 10, "contains_all": ["Glencore", "95"]}},
+    {"id": "fresh-gap-sconi", "cat": "fresh", "q": "Who owns the Sconi nickel-cobalt project in Queensland?", "expect": {"max_turns": 10, "contains_all": ["Australian Mines", "Government|Department"]}},
+    {"id": "fresh-gap-cobre", "cat": "fresh", "q": "Who owns the Cobre Panama mine and in what shares?", "expect": {"max_turns": 10, "contains_all": ["First Quantum", "90", "10", "2018"]}},
+    {"id": "fresh-gap-greatbear", "cat": "fresh", "q": "What is the main mineral of the Great Bear project in Ontario, and which company runs it?", "expect": {"max_turns": 10, "contains_all": ["[Gg]old", "Kinross"]}}
+  ]
+}

@@ -2804,10 +2804,13 @@ Rare earth producers, Uranium, Uranium producers, Platinum group metals, Diversi
 names a sector or asks for "peers", use peer_comparison or company_financials with the peer_group argument instead of guessing the list, and say
 which group you used and that members without annual statements (for example Pilbara, Liontown, Elevra) are not in the table. Group membership is
 an analyst classification, not a company statement. COMPANY ASSETS (the company_assets tool reads this and plots assets that have a position; occurrence_id links were added for 37 projects on 2026-10-21 by name, country,
-commodity and coordinate checks, so about a third of the assets can be placed on a map): core.projects (name, company_id, jurisdiction_id, status, primary_commodity_id,
+commodity and coordinate checks, and for 53 more on 2026-12-31, so most assets can be placed on a map; company holdings with several sites have no point): core.projects (name, company_id, jurisdiction_id, status, primary_commodity_id,
 asset_type MINE/MILL/REFINERY/PROJECT..., occurrence_id linking to core.occurrences where a catalogued deposit exists, source_document_id and
 source_page) and core.project_ownership (project_id, company_id, owner_name, share_pct, source document and page; share_pct is NULL where the
-report names the owner but not the percentage). Loaded: Cameco's seven uranium operations (with Cameco's percentages), Kazatomprom's fourteen
+report names the owner but not the percentage). GAPS FILLED 31 December 2026 (created_by 'claude_project_gaps_20261231'): owner rows for 260 more projects, 33 of them with a share. A NULL share there means the source names the company only: never say
+100% or sole owner. For Australian projects in core.au_major_projects with a NULL share and as_of_year 2026 the name is the company shown in the Australian Government's list, which may be the developer and not the legal owner: say "company listed by the
+Australian Government". as_of_year is the year of the study or list, so give the year with an older share. Owners of 15 projects were left out on purpose (disputed, insolvent, changing hands, or joint ventures whose shares we do not hold, such as Manono).
+Loaded: Cameco's seven uranium operations (with Cameco's percentages), Kazatomprom's fourteen
 operations (with its percentages), Lynas, MP Materials, Syrah, the Greenland projects of ETM, Amaroq, Greenland Mines and 80 Mile, Arafura's Nolans and
 NioCorp's Elk Creek. Also loaded from annual reports, each row with its report and page: Glencore (39 mines, smelters, refineries, projects and
 associates, with Glencore's percentages as at 2025, for example Collahuasi 44%, Antamina 33.75%, Kamoto Copper Company 70%, Mutanda 95%, Kazzinc 69.7%, Elk

@@ -140,6 +140,25 @@
           "Jasansky"
         ]
       }
+    },
+    {
+      "id": "fresh-kap-alias",
+      "cat": "fresh",
+      "q": "What are SMCC's uranium reserves and 2025 output?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "project_brief"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "65",
+          "2[,.]?845"
+        ],
+        "not_contains": [
+          "Jasansky"
+        ]
+      }
     }
   ]
 }

@@ -708,6 +708,10 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   reserves by mine. Example: SELECT s.name, p.year, p.value_tonnes FROM core.mine_production p JOIN core.mine_production_sites s USING (site_id)
   WHERE p.site_id LIKE 'KAP-%' ORDER BY p.year DESC, p.value_tonnes DESC. project_brief on one operation (APPAK, Karatau, JV KATCO, JV Inkai = project 4
   'Inkai' ...) gives the same figures with deposits, contract dates and warnings. Ore grade, costs and mine life by mine are NOT stored: say so.
+  NAMES VARY between reports, so NEVER filter these rows by mine name: select all 14 (site_id LIKE 'KAP-%', join core.mine_production_sites for the name)
+  and pick the row. SMCC = YUZHK = YuGHK = Southern Mining and Chemical Company = South Mining Chemical Company (KAP-SMCC, project 20); Khorasan-U / Khorassan-U =
+  Turanium; Ortalyk = ME / DP / MC ORTALYK; Semizbai-U = Semizbay-U. For ONE operation's reserves, output, deposits or risks take core.mine_production_reserves
+  (the latest year, 2025) AND core.project_notes for its project (or project_brief): an older figure found in a 2019, 2021 or 2023 report is history.
   For changes over time, compute the difference per mine AND how many rose, fell or stayed level in SQL (count(*) FILTER (WHERE ...)); never count them
   by eye. 2022 to 2025: 10 of 14 rose (RU-6, APPAK and Inkai by under 1%), 4 fell (SaUran, Zarechnoye, Semizbay-U, Baiken-U).
 - CHILE MINING CONCESSIONS (loaded 29 Nov 2026; Tesorería General de la República "Nómina de patentes de minas", datos.gob.cl, CC0 - credit the

@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "notes": "Uranium round 2 (1 Jan 2027). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-u3-tiris",
+      "cat": "fresh",
+      "q": "What is the Tiris uranium project in Mauritania worth, and how much does that depend on inferred resources?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "500",
+          "355"
+        ],
+        "contains_any": [
+          "inferred"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u3-waterbury",
+      "cat": "fresh",
+      "q": "What is the NPV of Denison's Waterbury Lake uranium project?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "72[.,]5",
+          "177[.,]3"
+        ],
+        "contains_any": [
+          "66[.,]9",
+          "Denison's share"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u3-isa",
+      "cat": "fresh",
+      "q": "How big are the uranium resources at Paladin's Mount Isa North project, and which deposit is the largest?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "Valhalla",
+          "106|148"
+        ],
+        "contains_any": [
+          "Paladin"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u3-crow",
+      "cat": "fresh",
+      "q": "Is Cameco's Crow Butte uranium operation producing, and what resources does it have?",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "6[.,]6|13[.,]8"
+        ],
+        "contains_any": [
+          "care and maintenance",
+          "2018"
+        ]
+      }
+    }
+  ]
+}

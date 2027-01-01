@@ -953,6 +953,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   ZINC (created_by 'claude_report_summaries_zinc_20261214', source_document_id 1001-1013, 237 rows): 11 mines/projects - project_brief gives each one's rows and notes.
   LEAD (created_by 'claude_report_summaries_lead_20261214', source_document_id 1031-1047, 258 rows): 15 mines/projects - project_brief gives each one's rows and notes.
   URANIUM (created_by 'claude_report_summaries_uranium_20261231', source_document_id 1215-1235, 131 rows): 17 mines/projects - project_brief gives each one's rows and notes.
+  URANIUM ROUND 2 (created_by 'claude_report_summaries_uranium3_20270101', source_document_id 1328-1345, 77 rows): 18 more projects - same rule.
   These occurrences also carry OLDER Geoscience Australia migration rows (created_by 'migration_ga_resources_20261108'): quote the
   newest effective_date and say when you use an older row. The competent_person field of batch rows also carries notes (cut-off
   detail, basis, contained metal); read it. For these projects (pilot and batches) query the rows (reserves are classification Proven/Probable) and quote
@@ -992,8 +993,8 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   before saying a figure is not available. Never add resource rows across classifications or
   across commodities with different grade units (exception: for the technical-report projects above, quote or form the
   same-commodity Proven + Probable and Measured + Indicated (+ Inferred) totals as described there).
-- docs.extracted_facts holds 3,686 structured facts: 39 for the Sarfartoq Initial Assessment, 3,294 study-economics ('fs_'
-  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects, 19 manganese/vanadium/antimony projects/plants, 9 tin projects and 19 uranium mines/projects (list in the schema summary), and 353 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
+- docs.extracted_facts holds 3,751 structured facts: 39 for the Sarfartoq Initial Assessment, 3,341 study-economics ('fs_'
+  facts) for 18 EU CRMA projects, 20 Canadian projects, 7 tungsten projects, 19 rare-earth projects, 47 copper projects, 19 nickel/cobalt projects, 28 graphite projects/plants, 40 lithium projects/plants, 18 PGM mines/projects, 19 manganese/vanadium/antimony projects/plants, 9 tin projects and 24 uranium mines/projects (list in the schema summary), and 371 full-report links (see schema summary). Company-to-asset links exist only through core.projects / core.project_ownership (financials notes:
   annual-report assets of the companies listed there, plus the CRMA projects below); core.occurrences.company_id is empty, so
   for any other company relate it to deposits through documents and names, and say so.
 - CANADIAN CRITICAL-MINERALS POLICY is in the document library: the federal Canadian Critical Minerals Strategy (2022,
@@ -2727,6 +2728,13 @@ docs.extracted_facts: extracted_fact_id, document_id, occurrence_id, project_id,
   and warnings are PROJECT NOTES: call project_brief (the project, or commodity 'uranium' for the list) and state every note that bears on the
   answer. NOT in the library: the Wiluna / Lake Maitland study, studies for Langer Heinrich, Husab, Rossing, Olympic Dam and Kazatomprom's
   own mines - say so; do not estimate.
+  URANIUM ROUND 2 (documents 1328-1345, loaded 1 Jan 2027, created_by 'claude_report_summaries_uranium3_20270101', 77 rows). WITH study figures:
+  Tiris (Mauritania), Churchrock (New Mexico), Dewey Burdock (South Dakota), Nichols Ranch (Wyoming; NPV at 5 %, not comparable with 8 %), Waterbury
+  (Saskatchewan; the after-tax NPV of C$72.5M is DENISON'S SHARE ONLY, 66.90 % in 2020 - say so every time, give the whole-project pre-tax C$177.3M
+  beside it, and never rank it with 100 % values). RESOURCES ONLY, no NPV held: Norasa (Namibia), Michelin (Labrador), Mount Isa North (ten deposits,
+  Valhalla the largest), Carley Bore, Manyingee, Kintyre, Yeelirrie, Millennium, Rabbit Lake, Crow Butte, Smith Ranch-Highland, McClean Lake,
+  Horseshoe-Raven. All resource rows are on a 100 % basis. Dewey Burdock has no initial capital stored: its US$264.2M is the total for the whole mine
+  life. For Mount Isa North each deposit's rows sit on that deposit's own occurrence, so take them by source_document_id 1329.
   fact_types: fs_npv_posttax_8pct, fs_npv_posttax_6pct, fs_npv_posttax_7pct, fs_npv_posttax_10pct, fs_npv_posttax_7_5pct, fs_npv_posttax_5pct, fs_npv_posttax
   (rate not stated), fs_npv_posttax_real, fs_npv_pretax_8pct, fs_npv_pretax, fs_npv_5pct, fs_npv_7pct, fs_npv (Keliber,
   EUR), fs_irr_posttax, fs_irr_pretax, fs_irr, fs_payback, fs_initial_capex, fs_total_capex, fs_sustaining_capex,

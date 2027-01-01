@@ -1,5 +1,6 @@
 import { runReadOnlyQuery } from "@/lib/db";
 import type { Evidence, ToolOutput } from "@/lib/finance-tools";
+import { npvRanking } from "@/lib/npv-ranking";
 
 // project_brief (pilot 14 Dec 2026): one call that returns what the model needs to answer about a mining project from the library -
 // the project record, ownership, every study in the library (newest first, with NPV / IRR / capex / price case), the newest resource and
@@ -61,8 +62,8 @@ export async function projectBrief(input: Record<string, unknown>): Promise<Tool
        GROUP BY 1, 2, 3`, 50);
     return {
       content: JSON.stringify({
-        how_to_read: "One row per project with study economics in the library: its LATEST study by document date. NPV labels carry the tax basis and discount rate (fs_npv_posttax_8pct = post-tax at 8%); keep each project's own currency and price case, never convert or add across currencies, and never mix pre- and post-tax NPVs without saying so. 'notes' are project notes - quote every one that bears on the answer. Older studies may also be in the library (studies_in_library); call project_brief with the project for all of them.",
-        commodity, projects: r.rows,
+        how_to_read: "One row per project with study economics in the library: its LATEST study by document date, newest study first - NOT by value. For 'highest', 'largest' or any ranking by NPV, copy the order in npv_order (already sorted, one list per currency and tax basis). NPV labels carry the tax basis and discount rate (fs_npv_posttax_8pct = post-tax at 8%); keep each project's own currency and price case, never convert or add across currencies, and never mix pre- and post-tax NPVs without saying so. 'notes' are project notes - quote every one that bears on the answer. Older studies may also be in the library (studies_in_library); call project_brief with the project for all of them.",
+        commodity, npv_order: npvRanking(r.rows), projects: r.rows,
         projects_without_study_economics_but_with_notes: extra.rows,
       }),
       evidence: [{ kind: "data", label: "Project studies in the library (core.v_project_latest_study)", detail: `${r.rows.length} projects, ${commodity}` }],

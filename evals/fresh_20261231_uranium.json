@@ -79,12 +79,25 @@
         "max_turns": 10,
         "contains_all": [
           "Rook I",
-          "Patterson Lake South"
+          "Patterson Lake South",
+          "Patterson Lake South[\\s\\S]*1[.,]325[\\s\\S]*Roughrider[\\s\\S]*946[\\s\\S]*Dasa[\\s\\S]*917"
         ],
         "contains_any": [
           "price",
           "discount"
         ]
+      }
+    },
+    {
+      "id": "fresh-rank-copper",
+      "cat": "fresh",
+      "q": "Rank the five copper projects in the library with the highest after-tax NPV in US dollars.",
+      "expect": {
+        "tools_any": [
+          "project_brief",
+          "run_sql"
+        ],
+        "max_turns": 10
       }
     }
   ]

@@ -99,6 +99,47 @@
         ],
         "max_turns": 10
       }
+    },
+    {
+      "id": "fresh-kap-rank",
+      "cat": "fresh",
+      "q": "Which uranium mines in Kazakhstan produced the most in 2025, and how has each changed since 2022?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "3[,.]?714",
+          "3[,.]?622",
+          "3[,.]?215",
+          "2[,.]?564",
+          "Kazatomprom"
+        ],
+        "not_contains": [
+          "Jasansky"
+        ]
+      }
+    },
+    {
+      "id": "fresh-kap-smcc",
+      "cat": "fresh",
+      "q": "How big are the uranium reserves of the South Mining Chemical Company joint venture in Kazakhstan, and is there anything to watch?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "project_brief",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "65",
+          "Akdala"
+        ],
+        "not_contains": [
+          "Jasansky"
+        ]
+      }
     }
   ]
 }

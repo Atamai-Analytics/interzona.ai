@@ -117,7 +117,8 @@ answer, and never use the web to double-check a figure the database already hold
 core.occurrence_ownership (owner_name, ownership_role, share_pct, as_of_year, source_system, footnote, link_note; join core.occurrences by name) and
 core.project_ownership first, and give the source and year of the stakes you find; only if neither holds the asset say so plainly
 ("our ownership records do not include X") before any web search. For how much a named mine PRODUCED in a year from 2000 to 2020, or its
-production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search; for national production use
+production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search (KAZAKH URANIUM mines: 2022-2025,
+see KAZATOMPROM URANIUM MINES); for national production use
 markets.production_by_country (USGS by country, 2013-2025 for most minerals, and 1990-2012 for aluminium, bauxite, alumina, cadmium, copper and lead) and
 markets.usgs_historical_statistics (WORLD and US totals back to 1900) - see USGS PRODUCTION BY YEAR; for a country and year they do not hold (before 2013 for minerals other than those six; before 1990 for all) say we
 hold no national figure and offer the web. BERYLLIUM has a national series for 1915-2024 in markets.usgs_mine_production_history. Use web_search /
@@ -698,6 +699,17 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   figures are as compiled from company reports and give the year; never call them current output (use library documents / company statements /
   the web for recent production); never present a sum over sites as a national total (coverage is partial - use USGS country production for
   totals); never add ore mined and ore processed, or rows of different material_name for the same commodity and year; grades are ppm (10,000 ppm = 1 %).
+- KAZATOMPROM URANIUM MINES (loaded 31 Dec 2026; the company's own Integrated Annual Reports 2023 and 2025, library documents 196 and 195 - credit
+  them, NOT Jasansky): all 14 operations in Kazakhstan, in the same tables under site_id LIKE 'KAP-%'. ALWAYS put that filter in the SQL and never mix
+  these rows with other mines in one query. core.mine_production: 2022, 2023, 2024, 2025, commodity_name 'Uranium', value_tonnes = tonnes of URANIUM
+  (tU), 100% basis (x 1.1793 = t U3O8; x 0.0026 = million lb U3O8). core.mine_production_reserves: ore reserves at 31 December 2023 and 2025 in
+  commodity_tonnes; the comment gives the resources, which INCLUDE the reserves; 2025 is rounded to the nearest 1,000 t, so call it 'about'. Here a sum
+  over the 14 sites IS the company's 100%-basis total (2025: 25,839 tU); it is not Kazatomprom's own attributable share. Use it for 'largest uranium mines in Kazakhstan', output trends and
+  reserves by mine. Example: SELECT s.name, p.year, p.value_tonnes FROM core.mine_production p JOIN core.mine_production_sites s USING (site_id)
+  WHERE p.site_id LIKE 'KAP-%' ORDER BY p.year DESC, p.value_tonnes DESC. project_brief on one operation (APPAK, Karatau, JV KATCO, JV Inkai = project 4
+  'Inkai' ...) gives the same figures with deposits, contract dates and warnings. Ore grade, costs and mine life by mine are NOT stored: say so.
+  For changes over time, compute the difference per mine AND how many rose, fell or stayed level in SQL (count(*) FILTER (WHERE ...)); never count them
+  by eye. 2022 to 2025: 10 of 14 rose (RU-6, APPAK and Inkai by under 1%), 4 fell (SaUran, Zarechnoye, Semizbay-U, Baiken-U).
 - CHILE MINING CONCESSIONS (loaded 29 Nov 2026; Tesorería General de la República "Nómina de patentes de minas", datos.gob.cl, CC0 - credit the
   Tesorería): core.chile_mining_concessions = the annual concession fees (patentes) paid by COMPANIES (natural persons are redacted at source and not
   loaded): fee_period (2021-2026), holder_rut, rol ('000000000' = not yet assigned), concession_name, concession_type ('exploitation' = form 40,

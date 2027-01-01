@@ -121,7 +121,7 @@ production trend over those years, query core.mine_production (see MINE PRODUCTI
 MAPPING A NAMED MINE OR PROJECT: find it in core.projects first and take the position of its own site, core.occurrences o ON o.occurrence_id = p.occurrence_id.
 The site can carry the DEPOSIT's name (Karatau mine = site 'Budennovskoye 2'), so a search of core.occurrences by mine name alone misses it or finds a
 namesake ('Karatau District' is phosphate). Say a position is approximate when o.position_accuracy is 'MAP_READ'. Only say there is no position after this join.
-Karatau's point is the neighbouring blocks 1, 3 and 4 of the same deposit, NOT its own block: say so, and never quote 'about 3 km' accuracy for it.
+Karatau's point is the neighbouring blocks 1, 3 and 4 of the same deposit, NOT its own block: say so, and give no accuracy in km.
 URANIUM UNITS: 1 tU = 1.17924 t U3O8 = 2,599.8 lb U3O8 (so 1,000 tU = 2.60 million lb; 2,845 tU = 7.40 million lb). Convert inside the SQL
 (tu * 2599.8 / 1e6 AS mlb_u3o8), never in your head; if you have not done that, give only the unit as stored.
 see KAZATOMPROM URANIUM MINES); for national production use
@@ -177,7 +177,7 @@ core.occurrences: occurrence_id (PK), name, is_deposit (bool), status (e.g. PROD
   occurrence_type_id, occurrence_type_name, jurisdiction_id, country_name, jurisdiction_path
   (text[]), commodities (text[]), lat, lon, geom, geog, elevation_m, position_accuracy (NULL = position as
   published; TOWN_CENTROID / AREA_CENTROID / COUNTY_CENTROID = approximate, only town or county known; MAP_READ = read from a small-scale
-  map (IAEA uranium deposits, about 3 km); UNRELIABLE = the source
+  map (IAEA uranium deposits), approximate: give no distance, some are much further out than a few km; UNRELIABLE = the source
   position is known to be wrong and cannot be recovered, so never map such a row or use it for distances: add
   AND position_accuracy IS DISTINCT FROM 'UNRELIABLE' to any query that returns positions),
   comments (free text: source, location method, caveats, sometimes resource summaries — often the only place a figure is held).
@@ -736,7 +736,7 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   resources_tu_min, resources_tu_max (NULL for the open top class '> 1000000'), grade_u_pct_range (% U), lat, lon, occurrence_id, link_method).
   Each deposit is shown as one core.occurrences record: 585 were linked to an existing uranium record of the same deposit (link_method same_name /
   similar_name_nearby; positions from that record) and 1,365 were created from the map (position_accuracy 'MAP_READ': read from the IAEA world
-  map, about 3 km). Join: core.iaea_uranium_deposits i JOIN core.occurrences o USING (occurrence_id). Use it for uranium deposit TYPES, size
+  map, approximate). Join: core.iaea_uranium_deposits i JOIN core.occurrences o USING (occurrence_id). Use it for uranium deposit TYPES, size
   classes and grades worldwide, and for 'largest uranium deposits in X'. RULES (the IAEA's conditions): ALWAYS select udepo_id and show the
   UDEPO ids of the deposits you use (a table column or a closing 'IAEA UDEPO ids:' line); give resources and grades as the IAEA RANGES
   ('10,001-25,000 tU'), never as single figures, and say they are the maximum of original resource, production or remaining resource and may

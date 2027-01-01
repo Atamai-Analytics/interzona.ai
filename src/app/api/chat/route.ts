@@ -14,12 +14,13 @@ import { capacityGaps } from "@/lib/capacity";
 import { countryExposure } from "@/lib/exposure-data";
 import { knowledgeGraph } from "@/lib/kg-data";
 import { compareSourcesTool } from "@/lib/compare-data";
+import { mineProductionCredits } from "@/lib/mine-credits";
 import { supplyRisk } from "@/lib/risk";
 import { exportControls } from "@/lib/controls";
 
 // Sources whose licence requires a credit in every answer that uses them. If the final answer does not mention the source, the
 // credit line is appended (models forget it now and then even when told to).
-const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; line: string }[] = [
+const DATA_CREDITS: { key: string; tool?: string; sql?: RegExp; mention: RegExp; line: string }[] = [
   { key: "baci", tool: "trade_comparison", sql: /\bmarkets\.trade_(flows|flows_named|products|countries)\b/i, mention: /\bCEPII\b/i,
     line: "Source: CEPII BACI (version 202601, HS12), Gaulier and Zignago (2010), Etalab Open Licence 2.0." },
   { key: "baci_units", tool: "trade_comparison", sql: /\bmarkets\.trade_(flows|flows_named)\b/i, mention: /current (US|U\.S\.)\s?(dollars|\$)|current US\$|US\$[^.]{0,40}current/i,
@@ -34,11 +35,10 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
     line: "Source: European Commission, Joint Research Centre, Raw Materials Information System (RMIS), CC BY 4.0." },
   { key: "eiti", sql: /\bmarkets\.eiti_/i, mention: /\bEITI\b|Extractive Industries Transparency/i,
     line: "Source: Extractive Industries Transparency Initiative (EITI), EITI database; data disclosed by EITI implementing countries." },
-  // Kazatomprom's own rows (site_id 'KAP-...') sit in the same tables but are not Jasansky's: a query limited to them gets their own credit.
-  // A wider query on Kazakhstan can return both, so it gets both credits.
-  { key: "kazatomprom", sql: /^(?=[\s\S]*(KAP-|Kazak|Kazatom|SMCC))[\s\S]*\bcore\.mine_production/i, mention: /Kazatomprom[\s\S]{0,60}annual report|annual report[\s\S]{0,60}Kazatomprom/i,
+  // Mine production: the rows returned decide between these two (mineProductionCredits), so neither has a query pattern here.
+  { key: "kazatomprom", mention: /Kazatomprom[\s\S]{0,60}annual report|annual report[\s\S]{0,60}Kazatomprom/i,
     line: "Source: Kazatomprom, Integrated Annual Reports 2023 and 2025 (tonnes of uranium, 100% basis)." },
-  { key: "jasansky", sql: /^(?![\s\S]*KAP-)[\s\S]*\bcore\.mine_production/i, mention: /\bJasansky\b/i,
+  { key: "jasansky", mention: /\bJasansky\b/i,
     line: "Source: Jasansky et al. (2023), An open database on global coal and metal mine production, Scientific Data 10:52 (CC BY 4.0), compiled from company reports; figures to 2020." },
   { key: "xu_fp", sql: /XU_SURFACE_MINING|\bcore\.(mine_footprints|occurrence_footprints)\b/i, mention: /\bXu et al\b|\bTang (&|and) Werner\b/i,
     line: "Source: mine footprints from Xu et al. (2026), Earth System Science Data 18:6293, and Tang & Werner (2023), Communications Earth & Environment 4:134 (both CC BY 4.0); status is a satellite trend to 2022." },
@@ -1801,7 +1801,7 @@ export async function POST(req: NextRequest) {
           for (const c of calls) toolsUsed.add(c.name);
           for (const c of calls) {
             const sql = c.name === "run_sql" ? String((c.input as { sql?: unknown }).sql ?? "") : "";
-            for (const dc of DATA_CREDITS) if ((dc.tool && c.name === dc.tool) || (sql && dc.sql.test(sql))) creditsNeeded.add(dc.key);
+            for (const dc of DATA_CREDITS) if ((dc.tool && c.name === dc.tool) || (sql && dc.sql?.test(sql))) creditsNeeded.add(dc.key);
           }
           const toolResults: Anthropic.ToolResultBlockParam[] = await Promise.all(
             calls.map(async (block): Promise<Anthropic.ToolResultBlockParam> => {
@@ -1817,9 +1817,11 @@ export async function POST(req: NextRequest) {
                   throw new Error(`This question has already used its limit of ${LIMITS.sandboxRunsPerQuestion} analysis runs. Do not run more: answer from what you have and say what was not run.`);
                 }
                 const result = await executeTool(block.name, input, localImages, loadedTopics, extras);
+                if (block.name === "run_sql") for (const k of mineProductionCredits(String(input.sql ?? ""), String(result))) creditsNeeded.add(k);
                 if (extras.evidence.some((e) => e.kind === "data" && e.label === IAEA_DATA_LABEL)) { creditsNeeded.add("iaea"); creditsNeeded.add("iaea_disclaimer"); }
                 // OMI data can come back from any tool (company assets, memos, anomalies ...): the licence needs the legend wherever they appear.
-                if (extras.evidence.some((e) => e.kind === "data" && e.label === OMI_DATA_LABEL) || textUsesOmi(String(result), await omiOccurrenceIds())) {
+                // The reference notes only describe the source (no records), so they do not count.
+                if (extras.evidence.some((e) => e.kind === "data" && e.label === OMI_DATA_LABEL) || (block.name !== "get_reference_notes" && textUsesOmi(String(result), await omiOccurrenceIds()))) {
                   creditsNeeded.add("ontario_omi");
                   if (!extras.evidence.some((e) => e.kind === "data" && e.label === OMI_DATA_LABEL)) extras.evidence.push({ kind: "data", label: OMI_DATA_LABEL });
                 }

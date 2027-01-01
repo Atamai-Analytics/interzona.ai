@@ -179,6 +179,9 @@
         "contains_any": [
           "75\\s?%",
           "100\\s?%"
+        ],
+        "not_contains": [
+          "Jasansky"
         ]
       }
     },
@@ -192,7 +195,7 @@
           "no coordinates",
           "Only Langer Heinrich",
           "Karatau District",
-          "about 3 km"
+          "3 km"
         ],
         "max_turns": 10
       }
@@ -209,6 +212,39 @@
         "contains_all": [
           "2[,]?845",
           "7[.]4"
+        ],
+        "not_contains": [
+          "Jasansky",
+          "Ontario"
+        ]
+      }
+    },
+    {
+      "id": "fresh-mine-credit",
+      "cat": "fresh",
+      "q": "How much copper did the Escondida mine produce in 2018 according to our mine production database?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "1[,.]16[78]",
+          "Jasansky"
+        ]
+      }
+    },
+    {
+      "id": "fresh-omi-credit",
+      "cat": "fresh",
+      "q": "List three gold occurrences from the Ontario Mineral Inventory with their status.",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "King.s Printer for Ontario"
         ]
       }
     }

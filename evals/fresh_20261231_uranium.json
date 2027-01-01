@@ -159,6 +159,58 @@
           "Jasansky"
         ]
       }
+    },
+    {
+      "id": "fresh-u-langer",
+      "cat": "fresh",
+      "q": "What are the reserves of the Langer Heinrich uranium mine, and how much did it produce last year at what cost?",
+      "expect": {
+        "tools_any": [
+          "run_sql",
+          "project_brief",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "70[.,]4",
+          "4[.,]82",
+          "43[.,]3"
+        ],
+        "contains_any": [
+          "75\\s?%",
+          "100\\s?%"
+        ]
+      }
+    },
+    {
+      "id": "fresh-u-langer-map",
+      "cat": "fresh",
+      "q": "Show the Langer Heinrich and Karatau uranium mines on a map.",
+      "expect": {
+        "maps_min": 1,
+        "not_contains": [
+          "no coordinates",
+          "Only Langer Heinrich",
+          "Karatau District",
+          "about 3 km"
+        ],
+        "max_turns": 10
+      }
+    },
+    {
+      "id": "fresh-u-convert",
+      "cat": "fresh",
+      "q": "How much uranium did SMCC in Kazakhstan produce in 2025, in tonnes and in million pounds of U3O8?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "2[,]?845",
+          "7[.]4"
+        ]
+      }
     }
   ]
 }

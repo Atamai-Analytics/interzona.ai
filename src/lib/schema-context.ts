@@ -118,6 +118,12 @@ core.occurrence_ownership (owner_name, ownership_role, share_pct, as_of_year, so
 core.project_ownership first, and give the source and year of the stakes you find; only if neither holds the asset say so plainly
 ("our ownership records do not include X") before any web search. For how much a named mine PRODUCED in a year from 2000 to 2020, or its
 production trend over those years, query core.mine_production (see MINE PRODUCTION HISTORY) before any web search (KAZAKH URANIUM mines: 2022-2025,
+MAPPING A NAMED MINE OR PROJECT: find it in core.projects first and take the position of its own site, core.occurrences o ON o.occurrence_id = p.occurrence_id.
+The site can carry the DEPOSIT's name (Karatau mine = site 'Budennovskoye 2'), so a search of core.occurrences by mine name alone misses it or finds a
+namesake ('Karatau District' is phosphate). Say a position is approximate when o.position_accuracy is 'MAP_READ'. Only say there is no position after this join.
+Karatau's point is the neighbouring blocks 1, 3 and 4 of the same deposit, NOT its own block: say so, and never quote 'about 3 km' accuracy for it.
+URANIUM UNITS: 1 tU = 1.17924 t U3O8 = 2,599.8 lb U3O8 (so 1,000 tU = 2.60 million lb; 2,845 tU = 7.40 million lb). Convert inside the SQL
+(tu * 2599.8 / 1e6 AS mlb_u3o8), never in your head; if you have not done that, give only the unit as stored.
 see KAZATOMPROM URANIUM MINES); for national production use
 markets.production_by_country (USGS by country, 2013-2025 for most minerals, and 1990-2012 for aluminium, bauxite, alumina, cadmium, copper and lead) and
 markets.usgs_historical_statistics (WORLD and US totals back to 1900) - see USGS PRODUCTION BY YEAR; for a country and year they do not hold (before 2013 for minerals other than those six; before 1990 for all) say we
@@ -700,12 +706,13 @@ DATA COVERAGE CAVEATS for occurrences, resources and facilities — mention thes
   the web for recent production); never present a sum over sites as a national total (coverage is partial - use USGS country production for
   totals); never add ore mined and ore processed, or rows of different material_name for the same commodity and year; grades are ppm (10,000 ppm = 1 %).
 - KAZATOMPROM URANIUM MINES (loaded 31 Dec 2026; the company's own Integrated Annual Reports 2023 and 2025, library documents 196 and 195 - credit
-  them, NOT Jasansky): all 14 operations in Kazakhstan, in the same tables under site_id LIKE 'KAP-%'. ALWAYS put that filter in the SQL and never mix
+  them, NOT Jasansky). In ANY Kazakhstan question 'SMCC' is the JV South Mining Chemical Company, site_id 'KAP-SMCC' (never the Stepnogorsk
+  complex), and its output and reserves ARE stored. All 14 operations in Kazakhstan, in the same tables under site_id LIKE 'KAP-%'. ALWAYS put that filter in the SQL and never mix
   these rows with other mines in one query. core.mine_production: 2022, 2023, 2024, 2025, commodity_name 'Uranium', value_tonnes = tonnes of URANIUM
   (tU), 100% basis (x 1.1793 = t U3O8; x 0.0026 = million lb U3O8). core.mine_production_reserves: ore reserves at 31 December 2023 and 2025 in
   commodity_tonnes; the comment gives the resources, which INCLUDE the reserves; 2025 is rounded to the nearest 1,000 t, so call it 'about'. Here a sum
   over the 14 sites IS the company's 100%-basis total (2025: 25,839 tU); it is not Kazatomprom's own attributable share. Use it for 'largest uranium mines in Kazakhstan', output trends and
-  reserves by mine. Example: SELECT s.name, p.year, p.value_tonnes FROM core.mine_production p JOIN core.mine_production_sites s USING (site_id)
+  reserves by mine. Example: SELECT s.site_id, s.name, p.year, p.value_tonnes, p.value_tonnes * 2599.8 / 1e6 AS mlb_u3o8 FROM core.mine_production p JOIN core.mine_production_sites s USING (site_id)
   WHERE p.site_id LIKE 'KAP-%' ORDER BY p.year DESC, p.value_tonnes DESC. project_brief on one operation (APPAK, Karatau, JV KATCO, JV Inkai = project 4
   'Inkai' ...) gives the same figures with deposits, contract dates and warnings. Ore grade, costs and mine life by mine are NOT stored: say so.
   NAMES VARY between reports, so NEVER filter these rows by mine name: select all 14 (site_id LIKE 'KAP-%', join core.mine_production_sites for the name)
@@ -2823,7 +2830,7 @@ sales volumes, average realised prices and unit costs. Loaded: Lynas (REO and Nd
 services, 2016-2025), Iluka (zircon, rutile, synthetic rutile, ilmenite, monazite, 2015-2025), Kazatomprom (uranium on a 100% and an
 attributable basis, 2018-2025), Glencore (own-sourced copper, cobalt, zinc, lead, nickel, gold, silver, ferrochrome, coal, 2016-2025),
 Syrah (Balama natural graphite, 2018-2025), MP Materials (2023-2025), Energy Fuels (uranium and heavy mineral sands, 2024-2025),
-Paladin (Langer Heinrich, FY2025), China Northern Rare Earth (oxides, salts and metals, 2019, 2021 and 2023 only),
+Paladin (Langer Heinrich, FY2025-FY2026, June year-ends), China Northern Rare Earth (oxides, salts and metals, 2019, 2021 and 2023 only),
 Sherritt (nickel, cobalt, fertilizer, 2015-2025: Moa Joint Venture metal at Sherritt's 50% share, double it for the whole operation -
 the reports' outlook tables also print the 100% figures: 25,240 t nickel and 2,728 t cobalt in 2025 (document 1096, p. 22), 30,331 t and 3,206 t in 2024 (document 1095, p. 31); Ambatovy, Madagascar,
 kept separate 2015-2019 at Sherritt's share, 40% to 10 December 2017 and 12% after, none since 31 August 2020). NOT loaded: South32,

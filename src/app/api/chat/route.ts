@@ -35,7 +35,8 @@ const DATA_CREDITS: { key: string; tool?: string; sql: RegExp; mention: RegExp; 
   { key: "eiti", sql: /\bmarkets\.eiti_/i, mention: /\bEITI\b|Extractive Industries Transparency/i,
     line: "Source: Extractive Industries Transparency Initiative (EITI), EITI database; data disclosed by EITI implementing countries." },
   // Kazatomprom's own rows (site_id 'KAP-...') sit in the same tables but are not Jasansky's: a query limited to them gets their own credit.
-  { key: "kazatomprom", sql: /^(?=[\s\S]*KAP-)[\s\S]*\bcore\.mine_production/i, mention: /Kazatomprom[\s\S]{0,60}annual report|annual report[\s\S]{0,60}Kazatomprom/i,
+  // A wider query on Kazakhstan can return both, so it gets both credits.
+  { key: "kazatomprom", sql: /^(?=[\s\S]*(KAP-|Kazak|Kazatom|SMCC))[\s\S]*\bcore\.mine_production/i, mention: /Kazatomprom[\s\S]{0,60}annual report|annual report[\s\S]{0,60}Kazatomprom/i,
     line: "Source: Kazatomprom, Integrated Annual Reports 2023 and 2025 (tonnes of uranium, 100% basis)." },
   { key: "jasansky", sql: /^(?![\s\S]*KAP-)[\s\S]*\bcore\.mine_production/i, mention: /\bJasansky\b/i,
     line: "Source: Jasansky et al. (2023), An open database on global coal and metal mine production, Scientific Data 10:52 (CC BY 4.0), compiled from company reports; figures to 2020." },

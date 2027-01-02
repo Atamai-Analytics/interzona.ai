@@ -198,7 +198,16 @@ core.commodities: commodity_id, commodity_name, commodity_symbol, commodity_cate
 core.jurisdictions: jurisdiction_id, name, level (COUNTRY/STATE_PROVINCE), parent_jurisdiction_id,
   iso_code, iso_code3.
 core.companies: company_id, name, short_name, ticker, exchange, hq_jurisdiction_id, company_type,
-  stage, primary_commodity_id, market_cap_usd (mostly NULL), website.
+  also_does (text[]), stage, primary_commodity_id, market_cap_usd (mostly NULL), website.
+  company_type = the MAIN business, one per company, filled for every company since 2 Jan 2027: Producer, Explorer/Developer,
+  Refiner/Processor, Recycler, Manufacturer, Technology start-up, Helium/Gas, Energy company, Public or community body, Investor,
+  Trader, Royalty company. also_does = its other activities (e.g. Rio Tinto: Producer, also Explorer/Developer and Refiner/Processor).
+  To count companies by type, group by company_type (each counted once). To find who does something, use BOTH:
+  company_type = 'Explorer/Developer' OR 'Explorer/Developer' = ANY(also_does), and say which are mainly that and which also do it.
+  NULL also_does means none in our records, never proof that a company does nothing else. Refiner/Processor and Recycler as a main
+  label include a few companies still building their first plant (e.g. EMME, Caremag, Electra), so do not say the plant is running.
+  Metal leached at a company's own mine is not counted as refining.
+  stage is filled for only 31 companies and can be out of date: where it disagrees with company_type, use company_type.
 core.company_funding_rounds: announced PRIVATE funding rounds of critical-minerals technology start-ups (39 rows, 26 Nov 2026; one row per
   company = its latest round announced Nov 2025 - Nov 2026): funding_round_id, company_id (-> core.companies, company_type
   'Technology start-up'), round_type (as announced: Seed, Series A, ...), amount_usd (NULL = undisclosed: Solar Materials, Altilium),
@@ -2998,7 +3007,7 @@ markets.price_series / markets.prices: commodity PRICES (all in US dollars). USG
   forecast prices. Always name the source series and its period when quoting a price, and say whether it is a real (inflation-adjusted, the series name says 'real') or nominal price.
 
 markets.fx_rates: exchange rates, LOCAL currency units per 1 US dollar (source BIS, WS_XRU): currency
-  (AUD, CAD, CHF, CNY, EUR, GBP, KZT, ZAR), frequency (monthly or annual), collection ('average' =
+  (AUD, CAD, CHF, CNY, EUR, GBP, IDR, KZT, SEK, ZAR), frequency (monthly or annual), collection ('average' =
   average of the period, 'end_of_period' = last day of the period), period_start, period_end,
   rate_per_usd. To convert a local amount to US dollars DIVIDE by rate_per_usd (e.g. a rand amount /
   ZAR rate). Convention for company financials: use the period AVERAGE rate for income statement and
@@ -3006,8 +3015,8 @@ markets.fx_rates: exchange rates, LOCAL currency units per 1 US dollar (source B
   and the END-OF-PERIOD rate on the balance sheet date for balance sheet items (a 31 December or 30 June
   month-end), and always state the rates used. Fiscal years ending 30 June need the 30 June month-end
   rate and the average of the twelve monthly averages, not the calendar-year annual rate. Coverage:
-  monthly from 1945 (CAD), 1957 (AUD, CNY), 1974 (EUR), 1993-11 (KZT), 1900 (ZAR); monthly data run
-  to 2026-09 (KZT to 2026-08); annual rows to 2025. USD itself is not stored (rate 1). These are
+  monthly from 1945 (CAD), 1957 (AUD, CNY), 1974 (EUR), 1993-11 (KZT), 1900 (ZAR), 1953-09 (SEK), 1967 (IDR); monthly data run
+  to 2026-09 (KZT to 2026-08; SEK and IDR to 2026-11); annual rows to 2025. USD itself is not stored (rate 1). These are
   market rates from one source; they are not the rates companies used in their own reporting.
 
 markets.export_restrictions: EXPORT RESTRICTIONS on minerals, metals, scrap and wood - the OECD Inventory of Export Restrictions on Critical Raw

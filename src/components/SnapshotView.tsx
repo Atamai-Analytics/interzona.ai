@@ -23,7 +23,7 @@ function H({ children }: { children: React.ReactNode }) {
 
 export function SnapshotView({ s, sharedUntil }: { s: Snapshot; sharedUntil?: string }) {
   const c = s.company;
-  const sub = [c.ticker && c.exchange ? `${c.ticker} · ${c.exchange}` : c.ticker ?? c.exchange, c.hq, c.type && c.stage ? `${c.type}, ${c.stage}` : c.type ?? c.stage].filter(Boolean).join("  |  ");
+  const sub = [c.ticker && c.exchange ? `${c.ticker} · ${c.exchange}` : c.ticker ?? c.exchange, c.hq, c.type ?? c.stage, c.alsoDoes?.length ? `Also: ${c.alsoDoes.join(", ")}` : null].filter(Boolean).join("  |  ");
   return (
     <article className="mx-auto max-w-[820px] bg-white p-4 md:p-8 text-[13px] leading-relaxed text-gray-900 print:max-w-none print:p-0 print:text-[11px] print:leading-snug">
       <style>{"@media print{@page{size:A4;margin:12mm}html,body{background:#fff !important;color:#000}}"}</style>

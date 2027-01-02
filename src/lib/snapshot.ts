@@ -7,7 +7,7 @@ import type { Dataset } from "@/lib/types";
 
 export type SnapshotRow = { label: string; unit: string; values: (number | null)[]; kind: "usd" | "pct" | "x" };
 export type Snapshot = {
-  company: { id: number; name: string; ticker: string | null; exchange: string | null; type: string | null; stage: string | null; hq: string | null; peers: string[] };
+  company: { id: number; name: string; ticker: string | null; exchange: string | null; type: string | null; alsoDoes?: string[]; stage: string | null; hq: string | null; peers: string[] };
   reportedCurrency: string;
   latestYear: number;
   latestPeriodEnd: string;
@@ -67,7 +67,7 @@ export async function buildSnapshotById(companyId: number): Promise<Snapshot | n
 
   const meta = (
     await pool.query(
-      `SELECT c.company_id, COALESCE(c.short_name, c.name) AS name, c.ticker, c.exchange, c.company_type, c.stage, j.name AS hq,
+      `SELECT c.company_id, COALESCE(c.short_name, c.name) AS name, c.ticker, c.exchange, c.company_type, c.also_does, c.stage, j.name AS hq,
               (SELECT array_agg(p.name ORDER BY p.name) FROM core.peer_group_members m JOIN core.peer_groups p ON p.peer_group_id = m.peer_group_id WHERE m.company_id = c.company_id AND p.is_active) AS peers
        FROM core.companies c LEFT JOIN core.jurisdictions j ON j.jurisdiction_id = c.hq_jurisdiction_id WHERE c.company_id = $1`,
       [companyId]
@@ -217,7 +217,7 @@ export async function buildSnapshotById(companyId: number): Promise<Snapshot | n
   ];
 
   return {
-    company: { id: companyId, name: meta.name, ticker: meta.ticker, exchange: meta.exchange, type: meta.company_type, stage: meta.stage, hq: meta.hq, peers: meta.peers ?? [] },
+    company: { id: companyId, name: meta.name, ticker: meta.ticker, exchange: meta.exchange, type: meta.company_type, alsoDoes: meta.also_does ?? [], stage: meta.stage, hq: meta.hq, peers: meta.peers ?? [] },
     reportedCurrency: cur,
     latestYear: years[n],
     latestPeriodEnd: String(last.period_end),

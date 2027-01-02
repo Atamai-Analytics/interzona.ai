@@ -182,8 +182,9 @@ const tools: Anthropic.ToolUnion[] = [
     description:
       "Operating figures taken from company annual reports, each with its source report and page: production and sales volumes, average realised prices, unit costs " +
       "(for example Lynas REO and NdPr volumes and prices, Cameco uranium production/sales/price/unit cost, Iluka zircon/rutile/ilmenite, Kazatomprom 100% vs attributable output, " +
-      "Glencore copper/cobalt/zinc/nickel/coal output, Syrah graphite, MP Materials, Energy Fuels, Paladin, China Northern Rare Earth, Sherritt nickel/cobalt). USE THIS for questions about volumes, " +
-      "realised prices, unit costs or what drove revenue and margins. Combine with company_financials for results. Coverage is partial; the tool says when nothing matches. " +
+      "Glencore copper/cobalt/zinc/nickel/coal output, Syrah graphite, MP Materials, Energy Fuels, Paladin, China Northern Rare Earth, Sherritt nickel/cobalt, and mine by mine for Ivanhoe, Capstone Copper, Boliden, Northam, Tharisa, Champion Iron, Jupiter, Nickel Industries and Harita). " +
+      "It also returns those companies' own FORECASTS (guidance) for output and costs, each with whether the mine met it. USE THIS for questions about volumes, grades, " +
+      "realised prices, unit costs, production guidance, whether a mine hit or missed its forecast, or what drove revenue and margins. Combine with company_financials for results. Coverage is partial; the tool says when nothing matches. " +
       "The user is shown the sources and a downloadable table (and a chart when comparable).",
     input_schema: {
       type: "object",

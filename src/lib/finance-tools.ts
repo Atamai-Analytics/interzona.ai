@@ -1,5 +1,6 @@
 import { getPool } from "@/lib/db";
 import { PRICE_CREDIT } from "@/lib/flags";
+import { compareForecasts, FORECAST_NOTE, type ActualRow, type GuidanceRow } from "@/lib/guidance";
 
 // ---- Shared shapes ---------------------------------------------------------------------------------------------------
 export type Evidence =
@@ -587,7 +588,43 @@ export async function operatingData(input: Record<string, unknown>): Promise<Too
     )
   ).rows;
 
-  if (rows.length === 0) {
+  // The companies' own forecasts for the same companies, product and years, each set against the reported result.
+  const gw: string[] = ["g.is_active"];
+  const gp: unknown[] = [];
+  if (ids.length) gw.push(`g.company_id IN (${ids.join(",")})`);
+  else if (names.length) gw.push("false");
+  if (metrics.length) {
+    gp.push(metrics);
+    gw.push(`g.measure = ANY($${gp.length})`);
+  }
+  if (commodity) {
+    gp.push(`%${commodity}%`);
+    gw.push(`(g.commodity ILIKE $${gp.length} OR g.asset_name ILIKE $${gp.length})`);
+  }
+  if (fromYear) gw.push(`g.period_end_date >= '${fromYear}-01-01'`);
+  if (toYear) gw.push(`g.period_end_date <= '${toYear}-12-31'`);
+  const guidance = (
+    await pool.query(
+      `SELECT COALESCE(c.short_name, c.name) AS company, g.period_end_date::text AS pe, g.asset_name AS asset, g.commodity, g.measure, g.value_low::float8 AS low, g.value_high::float8 AS high, g.unit, g.basis,
+              g.latest_in_reports_held AS latest, d.title AS doc_title, g.page_number AS page
+       FROM financials.operating_guidance g JOIN core.companies c ON c.company_id = g.company_id LEFT JOIN docs.documents d ON d.document_id = g.source_document_id
+       WHERE ${gw.join(" AND ")}`,
+      gp
+    )
+  ).rows as GuidanceRow[];
+  const forecasts = compareForecasts(guidance, rows as ActualRow[]);
+  const forecastPart = forecasts.length ? { company_forecasts: forecasts.slice(0, 80), ...(forecasts.length > 80 ? { forecasts_not_shown: forecasts.length - 80 } : {}), about_forecasts: FORECAST_NOTE } : {};
+  const forecastEvidence: Evidence[] = [...new Map(guidance.filter((g) => g.doc_title).map((g) => [`${g.doc_title}|${g.page}`, { kind: "document" as const, title: String(g.doc_title), page: g.page ?? undefined }])).values()].slice(0, 20);
+  const forecastData: Dataset[] = forecasts.length
+    ? [{
+        id: "forecasts-" + Date.now(),
+        title: "Company forecasts and results",
+        columns: ["Company", "Year ending", "Asset", "Commodity", "Measure", "Forecast low", "Forecast high", "Unit", "Basis", "Newest in our reports", "Reported result", "Outcome", "Source"],
+        rows: forecasts.map((f) => [f.company, f.year, f.asset, f.commodity, f.measure, f.low, f.high, f.unit, f.basis, f.newest_in_our_reports ? "yes" : "no", f.actual, f.result, f.source]),
+      }]
+    : [];
+
+  if (rows.length === 0 && forecasts.length === 0) {
     return {
       content: JSON.stringify({
         found: false,
@@ -663,8 +700,9 @@ export async function operatingData(input: Record<string, unknown>): Promise<Too
       n: Object.keys(s.points).length,
     }));
     return {
-      content: JSON.stringify({ too_many_values: rows.length, instruction: "Too many values to return at once. Call again with a commodity, metrics and/or years filter.", catalogue: catalogue.slice(0, 120) }),
-      evidence: evidence.slice(0, 1),
+      content: JSON.stringify({ too_many_values: rows.length, instruction: "Too many values to return at once. Call again with a commodity, metrics and/or years filter.", catalogue: catalogue.slice(0, 120), ...forecastPart }),
+      evidence: [...evidence.slice(0, 1), ...forecastEvidence],
+      datasets: forecastData,
     };
   }
 
@@ -672,6 +710,7 @@ export async function operatingData(input: Record<string, unknown>): Promise<Too
     content: JSON.stringify({
       figures_are: "as published in the company's own annual report, with the report and page in the data download; fiscal year ends differ by company",
       series: list,
+      ...forecastPart,
       not_found: unresolved,
       caveats: [
         "These are operating figures reported by each company, on that company's own basis (for example 100% basis vs attributable share, cost definitions). Read the basis field before comparing companies, and do not compare unit costs across companies without saying their definitions differ.",
@@ -679,8 +718,8 @@ export async function operatingData(input: Record<string, unknown>): Promise<Too
         "Realised prices are the company's own average prices received, which differ from benchmark market prices.",
       ],
     }),
-    evidence,
-    datasets: [dataset],
+    evidence: [...evidence, ...forecastEvidence],
+    datasets: [...(rows.length ? [dataset] : []), ...forecastData],
   };
 }
 

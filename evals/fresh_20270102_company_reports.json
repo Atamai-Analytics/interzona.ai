@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "notes": "Ten companies' own reports (2 Jan 2027). Not part of the gate.",
+  "ids": [],
+  "questions": [
+    {
+      "id": "fresh-cr-capstone",
+      "cat": "fresh",
+      "q": "Did Capstone Copper's Pinto Valley mine meet its 2025 copper production forecast?",
+      "expect": {
+        "tools_any": [
+          "operating_data",
+          "company_financials",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "42[.,]"
+        ],
+        "contains_any": [
+          "51",
+          "58"
+        ]
+      }
+    },
+    {
+      "id": "fresh-cr-boliden",
+      "cat": "fresh",
+      "q": "What were Boliden's revenue and net income for 2021 to 2025, in Swedish kronor?",
+      "expect": {
+        "tools_any": [
+          "operating_data",
+          "company_financials",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "93[.,]5",
+          "9[.,]4"
+        ],
+        "contains_any": [
+          "68[.,]6"
+        ]
+      }
+    },
+    {
+      "id": "fresh-cr-ivanhoe",
+      "cat": "fresh",
+      "q": "What is Ivanhoe Mines' latest 2026 copper production forecast for Kamoa-Kakula, and how does it compare with its earlier one?",
+      "expect": {
+        "tools_any": [
+          "operating_data",
+          "company_financials",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "290",
+          "330"
+        ],
+        "contains_any": [
+          "380",
+          "420"
+        ]
+      }
+    },
+    {
+      "id": "fresh-cr-harita",
+      "cat": "fresh",
+      "q": "Who are Harita Nickel's main customers and how much of its revenue do they account for?",
+      "expect": {
+        "tools_any": [
+          "operating_data",
+          "company_financials",
+          "run_sql",
+          "search_documents"
+        ],
+        "max_turns": 10,
+        "contains_all": [
+          "Lygend",
+          "Glencore"
+        ],
+        "contains_any": [
+          "44[.,]8"
+        ]
+      }
+    }
+  ]
+}

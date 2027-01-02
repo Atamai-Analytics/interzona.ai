@@ -5,6 +5,7 @@ import { admit } from "@/lib/guard";
 import { getPool } from "@/lib/db";
 import { creditsFromText } from "@/lib/licence";
 import { runAnalyticsScript } from "@/lib/sandbox";
+import { reportAiFailure } from "@/lib/outage";
 import { MAX_METHODS_PER_RUN, MAX_SELECTED_SAMPLES, METHOD_BY_ID, datasetName, isRockSampleType, type GeochemMethod } from "@/lib/geochem-methods";
 
 export const dynamic = "force-dynamic";
@@ -197,7 +198,7 @@ export async function POST(req: NextRequest) {
       } catch (e) {
         outcome = req.signal.aborted ? "stopped" : "error";
         console.error("[geochem/analyse] failed:", String(e).slice(0, 300));
-        emit({ type: "error", message: "The analysis could not be completed. Please try again, or with fewer analyses." });
+        if (!req.signal.aborted) emit({ type: "error", message: (await reportAiFailure(e, "the geochemistry page", "The analysis could not be completed. Please try again, or with fewer analyses.", "Any charts already shown are complete; only the written interpretation is missing.")).message });
       } finally {
         await admission.finish(totals, { outcome, tools: ["geochem page", ...methods.map((m) => m.id)], ms: Date.now() - started });
         if (!closed) {

@@ -228,10 +228,16 @@ export async function admit(req: NextRequest, opts: { session?: Session | null; 
     if (opts.contract && invite.contracts !== true) return reject(403, "no_contracts", "Reading a contract is not switched on for your invitation.");
   }
 
+  // The whole app is at its daily limit: say so, and email the owner (once a day).
+  const full = async () => {
+    const { reportCapacity } = await import("@/lib/outage");
+    await reportCapacity(day);
+    return reject(429, "capacity", "This demo has reached its capacity for today. Please try again tomorrow.", 3600);
+  };
   if (!bypass) {
     // Budgets first (reads only): the global kill switch and this visitor's spend today.
     if ((await st.get(`units:${day}`)) >= LIMITS.globalDayUnits)
-      return reject(429, "capacity", "This demo has reached its capacity for today. Please try again tomorrow.", 3600);
+      return full();
     if ((await st.get(`v:${vid}:units:${day}`)) >= LIMITS.visitorDayUnits)
       return reject(429, "daily_limit", "You have reached today's usage limit for this demo. Please come back tomorrow, or get in touch for extended access.", 3600);
     if ((active.get(vid) ?? 0) >= LIMITS.maxConcurrent)
@@ -260,7 +266,7 @@ export async function admit(req: NextRequest, opts: { session?: Session | null; 
     if (!invite && (await st.incr(`ip:${ip}:req:${day}`, 1, 129600)) > LIMITS.perIpDay)
       return reject(429, "daily_limit", "Too many questions have been asked from this connection today. Please try again tomorrow.", 3600);
     if ((await st.incr(`req:${day}`, 1, 129600)) > LIMITS.globalDay)
-      return reject(429, "capacity", "This demo has reached its capacity for today. Please try again tomorrow.", 3600);
+      return full();
   }
 
   active.set(vid, (active.get(vid) ?? 0) + 1);

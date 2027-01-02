@@ -96,6 +96,7 @@ import { getApproved, replayResponse, saveDraft, savedNotice } from "@/lib/demo-
 import { rememberAnswer } from "@/lib/shared-answers";
 import { getInvite, inviteStatus, recordInviteUse } from "@/lib/invites";
 import { recordActivity } from "@/lib/activity";
+import { reportAiFailure } from "@/lib/outage";
 import { runReadOnlyQuery } from "@/lib/db";
 import { embedQuery, toVectorLiteral } from "@/lib/voyage";
 import { CORE_PROMPT, REFERENCE_NOTES, TOPIC_IDS, notesBlock, selectTopics, type TopicId } from "@/lib/schema-context";
@@ -1364,7 +1365,7 @@ type StreamEvent =
   | { type: "dataset"; dataset: Dataset }
   | { type: "map"; map: MapData }
   | { type: "notice"; message: string }
-  | { type: "error"; message: string }
+  | { type: "error"; message: string; kind?: string }
   | { type: "usage"; turns: number; input: number; cache_read: number; cache_write: number; output: number; ms: number; models: string[]; tools: string[]; effort: string; topics: string[] }
   | { type: "answer"; id: string }
   | { type: "done" };
@@ -1888,7 +1889,8 @@ export async function POST(req: NextRequest) {
         if (!signal.aborted) {
           outcome = "error";
           console.error("[chat] stream failed:", String(err instanceof Error ? err.message : err).slice(0, 500));
-          emit({ type: "error", message: "Something went wrong while answering. Please try again." });
+          const failure = await reportAiFailure(err, "the chat", "Something went wrong while answering. Please try again.");
+          emit({ type: "error", message: failure.message, kind: failure.kind });
           emit({ type: "done" });
         }
       } finally {

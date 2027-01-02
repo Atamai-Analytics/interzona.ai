@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { getSession } from "@/lib/auth";
 import { admit } from "@/lib/guard";
+import { reportAiFailure } from "@/lib/outage";
 import { datasetName } from "@/lib/geochem-methods";
 
 export const dynamic = "force-dynamic";
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
       } catch (e) {
         outcome = req.signal.aborted ? "stopped" : "error";
         console.error("[geostat/interpret] failed:", String(e).slice(0, 300));
-        emit({ type: "error", message: "The interpretation could not be written. Please try again." });
+        if (!req.signal.aborted) emit({ type: "error", message: (await reportAiFailure(e, "the geostatistics page", "The interpretation could not be written. Please try again.", "The map and its numbers are complete; only the written interpretation is missing.")).message });
       } finally {
         await admission.finish(totals, { outcome, tools: ["geostatistics page"], ms: Date.now() - started });
         if (!closed) {

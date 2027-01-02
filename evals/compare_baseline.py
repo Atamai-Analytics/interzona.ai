@@ -40,6 +40,11 @@ CACHE = os.path.join(OUT, "answers_cache.json")
 cache = json.load(open(CACHE, encoding="utf8")) if os.path.exists(CACHE) and not args.refresh else {}
 
 
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "."))
+import budget
+budget.old_script()
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 

@@ -3,12 +3,14 @@
 import { WorkingPanel } from "@/components/Working";
 import { useEffect, useMemo, useState } from "react";
 import type { ActivityDay, ActivityEvent } from "@/lib/activity";
+import type { Health } from "@/lib/outage";
+import { causeText } from "@/lib/outage-rules";
 
 // The owner's Activity page: questions per day, who is using the app, the latest questions (owner included), tools, problems and
 // Multivariate tools loads. Reads /api/admin/activity (owner only).
 
 type InviteRow = { id: string; name: string; status: "active" | "expired" | "revoked"; dailyLimit: number; expires: number; stats: { questions: number; units: number; lastSeen: number | null; up: number; down: number } };
-type Data = { days: ActivityDay[]; tools: { name: string; count: number }[]; recent: ActivityEvent[]; invites: InviteRow[]; feedback: { up: number; down: number } };
+type Data = { days: ActivityDay[]; tools: { name: string; count: number }[]; recent: ActivityEvent[]; invites: InviteRow[]; feedback: { up: number; down: number }; health: Health };
 
 const when = (s: number) => new Date(s * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 const ago = (s: number | null) => {
@@ -30,6 +32,39 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
       <p className="mt-0.5 text-xl font-semibold text-gray-100">{value}</p>
       {sub && <p className="text-xs text-gray-500">{sub}</p>}
     </div>
+  );
+}
+
+/** One line on whether the AI chat works, from the 15-minute check and from real failures, with a button to test the alert email. */
+function ChatStatus({ h }: { h: Health }) {
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [now] = useState(() => Date.now() / 1000);
+  const late = h.check !== null && now - h.check.t > 2700;
+  const state = h.down ? { c: "#ef4444", t: `Not working since ${when(h.down.since)}: ${causeText(h.down.kind)}.` }
+    : !h.check ? { c: "#6b7280", t: "No check has run yet." }
+    : late ? { c: "#f59e0b", t: "The 15-minute check has stopped running." }
+    : { c: "#34d399", t: "The AI chat and the database are working." };
+  const test = async () => {
+    setBusy(true); setNote(null);
+    const r = await fetch("/api/admin/health-test", { method: "POST" }).catch(() => null);
+    const d = (await r?.json().catch(() => null)) as { error?: string } | null;
+    setNote(r?.ok ? "Sent. Check your inbox, and the junk folder the first time." : d?.error ?? "The test could not be sent.");
+    setBusy(false);
+  };
+  return (
+    <section className="rounded-lg border border-gray-800 bg-gray-900/60 p-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p><span aria-hidden style={{ color: state.c }}>●</span> {state.t}</p>
+        <button onClick={test} disabled={busy} className="rounded border border-gray-700 px-2 py-1 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-50">{busy ? "Sending" : "Send a test email"}</button>
+      </div>
+      <p className="mt-1 text-xs text-gray-500">
+        {h.check && `Last check ${ago(h.check.t)}. `}
+        {h.last ? `Last outage: ${when(h.last.since)} to ${when(h.last.until)}, ${causeText(h.last.kind)}. ` : h.down ? "No earlier outage recorded. " : "No outage recorded yet. "}
+        {!h.mail && "Email alerts are not set up yet."}
+      </p>
+      {note && <p role="status" className="mt-1 text-xs text-gray-300">{note}</p>}
+    </section>
   );
 }
 
@@ -108,6 +143,7 @@ export function ActivityAdmin() {
 
   return (
     <div className="space-y-8">
+      <ChatStatus h={data.health} />
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Questions, last 7 days" value={n(sum(last(7), "questions"))} sub={`${n(sum(last(7), "guest"))} from guests`} />
         <Stat label="Questions, last 30 days" value={n(sum(data.days, "questions"))} sub={`you ${n(sum(data.days, "owner"))} · guests ${n(sum(data.days, "guest"))} · tests ${n(sum(data.days, "test"))}`} />

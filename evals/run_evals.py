@@ -13,7 +13,9 @@ Usage (from the repo root):
 Environment (read from .env.local, never printed): APP_PASSWORD (or EVAL_PASSWORD) for the app, PG* read-only database
 settings for ground truth, ANTHROPIC_API_KEY for the grader. Only the read-only database role is used.
 """
-import argparse, base64, concurrent.futures as cf, datetime, io, json, os, re, statistics, sys, threading, time, urllib.request
+import argparse, base64, concurrent.futures as cf, datetime, io, json, os, re, statistics, sys, threading, time, urllib.error, urllib.request
+
+import budget
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,7 +142,11 @@ def ask(base, password, messages, timeout=420):
                 r["notice"] = ev["message"]
             elif t == "error":
                 r["errors"].append(ev["message"])
+                if ev.get("kind") in ("credit", "limit", "key"):
+                    budget.stop(f"the app reports a problem with the AI account ({ev['kind']})")
     r["reply"] = reply
+    u = r["usage"]
+    budget.add(u.get("input", 0) + 0.1 * u.get("cache_read", 0) + 1.25 * u.get("cache_write", 0) + 5 * u.get("output", 0), "question")
     r["seconds"] = round(time.time() - t0, 1)
     return r
 
@@ -196,12 +202,17 @@ def judge(model, q, r, truths):
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 d = json.loads(resp.read())
+            budget.add(d["usage"]["input_tokens"] + 5 * d["usage"]["output_tokens"], "grader")
             text = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text")
             m = re.search(r"\{.*\}", text, re.S)
             j = json.loads(m.group(0))
             return bool(j.get("pass")), str(j.get("reason", ""))
         except Exception as e:
             err = str(e)[:120]
+            body_text = e.read().decode("utf-8", "replace").lower() if isinstance(e, urllib.error.HTTPError) else ""
+            if "credit balance" in body_text or "usage limit" in body_text or getattr(e, "code", 0) in (401, 402):
+                budget.stop("the grader was refused: credit, limit or key")
+                break
             time.sleep(3 * (attempt + 1))
     return None, "grader error: " + err
 
@@ -305,9 +316,13 @@ def main():
         return
     print(f"{len(qs)} questions x {args.repeat} against {args.base}", flush=True)
 
+    budget.start(len(qs) * args.repeat, args.label)
+
     def work(job):
         q, rep = job
         try:
+            if budget.STOP.is_set():
+                raise RuntimeError("skipped: " + budget.why)
             truths = {k: truth_values(sql) for k, sql in q.get("truth", {}).items()}
             r = run_conversation(args.base, password, q)
             checks, passed = score(q, r, truths, args)

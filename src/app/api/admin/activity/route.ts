@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { activitySummary } from "@/lib/activity";
 import { listInvites } from "@/lib/invites";
 import { listFeedback } from "@/lib/feedback";
+import { readHealth } from "@/lib/outage";
 
 export const dynamic = "force-dynamic";
 
@@ -9,10 +10,11 @@ export const dynamic = "force-dynamic";
 // each invitation's totals and the feedback counts.
 export async function GET() {
   try {
-    const [summary, invites, feedback] = await Promise.all([activitySummary(30, 300), listInvites(), listFeedback(1)]);
+    const [summary, invites, feedback, health] = await Promise.all([activitySummary(30, 300), listInvites(), listFeedback(1), readHealth()]);
     return NextResponse.json(
       {
         ...summary,
+        health,
         invites: invites.map((i) => ({ id: i.id, name: i.name, status: i.status, dailyLimit: i.dailyLimit, expires: i.expires, stats: i.stats })),
         feedback: feedback.counts,
       },

@@ -4,6 +4,7 @@ import { getSession, sameOrigin } from "@/lib/auth";
 import { CONSENT, MAX_TEXT, MIN_TEXT, parseReply, REQUEST, SYSTEM, words } from "@/lib/contract";
 import { admit, contractsLeft, LIMITS } from "@/lib/guard";
 import { getInvite, inviteStatus } from "@/lib/invites";
+import { reportAiFailure } from "@/lib/outage";
 import type { Session } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -84,7 +85,8 @@ export async function POST(req: NextRequest) {
         if (totals.turns) totals.output = Math.round(written / 2.3) + 1500;
         // Only the kind of error: the API's message could repeat parts of the contract.
         console.error("[deals/read] failed:", e instanceof Anthropic.APIError ? `${e.name} ${e.status ?? ""}` : e instanceof Error ? e.name : "unknown");
-        emit({ type: "error", message: e instanceof Anthropic.RateLimitError ? "The AI service is busy. Please try again in a few minutes." : "The contract could not be read just now. Please try again." });
+        // A visitor who left is not a fault. Only the kind of fault is recorded, never its text.
+        if (!req.signal.aborted) emit({ type: "error", message: (await reportAiFailure(e, "the contract reader", "The contract could not be read just now. Please try again.", "You can still enter the deal yourself.")).message });
       } finally {
         clearInterval(beat);
         await admission.finish(totals, { outcome, tools: ["contract reader"], ms: Date.now() - started });

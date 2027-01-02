@@ -39,6 +39,11 @@ CACHE = os.path.join(HERE, "answers_cache.json")  # shared by runs; --fresh-ours
 cache = json.load(open(CACHE, encoding="utf8")) if os.path.exists(CACHE) else {}
 if args.fresh_ours:
     for v in cache.values(): v.pop("ours", None)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
+import budget
+budget.old_script()
+
 def save(): json.dump(cache, open(CACHE, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 

@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "notes": "Company labels and SEK/IDR rates (2 Jan 2027). Not part of the gate. Counts as at 2 Jan 2027.",
+ "ids": [],
+ "questions": [
+  {
+   "id": "fresh-lab-boliden-usd",
+   "cat": "fresh",
+   "q": "What was Boliden's revenue in US dollars for 2021 to 2025?",
+   "expect": {
+    "tools_any": [
+     "operating_data",
+     "company_financials",
+     "run_sql",
+     "company_assets",
+     "search_documents"
+    ],
+    "max_turns": 10,
+    "contains_all": [
+     "9[.,]5"
+    ],
+    "contains_any": [
+     "8[.,]0"
+    ]
+   }
+  },
+  {
+   "id": "fresh-lab-rio-type",
+   "cat": "fresh",
+   "q": "What type of company is Rio Tinto: an explorer, a developer or a producer?",
+   "expect": {
+    "tools_any": [
+     "operating_data",
+     "company_financials",
+     "run_sql",
+     "company_assets",
+     "search_documents"
+    ],
+    "max_turns": 10,
+    "contains_all": [
+     "[Pp]roducer",
+     "[Ee]xplor"
+    ],
+    "contains_any": [
+     "[Rr]efin",
+     "[Pp]rocess"
+    ]
+   }
+  },
+  {
+   "id": "fresh-lab-count-dev",
+   "cat": "fresh",
+   "q": "How many companies in your database explore or develop mining projects? Include producers that also do it.",
+   "expect": {
+    "tools_any": [
+     "operating_data",
+     "company_financials",
+     "run_sql",
+     "company_assets",
+     "search_documents"
+    ],
+    "max_turns": 10,
+    "contains_all": [
+     "292"
+    ],
+    "contains_any": [
+     "85",
+     "377"
+    ]
+   }
+  }
+ ]
+}

@@ -3,13 +3,13 @@
 Every test answer is added to evals/results/budget.jsonl (one line each, this computer only). Units are the "cost_eq" units of run_evals.py
 (input-equivalent tokens, about US$2 a million on the main model). A day is a local calendar day.
   - at most 1 full question set (FULL questions or more) a day,
-  - at most DAY_UNITS a day, which is one full set plus about ten single questions,
+  - at most DAY_UNITS a day, which is one full set plus about twenty single questions (about US$12; raised from 4.5M on 2 Jan 2027),
   - everything stops at the first sign that the AI credit or a limit has run out.
 Going over needs the user's yes, then: EVAL_OVER_LIMIT=1.
 """
 import datetime, json, os, sys, threading, time
 
-DAY_UNITS, FULL, EACH = 4_500_000, 30, 70_000  # EACH: average units of a question in the full set, used only to judge a run before it starts
+DAY_UNITS, FULL, EACH = 6_000_000, 30, 100_000  # EACH: average units of a question in the full set, used only to judge a run before it starts
 LEDGER = os.environ.get("EVAL_LEDGER") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "budget.jsonl")
 OVER = os.environ.get("EVAL_OVER_LIMIT") == "1"
 STOP = threading.Event()

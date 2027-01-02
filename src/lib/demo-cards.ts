@@ -66,7 +66,7 @@ export const DEMO_CARDS: DemoCard[] = [
   {
     icon: "📈",
     title: "Where is copper heading?",
-    description: "Shows what a tested price range looks like and what it does not say: the latest copper price, how far past prices strayed over 1 to 12 months, and why we publish no predicted price.",
+    description: "Shows what a tested price range looks like and what it does not say: the latest copper price, how far past prices strayed over 1 to 12 months, the World Bank's own forecasts beside it, and why we publish no predicted price of our own.",
     prompt: "Where is the copper price heading over the next year?",
   },
   {

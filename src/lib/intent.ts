@@ -21,8 +21,8 @@ export function futureOrVerdictNote(text: string): string {
   if (wantsFuture) {
     parts.push(
       "The question may ask for a FUTURE value (a forecast, a price or result in a later period). You cannot know it and must not state one as fact. Before writing anything, call the tool that returns the latest actuals: price_outlook for a commodity price " +
-        "(its range is not a forecast; for a commodity it does not cover, price_history), company_financials for a company's results (its last three fiscal years). Then write: (1) one sentence saying the figure cannot be known or given and why; " +
-        "(2) the actual figures, with year and source, in a short list or table, labelled 'for context, not a forecast'; (3) at most one short closing offer. Do NOT write a menu of what you could do or ask which option to run, and do not stop at 'I can look that up'."
+        "(its range is not a forecast; it also returns the World Bank's published forecasts, which you may quote as the World Bank's, with the edition; for a commodity it does not cover, price_history), company_financials for a company's results (its last three fiscal years). Then write: (1) one sentence saying the figure cannot be known or given and why; " +
+        "(2) the actual figures, with year and source, in a short list or table, labelled 'for context, not a forecast', followed by any World Bank forecast the tool returned under its own heading, named and dated; (3) at most one short closing offer. Do NOT write a menu of what you could do or ask which option to run, and do not stop at 'I can look that up'."
     );
   }
   if (wantsVerdict) {

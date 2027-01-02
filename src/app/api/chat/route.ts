@@ -344,10 +344,10 @@ const tools: Anthropic.ToolUnion[] = [
   {
     name: "price_outlook",
     description:
-      "A tested RANGE around the latest monthly price of a commodity, 1, 3, 6 and 12 months ahead, for uranium, cobalt, palladium, platinum, gold, silver, copper, nickel, tin, zinc, lead, aluminium, iron ore, phosphate rock and potash. " +
+      "A tested RANGE around the latest monthly price of a commodity, 1, 3, 6 and 12 months ahead, for uranium, cobalt, palladium, platinum, gold, silver, copper, nickel, tin, zinc, lead, aluminium, iron ore, phosphate rock and potash; PLUS the World Bank's published yearly price forecasts (latest edition and the one before) for those metals and fertilisers except uranium, cobalt and palladium, and for Australian coal, urea, DAP and TSP. " +
       "USE THIS for 'what will the X price be', 'where is X heading', 'how high / low could X go', 'forecast X', 'will X go up' and any question about future commodity prices, BEFORE you decline: it gives the figures to put beside the decline. " +
-      "It is not a forecast: the range is centred on the latest price (no change) and says nothing about direction, because in a pre-registered back-test (selection 2005-2015, test 2016 onward) no tested model beat 'no change' at any horizon. " +
-      "Report the latest price and month, the 50% and 80% ranges, and that about half and about four in five of past outcomes fell inside them; never present a bound as a target or prediction. Lithium, rare earths, graphite and other minerals without a monthly series return a message saying so: say there is no tested range and do not estimate one.",
+      "The range is not a forecast: it is centred on the latest price (no change) and says nothing about direction, because in a pre-registered back-test (selection 2005-2015, test 2016 onward) no tested model beat 'no change' at any horizon. " +
+      "Report the latest price and month, the 50% and 80% ranges, and that about half and about four in five of past outcomes fell inside them; never present a bound as a target or prediction. Then give the World Bank's forecasts separately, naming the World Bank and the edition: they are its view, not ours. Lithium, rare earths, graphite and other minerals without a monthly series return a message saying so: say there is no tested range and no World Bank forecast, and do not estimate one.",
     input_schema: {
       type: "object",
       properties: { commodity: { type: "string", description: "Commodity name, for example copper, cobalt, uranium, nickel, gold, iron ore." } },

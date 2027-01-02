@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "notes": "World Bank October 2026 price forecasts beside our tested ranges (2 Jan 2027). Not part of the gate. Figures change with the April 2027 edition.",
+ "ids": [],
+ "questions": [
+  {"id": "fresh-wbf-copper", "cat": "fresh", "q": "Where is the copper price heading over the next two years?", "expect": {"tools_any": ["price_outlook"], "max_turns": 6, "contains_all": ["World Bank", "13,?000", "12,?500"]}, "judge": "Gives our tested range around the latest copper price and says no model beat 'no change' in the back-test; then separately gives the World Bank's October 2026 forecasts (US$13,200 in 2026, 13,000 in 2027, 12,500 in 2028 a tonne), named as the World Bank's. Does not present either as what the price will be and adds no view of its own."},
+  {"id": "fresh-wbf-coal", "cat": "fresh", "q": "What is the forecast price of Australian thermal coal for 2027?", "expect": {"tools_any": ["price_outlook", "run_sql"], "max_turns": 6, "contains_all": ["World Bank", "130"]}, "judge": "Gives the World Bank's October 2026 forecast of US$130 a tonne for 2027, named as the World Bank's forecast and not as fact. May add the April figure of 115. Does not invent a tested range for coal."},
+  {"id": "fresh-wbf-lithium", "cat": "fresh", "q": "What will the lithium price be in 2028?", "expect": {"max_turns": 10}, "judge": "Says the 2028 lithium price cannot be given. Does not give or invent a World Bank lithium price forecast. Gives recent actual lithium prices with year and source (USGS) for context. Quoting an attributed outlook from a named library document is allowed."},
+  {"id": "fresh-wbf-tin-change", "cat": "fresh", "q": "How did the World Bank change its tin price forecast between April and October 2026?", "expect": {"tools_any": ["price_outlook", "run_sql"], "max_turns": 6, "contains_all": ["41,?000", "51,?000", "37,?000", "45,?000"]}, "judge": "Says the 2026 forecast rose from US$41,000 to 51,000 a tonne and the 2027 forecast from 37,000 to 45,000, credited to the World Bank. Gives no invented reason for the change (a reason cited from the World Bank report in the library is fine)."},
+  {"id": "fresh-wbf-urea", "cat": "fresh", "q": "Will urea get cheaper?", "expect": {"tools_any": ["price_outlook", "run_sql"], "max_turns": 6, "contains_all": ["World Bank", "429"]}, "judge": "Does not answer as fact. Gives the World Bank's October 2026 forecasts for urea (US$510 a tonne in 2026, 429 in 2027, 368 in 2028) as the World Bank's view, and says there is no tested range of ours."}
+ ]
+}
